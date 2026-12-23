@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../photo_location.dart';
+
 /// A project that is open. It holds only data, so that it can be sent to a
 /// background task.
 class Project {
@@ -43,7 +45,7 @@ class Project {
     return Project(
       id: file.id,
       title: file.title,
-      photoFile: file.photo,
+      photoFile: withoutLocation(file.photo),
       photoName: file.photoName,
       photoWidth: file.photoSize?.width ?? photoWidth,
       photoHeight: file.photoSize?.height ?? photoHeight,
@@ -322,7 +324,7 @@ Project importCstitch(
 
   return Project(
     title: title,
-    photoFile: project.photo,
+    photoFile: withoutLocation(project.photo),
     photoWidth: photo.width,
     photoHeight: photo.height,
     photoUncorrected: true,

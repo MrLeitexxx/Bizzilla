@@ -8,6 +8,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 import '../photo.dart';
+import '../photo_location.dart';
 import 'background.dart';
 import 'color_choice.dart';
 import 'edit_tools.dart';
@@ -127,7 +128,7 @@ class ProjectSession extends ChangeNotifier {
       Project(
         // Android's photo picker gives a number instead of the file's name.
         title: int.tryParse(title) == null ? title : texts.myPattern,
-        photoFile: file,
+        photoFile: withoutLocation(file),
         photoName: name,
         photoWidth: photo.width,
         photoHeight: photo.height,

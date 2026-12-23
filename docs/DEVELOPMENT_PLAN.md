@@ -342,9 +342,9 @@ Ideas to choose from once the original's features are complete:
 | `.xst` projects don't rebuild exactly | Your example matched on every stitch. Still to test with real files: edited projects, older versions and other colour modes. The app warns if the photo's colour count differs from the one stored |
 | Some phone photo formats, such as HEIC, may not open | A HEIC photo opened on Android 17 and on one Windows 11 PC. Older Android versions and other PCs still need a test |
 | Google changes its sign-in rules | Backup is separate from the rest of the app; saving a file by hand always works |
-| The name: "Bizilla" (one z) appears in US trademark records for business-sale software. I found no cross stitch app called Bizzilla | Check trademarks and app stores before the first public release. Keep the name in one place in the code so it's easy to change |
+| The name: "Bizilla" (one z) appears in US trademark records for business-sale software. I found no cross stitch app called Bizzilla | A second web search on 23 December 2026 found nothing new. Keep the name in one place in the code so it's easy to change |
 | Test files with copyrighted artwork, such as the Naruto example, become public | `docs/examples/` is excluded from Git; the public repository uses free pictures |
-| A shared project reveals where a photo was taken | The file holds the original photo, which can include its location. Say so before sharing or backing up, and offer to leave that out |
+| A shared project reveals where a photo was taken | Solved: the app removes the GPS location from its copy when it opens a photo |
 | The project grows too large | Nothing beyond the section 2 checklist before 1.0, unless listed under "Weaknesses we fix" |
 
 ## 11. Next step
@@ -353,7 +353,7 @@ Ideas to choose from once the original's features are complete:
 2. Open an exported OXS file in a few other programs.
 3. ~~Open an exported PDF in Pattern Keeper.~~ Done on 23 December 2026: the Naruto pattern imports and looks good.
 4. Have a native speaker read the Italian texts in `apps/bizzilla/lib/l10n/app_it.arb`.
-5. Phase 8, release.
+5. Phase 8, release: see the list in [RELEASE.md](RELEASE.md).
 
 ## Sources
 

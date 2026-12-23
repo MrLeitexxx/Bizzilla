@@ -998,7 +998,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupIntro =>
-      'Ogni volta che salvi un progetto, Bizzilla lo salva anche in una cartella chiamata Bizzilla nel tuo Google Drive. Puoi riaprirlo su questo o su un altro dispositivo.\n\nBizzilla vede solo i file che ha creato, e nessun altro riceve i tuoi progetti.\n\nUn progetto contiene la tua foto originale, che può includere dove e quando è stata scattata. Tienilo presente se condividi la cartella.';
+      'Ogni volta che salvi un progetto, Bizzilla lo salva anche in una cartella chiamata Bizzilla nel tuo Google Drive. Puoi riaprirlo su questo o su un altro dispositivo.\n\nBizzilla vede solo i file che ha creato, e nessun altro riceve i tuoi progetti.\n\nUn progetto contiene la tua foto, senza la posizione GPS. Tienilo presente se condividi la cartella.';
 
   @override
   String get allowAccess =>
@@ -1166,7 +1166,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpSavingText =>
-      'Un progetto contiene tutto: la foto originale, tutte le versioni e ogni modifica che puoi annullare. Salvalo spesso.\n\nBizzilla tiene anche una copia automatica mentre lavori. Se l’app si chiude all’improvviso, trovi quella copia nella schermata iniziale, sotto Lavoro non salvato.\n\nPuoi fare il backup dei tuoi progetti nel tuo Google Drive, dal pulsante con la nuvola nella schermata iniziale. È facoltativo. Tutto il resto funziona senza Internet.\n\nLa foto originale può includere il luogo in cui è stata scattata. Tienilo presente prima di condividere un progetto. I file PDF, OXS e immagine non includono queste informazioni.';
+      'Un progetto contiene tutto: la foto originale, tutte le versioni e ogni modifica che puoi annullare. Salvalo spesso.\n\nBizzilla tiene anche una copia automatica mentre lavori. Se l’app si chiude all’improvviso, trovi quella copia nella schermata iniziale, sotto Lavoro non salvato.\n\nPuoi fare il backup dei tuoi progetti nel tuo Google Drive, dal pulsante con la nuvola nella schermata iniziale. È facoltativo. Tutto il resto funziona senza Internet.\n\nLe fotocamere spesso salvano il luogo in cui è stata scattata una foto. Bizzilla toglie quella posizione GPS dalla propria copia quando apri una foto, così i tuoi progetti non la rivelano. Il tuo file originale resta com’è.';
 
   @override
   String get helpCstitch => 'Progetti di Cstitch';

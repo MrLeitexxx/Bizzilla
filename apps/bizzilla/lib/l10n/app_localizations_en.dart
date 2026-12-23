@@ -995,7 +995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupIntro =>
-      'Each time you save a project, Bizzilla also saves it in a folder named Bizzilla in your Google Drive. You can open it again on this or another device.\n\nBizzilla can only see files that it made itself, and nobody else gets your projects.\n\nA project holds your original photo, which may include where and when it was taken. Keep that in mind if you share the folder.';
+      'Each time you save a project, Bizzilla also saves it in a folder named Bizzilla in your Google Drive. You can open it again on this or another device.\n\nBizzilla can only see files that it made itself, and nobody else gets your projects.\n\nA project holds your photo, without its GPS location. Keep that in mind if you share the folder.';
 
   @override
   String get allowAccess =>
@@ -1162,7 +1162,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSavingText =>
-      'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nThe original photo can include where it was taken. Keep that in mind before you share a project. The PDF, OXS and picture files don’t include that information.';
+      'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nCameras often store where a photo was taken. Bizzilla removes that GPS location from its own copy when you open a photo, so your projects don’t reveal it. Your original file stays as it is.';
 
   @override
   String get helpCstitch => 'Projects from Cstitch';

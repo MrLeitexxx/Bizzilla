@@ -40,6 +40,7 @@ The app speaks English and Italian. To add a language, copy `apps/bizzilla/lib/l
 | `packages/stitch_engine` | Colour choice, matching, squaring and editing |
 | `packages/bizzilla_format` | Reads and writes [`.bizzilla` files](docs/BIZZILLA_FORMAT.md), reads Cstitch projects and writes OXS |
 | `data/threads` | DMC and Anchor thread lists |
+| `branding`, `website` | Icon, store pictures and website |
 | `tool/symbols` | Builds the font with the pattern symbols |
 | `docs` | Plan and [file format research](docs/FILE_FORMATS.md) |
 

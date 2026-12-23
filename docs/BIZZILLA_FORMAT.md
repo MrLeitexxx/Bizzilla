@@ -23,9 +23,9 @@ You don't need any other part of the file.
 | `preview.png` | Small picture of the project. Optional | No |
 | `project.json` | How the charts were made from the photo | No |
 | `history/<id>.json` | Undo and redo steps of a chart. Optional | No |
-| `source/original.*` | The original photo, unchanged | No |
+| `source/original.*` | The original photo. Bizzilla clears its GPS location, and changes nothing else | No |
 
-**Privacy:** the original photo may contain the place and time it was taken. Tell users before they share a complete project.
+**Privacy:** projects from other apps, or from early test versions, may still hold the place where the photo was taken. Other details, such as the time, stay in the photo.
 
 All JSON is UTF-8. Colours are written as `"#RRGGBB"`. IDs contain only letters, digits, `-` and `_`, and at most 64 of them.
 

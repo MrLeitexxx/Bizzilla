@@ -351,7 +351,7 @@ Ideas to choose from once the original's features are complete:
 
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
-3. Open an exported PDF in Pattern Keeper.
+3. ~~Open an exported PDF in Pattern Keeper.~~ Done on 23 December 2026: the Naruto pattern imports and looks good.
 4. Have a native speaker read the Italian texts in `apps/bizzilla/lib/l10n/app_it.arb`.
 5. Phase 8, release.
 

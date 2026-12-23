@@ -115,7 +115,9 @@ I wrote a small throwaway test that opens `naruto.xst`, rebuilds the pattern, an
 | Windows' JPEG reader | 294 | at least 435 (0.3%) |
 | Windows' reader, with DMC colours in Cstitch's list order | **294** | **0: every thread count is identical** |
 
-This compares the number of stitches per thread, not each stitch's position. The PDF holds the chart as pictures, so positions need a separate check in phase 1.
+**Phase 1 check, with the real engine:** all 129,600 stitches have the right thread in the right place. The PDF shows a small picture for every stitch, so its chart could be compared square by square. Flutter's own decoder read the photo exactly as Cstitch did.
+
+Edited projects, older versions and the other colour modes are tested only with small files made for that purpose, not with real projects.
 
 What it teaches us:
 

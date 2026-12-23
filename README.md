@@ -31,8 +31,9 @@ flutter test
 | Folder | Contents |
 |---|---|
 | `apps/bizzilla` | The app |
-| `packages/stitch_engine` | Colour matching, squaring and editing |
-| `packages/bizzilla_format` | Pattern files |
+| `packages/stitch_engine` | Colour choice, matching, squaring and editing |
+| `packages/bizzilla_format` | Pattern files. So far it reads Cstitch projects |
+| `data/threads` | DMC and Anchor thread lists |
 | `docs` | Plan and [file format research](docs/FILE_FORMATS.md) |
 
 ## Licence

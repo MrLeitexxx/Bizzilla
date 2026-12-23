@@ -1,0 +1,81 @@
+import 'dart:typed_data';
+
+import 'rgb.dart';
+import 'threads.dart';
+
+/// A colour used in a pattern, and whose thread it is, if any.
+class StitchColor {
+  const StitchColor(this.color, [this.brand]);
+
+  final Rgb color;
+  final ThreadBrand? brand;
+
+  /// The thread with this colour. Null for a free colour.
+  Thread? get thread => switch (brand) {
+    null => null,
+    // Old projects can contain threads that the current list lacks.
+    ThreadBrand.dmc =>
+      ThreadList.dmc.withColor(color) ?? ThreadList.oldDmc.withColor(color),
+    ThreadBrand.anchor => ThreadList.anchor.withColor(color),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is StitchColor && other.color == color && other.brand == brand;
+
+  @override
+  int get hashCode => Object.hash(color, brand);
+
+  @override
+  String toString() =>
+      thread?.toString() ?? '#${color.value.toRadixString(16).padLeft(6, '0')}';
+}
+
+/// A grid of stitches. To change one, use a `PatternEditor`.
+class StitchPattern {
+  StitchPattern(this.width, this.height, this.palette, this.cells) {
+    if (width < 1 || height < 1 || cells.length != width * height) {
+      throw ArgumentError(
+        'A $width x $height pattern does not fit ${cells.length} stitches',
+      );
+    }
+    if (cells.any((cell) => cell > palette.length)) {
+      throw ArgumentError('A stitch has a colour that is not in the palette');
+    }
+  }
+
+  final int width;
+  final int height;
+
+  /// May include colours that are no longer used. See [stitchCounts].
+  final List<StitchColor> palette;
+
+  /// For each square, row by row: 0 for bare fabric, otherwise the colour's
+  /// position in [palette] plus 1.
+  final Uint16List cells;
+
+  int cellAt(int x, int y) {
+    RangeError.checkValidIndex(x, null, 'x', width);
+    RangeError.checkValidIndex(y, null, 'y', height);
+    return y * width + x;
+  }
+
+  /// The colour of square number [cell], or null for bare fabric.
+  StitchColor? colorOf(int cell) =>
+      cells[cell] == 0 ? null : palette[cells[cell] - 1];
+
+  /// The colours in use, with their number of stitches.
+  Map<StitchColor, int> stitchCounts() {
+    final counts = Int32List(palette.length + 1);
+    for (final cell in cells) {
+      counts[cell]++;
+    }
+    return {
+      for (var i = 1; i < counts.length; i++)
+        if (counts[i] > 0) palette[i - 1]: counts[i],
+    };
+  }
+
+  StitchPattern copy() =>
+      StitchPattern(width, height, [...palette], Uint16List.fromList(cells));
+}

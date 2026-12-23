@@ -8,5 +8,8 @@ environment:
 
 resolution: workspace
 
+dependencies:
+  xml: ^6.5.0
+
 dev_dependencies:
   test: ^1.25.6

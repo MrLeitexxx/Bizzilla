@@ -8,5 +8,9 @@ environment:
 
 resolution: workspace
 
+dependencies:
+  bizzilla_format:
+    path: ../bizzilla_format
+
 dev_dependencies:
   test: ^1.25.6

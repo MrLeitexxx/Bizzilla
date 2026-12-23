@@ -45,7 +45,7 @@ Each photo can have several colour versions, each of those several squared versi
 
 ### Feature checklist
 
-This is the definition of "keeps all the functionality". Version 1.0 needs every row.
+This is the definition of "keeps all the functionality". Version 1.0 needs every row. **All rows are built since phase 7.** The keys differ from Cstitch where Windows has its own habits. The help lists them.
 
 **Stage 1: colours**
 
@@ -112,7 +112,7 @@ On phones, the side-by-side view becomes a swipe or "hold to see original" view.
 | Symbols come from whichever fonts are installed, so they can change between computers | Symbols are bundled with the app and stored in the file |
 | Colour matching adds up red, green and blue differences | Kept as "Classic"; a "Natural" mode was added, based on how we see colour |
 | 454 DMC colours, with none of the newer 01–35 range | Thread lists become data files that are easy to update |
-| Shows stitch counts only | Adds an estimate of skeins needed |
+| Shows stitch counts only | Adds an estimate of skeins needed, in the list of threads on screen |
 
 ## 3. Technology choice
 
@@ -339,7 +339,7 @@ Ideas to choose from once the original's features are complete:
 | Processing is too slow on phones | Test in phase 1; reduce very large photos; native engine as a fallback |
 | Large photos use too much memory | Limit working size on phones and explain it in the app |
 | Results differ from Cstitch | Compare against real Cstitch output from phase 1 |
-| `.xst` projects don't rebuild exactly | Your example matched on every stitch. Still to test with real files: edited projects, older versions and other colour modes. Warn if the photo's colour count differs from the one stored |
+| `.xst` projects don't rebuild exactly | Your example matched on every stitch. Still to test with real files: edited projects, older versions and other colour modes. The app warns if the photo's colour count differs from the one stored |
 | Some phone photo formats, such as HEIC, may not open | A HEIC photo opened on Android 17 and on one Windows 11 PC. Older Android versions and other PCs still need a test |
 | Google changes its sign-in rules | Backup is separate from the rest of the app; saving a file by hand always works |
 | The name: "Bizilla" (one z) appears in US trademark records for business-sale software. I found no cross stitch app called Bizzilla | Check trademarks and app stores before the first public release. Keep the name in one place in the code so it's easy to change |
@@ -352,8 +352,8 @@ Ideas to choose from once the original's features are complete:
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
 3. Open an exported PDF in Pattern Keeper.
-4. Register Bizzilla with Google (see [GOOGLE_SETUP.md](GOOGLE_SETUP.md)), then back up on one device and restore on another.
-5. Phase 7, completeness.
+4. Have a native speaker read the Italian texts in `apps/bizzilla/lib/l10n/app_it.arb`.
+5. Phase 8, release.
 
 ## Sources
 

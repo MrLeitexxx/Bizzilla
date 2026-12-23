@@ -107,7 +107,7 @@ The export follows the published description, and our tests read it back. It has
 ## Limits to warn about when exporting
 
 - **Colours:** PCStitch 7 stores the colour in one byte, which allows about 254 colours. Your Naruto example uses 294.
-- **Symbols:** every colour needs its own character in our symbol font. Cstitch gets extra symbols by adding circles and corner lines, so we'll build a font containing those combinations.
+- **Symbols:** every colour needs its own character in our symbol font. Cstitch gets extra symbols by adding circles and corner lines, so our font contains those combinations.
 - **Thread names:** programs match threads by text such as `DMC 310`, so we must write brands and numbers in the usual form.
 - **Lost information:** OXS and PDF don't hold the photo, versions or undo history. The export screen will say so.
 
@@ -130,7 +130,14 @@ What it teaches us:
 1. **Read photos with the system's decoder.** Different JPEG readers vary by up to 4 levels of brightness per colour, which is enough to change threads.
 2. **Ties matter.** When two threads match equally well, Cstitch takes the first in its list. The `.xst` file stores colours in a different order, so we must restore the original order.
 3. **Cstitch projects can probably change by themselves.** Cstitch rebuilds from that stored order on opening, so reopening this project may move about 435 stitches. Bizzilla stores the finished pattern, so it doesn't have this problem.
-4. **We can check ourselves.** An `.xst` stores the photo's number of colours (364,692 here). If ours differs, the photo was read differently, and we can warn the user.
+4. **We can check ourselves.** An `.xst` stores the photo's number of colours (364,692 here). If ours differs, the photo was read differently, and the app warns the user.
+
+### Symbols
+
+An `.xst` stores only a number for each symbol. Cstitch counts through a list of 242 characters, then the same list with a circle, then with corners. Your example's PDF shows that order, and samples from every page of it match ours.
+
+- Bizzilla gives a colour with Cstitch's blank symbol another one, because apps can't read blank squares.
+- Cstitch drew the characters with whichever fonts the computer had. An old project made on another computer may have been printed with other symbols, so compare a few before continuing from paper.
 
 ## Confidence
 

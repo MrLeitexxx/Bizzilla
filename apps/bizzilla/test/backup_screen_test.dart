@@ -43,7 +43,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Backup'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('original photo'), findsOneWidget);
+      expect(find.textContaining('holds your photo'), findsOneWidget);
       await _scrollTo(tester, find.text('Connect Google Drive'));
       await tester.tap(find.text('Connect Google Drive'));
       await waitUntil(

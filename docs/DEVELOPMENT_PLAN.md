@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phase 0 is done for Windows and Android. The Linux build has not been tried yet.
+Status: approved 23 December 2026. Phase 0 is done for Windows and Android. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -298,7 +298,7 @@ Each phase ends with something you can try. Size is relative effort.
 | **7. Completeness** | M | Opening `.xst` projects with their full history, help, shortcuts, translations, accessibility | Every row in the section 2 checklist is ticked |
 | **8. Release** | M | Installers, website text, beta testing, fixes | Version 1.0 is public |
 
-The automated builds start once the project is on GitHub. Until then, checks and the Windows and Android builds run on the development PC. Linux can't be built there, so Linux problems may only surface late, unless we set up Linux on that PC (WSL) or another one first.
+The automated builds start once the project is on GitHub. Until then, checks and the Windows and Android builds run on the development PC. **Linux is on hold:** work focuses on Windows and Android for now. The code avoids anything that rules Linux out, but nothing is built or tested there until we pick it up again.
 
 ### After 1.0
 

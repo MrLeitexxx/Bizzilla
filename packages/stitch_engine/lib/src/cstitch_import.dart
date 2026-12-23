@@ -27,16 +27,7 @@ PatternEditor rebuildCstitchPattern(
     CstitchColorMode.allAnchor => ThreadBrand.anchor,
     CstitchColorMode.count => null,
   };
-  final dmc = project.isNewerThan('0.9.5.29')
-      ? ThreadList.dmc
-      : ThreadList.oldDmc;
-  // Cstitch stores the colours it used in random order, but the order of the
-  // thread list decides which of two equally good threads wins.
-  final colors = switch (colorVersion.mode) {
-    CstitchColorMode.allDmc => dmc.colors,
-    CstitchColorMode.allAnchor => ThreadList.anchor.colors,
-    _ => [for (final color in colorVersion.colors) Rgb.fromValue(color)],
-  };
+  final colors = cstitchColors(project, colorVersion);
   if (colors.isEmpty) throw const FormatException('The project has no colours');
 
   final pattern = squareImage(
@@ -57,7 +48,9 @@ PatternEditor rebuildCstitchPattern(
       'd' => ThreadBrand.dmc,
       'a' => ThreadBrand.anchor,
       // Early versions didn't store the maker.
-      _ when !project.isNewerThan('0.9.2.16') && dmc.withColor(color) != null =>
+      _
+          when !project.isNewerThan('0.9.2.16') &&
+              _dmcOf(project).withColor(color) != null =>
         ThreadBrand.dmc,
       _ => null,
     });
@@ -84,3 +77,17 @@ PatternEditor rebuildCstitchPattern(
   }
   return editor;
 }
+
+/// The colours that [version] was matched with, in Cstitch's own order.
+///
+/// Cstitch stores the colours it used in random order, but the order of the
+/// thread list decides which of two equally good threads wins.
+List<Rgb> cstitchColors(CstitchProject project, CstitchColorVersion version) =>
+    switch (version.mode) {
+      CstitchColorMode.allDmc => _dmcOf(project).colors,
+      CstitchColorMode.allAnchor => ThreadList.anchor.colors,
+      _ => [for (final color in version.colors) Rgb.fromValue(color)],
+    };
+
+ThreadList _dmcOf(CstitchProject project) =>
+    project.isNewerThan('0.9.5.29') ? ThreadList.dmc : ThreadList.oldDmc;

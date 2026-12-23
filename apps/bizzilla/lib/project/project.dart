@@ -1,0 +1,305 @@
+import 'dart:typed_data';
+
+import 'package:bizzilla_format/bizzilla_format.dart';
+import 'package:stitch_engine/stitch_engine.dart';
+
+/// A project that is open. It holds only data, so that it can be sent to a
+/// background task.
+class Project {
+  Project({
+    String? id,
+    this.title = '',
+    required this.photoFile,
+    this.photoName = '',
+    required this.photoWidth,
+    required this.photoHeight,
+    this.photoUncorrected = false,
+    List<PhotoColors>? versions,
+  }) : id = id ?? newId(),
+       versions = versions ?? [];
+
+  final String id;
+  String title;
+
+  /// The original photo file, unchanged.
+  final Uint8List photoFile;
+  final String photoName;
+
+  /// The size at which the photo is used, which may be less than its own.
+  final int photoWidth, photoHeight;
+  final bool photoUncorrected;
+  final List<PhotoColors> versions;
+
+  /// Parts of the file that this version of the app doesn't use.
+  BizzillaFile? _opened;
+
+  /// [photoWidth] and [photoHeight] are used if the file doesn't say.
+  factory Project.fromFile(
+    BizzillaFile file, {
+    required int photoWidth,
+    required int photoHeight,
+  }) {
+    final charts = {for (final chart in file.charts) chart.id: chart};
+    return Project(
+      id: file.id,
+      title: file.title,
+      photoFile: file.photo,
+      photoName: file.photoName,
+      photoWidth: file.photoSize?.width ?? photoWidth,
+      photoHeight: file.photoSize?.height ?? photoHeight,
+      photoUncorrected: file.photoUncorrected,
+      versions: [
+        for (final v in file.colorVersions)
+          PhotoColors(
+            id: v.id,
+            number: v.number,
+            hidden: v.hidden,
+            brand: v.brand,
+            count: v.count,
+            matching: v.matching,
+            picked: [for (final c in v.picked) Rgb.fromValue(c)],
+            colors: [for (final c in v.colors) Rgb.fromValue(c)],
+            extra: v.extra,
+            patterns: [
+              for (final s in v.squareVersions)
+                SquaredPattern(
+                  id: s.id,
+                  number: s.number,
+                  hidden: s.hidden,
+                  squareSize: s.squareSize,
+                  rule: s.rule,
+                  editor: editorFromChart(
+                    charts[s.chartId]!,
+                    file.histories[s.chartId],
+                  ),
+                  saved: charts[s.chartId],
+                  patternIds: s.patternIds,
+                  extra: s.extra,
+                ),
+            ],
+          ),
+      ],
+    ).._opened = file;
+  }
+
+  /// Everything as it is now, ready to be written.
+  BizzillaFile toFile() {
+    final charts = <Chart>[];
+    final histories = <String, ChartHistory>{};
+    final kept = <String>{};
+    for (final pattern in versions.expand((v) => v.patterns)) {
+      final (chart, history) = chartFromEditor(
+        pattern.editor,
+        saved: pattern.saved,
+        id: pattern.id,
+        title: title,
+      );
+      charts.add(chart);
+      histories[chart.id] = history;
+      kept.addAll(pattern.patternIds);
+    }
+    for (final chart in _opened?.charts ?? const <Chart>[]) {
+      if (!kept.contains(chart.id)) continue;
+      charts.add(chart);
+      if (_opened!.histories[chart.id] case final history?) {
+        histories[chart.id] = history;
+      }
+    }
+    return BizzillaFile(
+      id: id,
+      title: title,
+      photo: photoFile,
+      photoName: photoName,
+      photoSize: (width: photoWidth, height: photoHeight),
+      photoUncorrected: photoUncorrected,
+      preview: _opened?.preview,
+      charts: charts,
+      histories: histories,
+      colorVersions: [
+        for (final v in versions)
+          ColorVersion(
+            id: v.id,
+            number: v.number,
+            hidden: v.hidden,
+            brand: v.brand,
+            count: v.count,
+            matching: v.matching,
+            picked: [for (final c in v.picked) c.value],
+            colors: [for (final c in v.colors) c.value],
+            extra: v.extra,
+            squareVersions: [
+              for (final p in v.patterns)
+                SquareVersion(
+                  id: p.id,
+                  number: p.number,
+                  hidden: p.hidden,
+                  squareSize: p.squareSize,
+                  rule: p.rule,
+                  chartId: p.saved?.id ?? p.id,
+                  patternIds: p.patternIds,
+                  extra: p.extra,
+                ),
+            ],
+          ),
+      ],
+      manifestExtra: _opened?.manifestExtra ?? const {},
+      projectExtra: _opened?.projectExtra ?? const {},
+      otherFiles: _opened?.otherFiles ?? const {},
+    );
+  }
+
+  /// Remembers what was saved, so that charts keep their revision until they
+  /// change again.
+  void saved(List<Chart> charts) {
+    final byId = {for (final chart in charts) chart.id: chart};
+    for (final pattern in versions.expand((v) => v.patterns)) {
+      pattern.saved = byId[pattern.saved?.id ?? pattern.id] ?? pattern.saved;
+    }
+  }
+
+  /// Removes [version] from view. It stays in the project for as long as it
+  /// has patterns that were made from it.
+  void removeColors(PhotoColors version) {
+    if (version.patterns.isEmpty) {
+      versions.remove(version);
+    } else {
+      version.hidden = true;
+    }
+  }
+
+  void removePattern(PhotoColors version, SquaredPattern pattern) {
+    if (pattern.patternIds.isEmpty) {
+      version.patterns.remove(pattern);
+    } else {
+      pattern.hidden = true;
+    }
+    if (version.hidden && version.patterns.isEmpty) versions.remove(version);
+  }
+}
+
+/// The next number after the highest of [numbers].
+int nextNumber(Iterable<int> numbers) =>
+    numbers.fold(0, (highest, n) => n > highest ? n : highest) + 1;
+
+/// The photo in fewer colours, and the patterns made from that.
+class PhotoColors {
+  PhotoColors({
+    String? id,
+    required this.number,
+    this.hidden = false,
+    this.brand,
+    this.count,
+    this.matching = ColorMatching.classic,
+    this.picked = const [],
+    required this.colors,
+    List<SquaredPattern>? patterns,
+    this.extra = const {},
+  }) : id = id ?? newId(),
+       patterns = patterns ?? [];
+
+  final String id;
+  final int number;
+  bool hidden;
+  final String? brand;
+
+  /// The number of colours asked for, or null for all threads of [brand].
+  final int? count;
+  final ColorMatching matching;
+  final List<Rgb> picked;
+
+  /// The order matters: if two are equally near, the first one wins.
+  final List<Rgb> colors;
+  final List<SquaredPattern> patterns;
+  final Map<String, Object?> extra;
+
+  ThreadBrand? get threadBrand =>
+      ThreadBrand.values.where((b) => b.label == brand).firstOrNull;
+}
+
+class SquaredPattern {
+  SquaredPattern({
+    String? id,
+    required this.number,
+    this.hidden = false,
+    required this.squareSize,
+    required this.rule,
+    required this.editor,
+    this.saved,
+    this.patternIds = const [],
+    this.extra = const {},
+  }) : id = id ?? newId();
+
+  final String id;
+  final int number;
+  bool hidden;
+  final int squareSize;
+  final SquareRule rule;
+  final PatternEditor editor;
+
+  /// The chart as it was last saved.
+  Chart? saved;
+  final List<String> patternIds;
+  final Map<String, Object?> extra;
+}
+
+/// Remakes a Cstitch project, with every version, edit and undo step. The
+/// symbols chosen in its patterns aren't read yet.
+Project importCstitch(
+  CstitchProject project,
+  RgbImage photo, {
+  String title = '',
+  OnProgress? onProgress,
+}) {
+  final total = project.colorVersions.fold(
+    0,
+    (sum, v) => sum + v.squareVersions.length,
+  );
+  var finished = 0;
+  PatternEditor rebuild(CstitchColorVersion v, CstitchSquareVersion s) {
+    final editor = rebuildCstitchPattern(
+      project,
+      photo,
+      v,
+      s,
+      onProgress: (p) => onProgress?.call((finished + p) / total),
+    );
+    finished++;
+    return editor;
+  }
+
+  return Project(
+    title: title,
+    photoFile: project.photo,
+    photoWidth: photo.width,
+    photoHeight: photo.height,
+    photoUncorrected: true,
+    versions: [
+      for (final v in project.colorVersions)
+        PhotoColors(
+          number: v.index,
+          hidden: v.hidden,
+          brand: switch (v.mode) {
+            CstitchColorMode.countToDmc || CstitchColorMode.allDmc => 'DMC',
+            CstitchColorMode.countToAnchor ||
+            CstitchColorMode.allAnchor => 'Anchor',
+            CstitchColorMode.count => null,
+          },
+          count: switch (v.mode) {
+            CstitchColorMode.allDmc || CstitchColorMode.allAnchor => null,
+            _ => v.colors.length,
+          },
+          colors: cstitchColors(project, v),
+          patterns: [
+            for (final s in v.squareVersions)
+              SquaredPattern(
+                number: s.index,
+                hidden: s.hidden,
+                squareSize: s.squareSize,
+                rule: s.useMedian ? SquareRule.median : SquareRule.mostCommon,
+                editor: rebuild(v, s),
+              ),
+          ],
+        ),
+    ],
+  );
+}

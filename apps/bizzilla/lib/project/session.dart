@@ -1,0 +1,456 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:bizzilla_format/bizzilla_format.dart';
+import 'package:flutter/foundation.dart';
+import 'package:stitch_engine/stitch_engine.dart';
+
+import '../photo.dart';
+import 'background.dart';
+import 'color_choice.dart';
+import 'project.dart';
+import 'storage.dart';
+
+/// Something that can be shown on the compare screen: the photo, the photo in
+/// fewer colours, or a pattern.
+class ProjectImage {
+  const ProjectImage._(this.id, this.label, this.colors, this.pattern);
+
+  static const photo = ProjectImage._('photo', 'Photo', null, null);
+
+  ProjectImage.colors(PhotoColors version)
+    : this._(
+        version.id,
+        '${version.number}: ${_describe(version)}',
+        version,
+        null,
+      );
+
+  ProjectImage.pattern(PhotoColors version, SquaredPattern pattern)
+    : this._(
+        pattern.id,
+        '${version.number}.${pattern.number}: '
+        '${pattern.editor.pattern.width} × '
+        '${pattern.editor.pattern.height} stitches',
+        version,
+        pattern,
+      );
+
+  final String id;
+  final String label;
+
+  /// Null for the photo.
+  final PhotoColors? colors;
+
+  /// Null for anything but a pattern.
+  final SquaredPattern? pattern;
+
+  static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
+    (null, final brand) => 'all ${brand ?? ''} colours',
+    (_, null) => '${v.colors.length} colours',
+    (_, final brand?) => '${v.colors.length} $brand colours',
+  };
+
+  @override
+  bool operator ==(Object other) => other is ProjectImage && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+/// The project that is open, and what has happened to it since it was saved.
+class ProjectSession extends ChangeNotifier {
+  ProjectSession._(
+    this.project,
+    this.photo,
+    this.photoPicture,
+    this.storage, {
+    this.savedPath,
+    this.hasChanges = false,
+  }) {
+    final latest = images.lastOrNull ?? ProjectImage.photo;
+    right = latest;
+    _pictures[ProjectImage.photo.id] = Future.value(photoPicture);
+    choice
+      ..mode =
+          ColorMode.values.asNameMap()[storage.get<String>('colorMode')] ??
+          choice.mode
+      ..count = (storage.get<int>('colorCount') ?? choice.count).clamp(
+        0,
+        ColorChoice.maxCount,
+      );
+    if (right.pattern case final pattern?) squareSize = pattern.squareSize;
+    if (hasChanges) _scheduleCopy();
+  }
+
+  /// Starts a project with a new photo. Throws an exception if [file] isn't a
+  /// picture that can be read.
+  static Future<ProjectSession> fromPhoto(
+    Uint8List file,
+    String name,
+    Storage storage,
+  ) async {
+    final photo = await decodePhoto(file);
+    final title = titleOf(name);
+    return ProjectSession._(
+      Project(
+        // Android's photo picker gives a number instead of the file's name.
+        title: int.tryParse(title) == null ? title : 'My pattern',
+        photoFile: file,
+        photoName: name,
+        photoWidth: photo.width,
+        photoHeight: photo.height,
+      ),
+      photo,
+      await _pictureOf(photo),
+      storage,
+    );
+  }
+
+  /// Opens a `.bizzilla` or Cstitch project. [savedPath] is null if it can't be
+  /// saved where it came from. Throws a [FormatException] if it's damaged.
+  static Future<ProjectSession> fromProject(
+    Uint8List file,
+    String name,
+    Storage storage, {
+    String? savedPath,
+    bool hasChanges = false,
+    OnProgress? onProgress,
+    Canceller? canceller,
+  }) async {
+    final isBizzilla = file.length > 1 && file[0] == 0x50 && file[1] == 0x4b;
+    if (isBizzilla) {
+      final opened = await runInBackground(_decode(file), canceller: canceller);
+      final photo = await decodePhoto(
+        opened.photo,
+        asCstitch: opened.photoUncorrected,
+        size: opened.photoSize,
+      );
+      return ProjectSession._(
+        Project.fromFile(
+          opened,
+          photoWidth: photo.width,
+          photoHeight: photo.height,
+        ),
+        photo,
+        await _pictureOf(photo),
+        storage,
+        savedPath: savedPath,
+        hasChanges: hasChanges,
+      );
+    }
+    final old = await runInBackground(_decodeCstitch(file));
+    final photo = await decodePhoto(old.photo, asCstitch: true);
+    final project = await runInBackground(
+      _import(old, photo, titleOf(name)),
+      onProgress: onProgress,
+      canceller: canceller,
+    );
+    return ProjectSession._(
+      project,
+      photo,
+      await _pictureOf(photo),
+      storage,
+      hasChanges: true,
+    );
+  }
+
+  final Project project;
+  final RgbImage photo;
+  final ui.Image photoPicture;
+  final Storage storage;
+
+  /// Where the project was last saved, or null if it never was.
+  String? savedPath;
+  bool hasChanges;
+  int _changes = 0;
+
+  final choice = ColorChoice();
+
+  // What the compare screen shows.
+  ProjectImage left = ProjectImage.photo;
+  ProjectImage right = ProjectImage.photo;
+  int squareSize = 6;
+  SquareRule squareRule = SquareRule.median;
+
+  /// Everything that can be shown, apart from what the user removed.
+  List<ProjectImage> get images => [
+    ProjectImage.photo,
+    for (final v in project.versions) ...[
+      if (!v.hidden) ProjectImage.colors(v),
+      for (final p in v.patterns)
+        if (!p.hidden) ProjectImage.pattern(v, p),
+    ],
+  ];
+
+  /// Call after changing [choice] or another setting that isn't saved with the
+  /// project.
+  void refresh() => notifyListeners();
+
+  void rename(String title) {
+    project.title = title;
+    _changed();
+  }
+
+  void _changed() {
+    _changes++;
+    hasChanges = true;
+    _scheduleCopy();
+    notifyListeners();
+  }
+
+  void _scheduleCopy() => storage.autosave.changed(
+    project.id,
+    () async => (await _encode()).$1,
+    savedPath: savedPath,
+  );
+
+  Future<(Uint8List, List<Chart>)> _encode() =>
+      runInBackground(_encoding(project));
+
+  /// The contents for a file. Give the result to [markSaved] once written.
+  Future<EncodedProject> encode() async {
+    final changes = _changes;
+    final (bytes, charts) = await _encode();
+    return EncodedProject._(bytes, charts, changes);
+  }
+
+  Future<void> markSaved(String path, EncodedProject encoded) async {
+    savedPath = path;
+    project.saved(encoded._charts);
+    final upToDate = _changes == encoded._changes;
+    await storage.autosave.discard(project.id);
+    if (upToDate && _changes == encoded._changes) {
+      hasChanges = false;
+    } else {
+      _scheduleCopy();
+    }
+    await storage.addRecent(path, project.title);
+    notifyListeners();
+  }
+
+  /// Makes a new version of the photo with the chosen colours.
+  Future<void> createColors({
+    OnProgress? onProgress,
+    Canceller? canceller,
+  }) async {
+    final mode = choice.mode;
+    final count = choice.count;
+    final matching = choice.matching;
+    final picked = mode.usesAll ? const <Rgb>[] : [...choice.picked];
+    unawaited(storage.set('colorMode', mode.name));
+    unawaited(storage.set('colorCount', count));
+    final (colors, matched, rgba) = await runInBackground(
+      _choosing(photo, mode, count, picked, matching),
+      onProgress: onProgress,
+      canceller: canceller,
+    );
+    final version = PhotoColors(
+      number: nextNumber(project.versions.map((v) => v.number)),
+      brand: mode.brand?.label,
+      count: mode.usesAll ? null : count,
+      matching: matching,
+      picked: picked,
+      colors: colors,
+    );
+    _remember(version.id, matched);
+    _pictures[version.id] = pictureFromRgba(photo.width, photo.height, rgba);
+    project.versions.add(version);
+    right = ProjectImage.colors(version);
+    _changed();
+  }
+
+  /// Turns [version] into a pattern with the chosen square size.
+  Future<void> createPattern(
+    PhotoColors version, {
+    OnProgress? onProgress,
+    Canceller? canceller,
+  }) async {
+    final (pattern, matched) = await runInBackground(
+      _squaring(
+        photo,
+        version.colors,
+        version.matching,
+        _matched[version.id],
+        version.threadBrand,
+        squareSize,
+        squareRule,
+      ),
+      onProgress: onProgress,
+      canceller: canceller,
+    );
+    _remember(version.id, matched);
+    final squared = SquaredPattern(
+      number: nextNumber(version.patterns.map((p) => p.number)),
+      squareSize: squareSize,
+      rule: squareRule,
+      editor: PatternEditor(pattern),
+    );
+    version.patterns.add(squared);
+    right = ProjectImage.pattern(version, squared);
+    _changed();
+  }
+
+  void remove(ProjectImage image) {
+    final version = image.colors;
+    if (version == null) return;
+    if (image.pattern case final pattern?) {
+      project.removePattern(version, pattern);
+    } else {
+      project.removeColors(version);
+    }
+    _pictures.remove(image.id);
+    final remaining = images;
+    if (!remaining.contains(left)) left = ProjectImage.photo;
+    if (!remaining.contains(right)) right = remaining.last;
+    _changed();
+  }
+
+  // Pictures and matched photos can be made again at any time, so only a few
+  // are kept in memory.
+  final _pictures = <String, Future<ui.Image>>{};
+  final _matched = <String, MatchedImage>{};
+
+  void _remember(String id, MatchedImage matched) {
+    _matched
+      ..remove(id)
+      ..[id] = matched;
+    if (_matched.length > 2) _matched.remove(_matched.keys.first);
+  }
+
+  Future<ui.Image> pictureOf(ProjectImage image) {
+    final known = _pictures.remove(image.id);
+    final picture = known ?? _makePicture(image);
+    if (known == null) {
+      // Try again next time if it fails, for lack of memory perhaps.
+      picture.then<void>((_) {}, onError: (_) => _pictures.remove(image.id));
+    }
+    // Put it last, as the most recently used.
+    _pictures[image.id] = picture;
+    if (_pictures.length > 4) {
+      _pictures.remove(
+        _pictures.keys.firstWhere((id) => id != ProjectImage.photo.id),
+      );
+    }
+    return picture;
+  }
+
+  Future<ui.Image> _makePicture(ProjectImage image) async {
+    if (image.pattern case final pattern?) {
+      final stitches = pattern.editor.pattern;
+      return pictureFromRgba(
+        stitches.width,
+        stitches.height,
+        toRgba(
+          stitches.cells.length,
+          (i) => stitches.colorOf(i)?.color ?? const Rgb(255, 255, 255),
+        ),
+      );
+    }
+    final version = image.colors;
+    if (version == null) return photoPicture;
+    final (matched, rgba) = await runInBackground(
+      _matching(photo, version.colors, version.matching),
+    );
+    _remember(version.id, matched);
+    return pictureFromRgba(photo.width, photo.height, rgba);
+  }
+}
+
+class EncodedProject {
+  EncodedProject._(this.bytes, this._charts, this._changes);
+  final Uint8List bytes;
+  final List<Chart> _charts;
+  final int _changes;
+}
+
+Future<ui.Image> _pictureOf(RgbImage photo) => pictureFromRgba(
+  photo.width,
+  photo.height,
+  toRgba(photo.pixelCount, (i) => photo[i]),
+);
+
+// The work for the background. These are top-level functions so that each task
+// refers to nothing but its own values.
+
+BizzillaFile Function(OnProgress) _decode(Uint8List file) =>
+    (_) => BizzillaFile.decode(file);
+
+CstitchProject Function(OnProgress) _decodeCstitch(Uint8List file) =>
+    (_) => CstitchProject.parse(file);
+
+Project Function(OnProgress) _import(
+  CstitchProject project,
+  RgbImage photo,
+  String title,
+) =>
+    (progress) =>
+        importCstitch(project, photo, title: title, onProgress: progress);
+
+(Uint8List, List<Chart>) Function(OnProgress) _encoding(Project project) =>
+    (_) {
+      final file = project.toFile();
+      return (file.encode(), file.charts);
+    };
+
+(List<Rgb>, MatchedImage, Uint8List) Function(OnProgress) _choosing(
+  RgbImage photo,
+  ColorMode mode,
+  int count,
+  List<Rgb> picked,
+  ColorMatching matching,
+) => (progress) {
+  final colors = mode.usesAll
+      ? mode.threads!.colors
+      : chooseColors(photo, count, picked: picked, threads: mode.threads);
+  progress(0.4);
+  final (matched, rgba) = _matching(photo, colors, matching)(
+    (p) => progress(0.4 + p * 0.6),
+  );
+  return (colors, matched, rgba);
+};
+
+(MatchedImage, Uint8List) Function(OnProgress) _matching(
+  RgbImage photo,
+  List<Rgb> colors,
+  ColorMatching matching,
+) => (progress) {
+  final matched = matchColors(
+    photo,
+    colors,
+    matching: matching,
+    onProgress: progress,
+  );
+  return (matched, toRgba(photo.pixelCount, (i) => colors[matched.indexes[i]]));
+};
+
+(StitchPattern, MatchedImage) Function(OnProgress) _squaring(
+  RgbImage photo,
+  List<Rgb> colors,
+  ColorMatching matching,
+  MatchedImage? known,
+  ThreadBrand? brand,
+  int squareSize,
+  SquareRule rule,
+) => (progress) {
+  final matched =
+      known ??
+      matchColors(
+        photo,
+        colors,
+        matching: matching,
+        onProgress: (p) => progress(p / 2),
+      );
+  final pattern = squareImage(
+    photo,
+    matched,
+    squareSize,
+    method: switch (rule) {
+      SquareRule.median => SquareMethod.median,
+      SquareRule.mostCommon => SquareMethod.mostCommon,
+    },
+    brand: brand,
+    onProgress: (p) => progress(0.5 + p / 2),
+  );
+  return (pattern, matched);
+};

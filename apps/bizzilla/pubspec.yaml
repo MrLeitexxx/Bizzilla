@@ -11,9 +11,11 @@ resolution: workspace
 dependencies:
   bizzilla_format:
     path: ../../packages/bizzilla_format
+  file_picker: ^13.6.3
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  path_provider: ^2.1.7
   stitch_engine:
     path: ../../packages/stitch_engine
 

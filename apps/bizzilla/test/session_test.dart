@@ -1,0 +1,216 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:bizzilla/photo.dart';
+import 'package:bizzilla/project/background.dart';
+import 'package:bizzilla/project/color_choice.dart';
+import 'package:bizzilla/project/session.dart';
+import 'package:bizzilla/project/stitched_size.dart';
+import 'package:bizzilla/project/storage.dart';
+import 'package:bizzilla/saving/safe_file.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers.dart';
+
+int Function(void Function(double)) _endless() => (progress) {
+  for (var i = 0; ; i++) {
+    if (i % 100000 == 0) progress(0.5);
+  }
+};
+
+int Function(void Function(double)) _failing() =>
+    (_) => throw const FormatException('Bad');
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('background work can be cancelled, and reports errors', () async {
+    final canceller = Canceller();
+    await expectLater(
+      runInBackground(
+        _endless(),
+        onProgress: (_) => canceller.cancel(),
+        canceller: canceller,
+      ),
+      throwsA(isA<Cancelled>()),
+    );
+    await expectLater(runInBackground(_failing()), throwsFormatException);
+  });
+
+  test('large photos are reduced', () {
+    expect(workingSize(4000, 3000), (width: 4000, height: 3000));
+    final (:width, :height) = workingSize(8000, 6000);
+    expect(width * height, inInclusiveRange(11900000, maxPhotoPixels));
+    expect(workingSize(20000, 100), (width: 8192, height: 40));
+  });
+
+  test('a saved project opens as it was', () async {
+    final storage = temporaryStorage();
+    final session = await testSession(storage: storage);
+    expect(session.hasChanges, isFalse);
+    session.choice.count = 12;
+    session.choice.pick(session.photo[0]);
+    await session.createColors();
+    session.squareSize = 7;
+    await session.createPattern(session.project.versions.single);
+    expect(session.hasChanges, isTrue);
+    expect(session.images, hasLength(3));
+    expect(session.right.label, '1.1: 17 × 11 stitches');
+
+    final path = '${storage.folder.path}/cat.bizzilla';
+    final encoded = await session.encode();
+    await writeSafely(path, encoded.bytes);
+    await session.markSaved(path, encoded);
+    expect(session.hasChanges, isFalse);
+    expect(await storage.autosave.find(), isEmpty);
+    expect(Storage(storage.folder).recentProjects(), [
+      (path: path, title: 'Cat'),
+    ]);
+
+    final opened = await ProjectSession.fromProject(
+      File(path).readAsBytesSync(),
+      path,
+      storage,
+      savedPath: path,
+    );
+    expect(opened.hasChanges, isFalse);
+    expect(opened.right, session.right);
+    expect(opened.squareSize, 7);
+    final (before, after) = (
+      session.right.pattern!.editor.pattern,
+      opened.right.pattern!.editor.pattern,
+    );
+    expect(after.cells, before.cells);
+    expect(opened.right.colors!.colors, session.right.colors!.colors);
+    final picture = await opened.pictureOf(opened.images[1]);
+    expect((picture.width, picture.height), (120, 80));
+  });
+
+  test('changes made while saving still count as unsaved', () async {
+    final storage = temporaryStorage();
+    final session = await testSession(storage: storage);
+    session.rename('First');
+    final encoded = await session.encode();
+    session.rename('Second');
+    await session.markSaved('${storage.folder.path}/a.bizzilla', encoded);
+    expect(session.hasChanges, isTrue);
+    await storage.autosave.flush();
+    expect(await storage.autosave.find(), hasLength(1));
+  });
+
+  test('unsaved work can be recovered', () async {
+    final storage = temporaryStorage();
+    final session = await testSession(storage: storage);
+    session.choice.count = 5;
+    await session.createColors();
+    await storage.autosave.flush();
+    final copy = (await storage.autosave.find()).single;
+    final opened = await ProjectSession.fromProject(
+      copy.file.readAsBytesSync(),
+      copy.file.path,
+      storage,
+      hasChanges: true,
+    );
+    expect(opened.project.id, session.project.id);
+    expect(opened.project.title, 'Cat');
+    expect(opened.hasChanges, isTrue);
+    await storage.autosave.discard(opened.project.id);
+  });
+
+  test('colours stay for as long as a pattern needs them', () async {
+    final session = await testSession();
+    session.choice.count = 5;
+    await session.createColors();
+    final version = session.project.versions.single;
+    await session.createPattern(version);
+    session.remove(session.images[1]);
+    expect(session.images.map((i) => i.pattern != null), [false, true]);
+    session.remove(session.images[1]);
+    expect(session.images, [ProjectImage.photo]);
+    expect(session.right, ProjectImage.photo);
+    expect(session.project.versions, isEmpty);
+    await session.storage.autosave.discard(session.project.id);
+  });
+
+  test('picked colours become threads', () async {
+    final session = await testSession();
+    final choice = session.choice..mode = ColorMode.countDmc;
+    final color = choice.pick(session.photo[500]);
+    expect(choice.mode.threads!.withColor(color), isNotNull);
+    choice.pick(session.photo[500]);
+    expect(choice.picked, [color]);
+    choice.mode = ColorMode.countFree;
+    expect(choice.picked, isEmpty);
+    expect(choice.pick(session.photo[500]), session.photo[500]);
+  });
+
+  test('numbers from the photo picker do not become names', () async {
+    final session = await ProjectSession.fromPhoto(
+      await testPhoto(8, 8),
+      '40.jpg',
+      temporaryStorage(),
+    );
+    expect(session.project.title, 'My pattern');
+  });
+
+  test('damaged files are refused', () async {
+    for (final bytes in [
+      <int>[],
+      [0x50, 0x4b, 3, 4, 5],
+      List.filled(500, 7),
+    ]) {
+      await expectLater(
+        ProjectSession.fromProject(
+          Uint8List.fromList(bytes),
+          'x.bizzilla',
+          temporaryStorage(),
+        ),
+        throwsA(isA<Exception>()),
+      );
+    }
+  });
+
+  test('settings saved together are all kept', () async {
+    final storage = temporaryStorage();
+    await Future.wait([for (var i = 0; i < 20; i++) storage.set('key$i', i)]);
+    final opened = Storage(storage.folder);
+    expect(
+      [for (var i = 0; i < 20; i++) opened.get<int>('key$i')],
+      [for (var i = 0; i < 20; i++) i],
+    );
+  });
+
+  test('settings survive damage', () async {
+    final storage = temporaryStorage();
+    await storage.set('unit', 'cm');
+    expect(Storage(storage.folder).get<String>('unit'), 'cm');
+    expect(Storage(storage.folder).get<int>('unit'), isNull);
+    File('${storage.folder.path}/settings.json').writeAsStringSync('{oops');
+    expect(Storage(storage.folder).get<String>('unit'), isNull);
+  });
+
+  test('projects on phones get their own names', () async {
+    final storage = temporaryStorage(ownsProjects: true);
+    final first = await storage.newProjectPath('My: cat?');
+    File(first).writeAsStringSync('');
+    expect(first, endsWith('/projects/My  cat.bizzilla'));
+    expect(
+      await storage.newProjectPath('My: cat?'),
+      endsWith('/My  cat (2).bizzilla'),
+    );
+    expect(storage.recentProjects().single.title, 'My  cat');
+    expect(fileNameFor('con'), 'Pattern con');
+    expect(fileNameFor('...'), 'Pattern');
+    expect(titleOf(r'C:\photos.old\cat'), 'cat');
+  });
+
+  test('finds the square size for a finished size', () {
+    const fabric = Fabric(LengthUnit.inch, 14);
+    // 1400 pixels at 10 pixels per stitch are 140 stitches, or 10 inches.
+    expect(fabric.squareSizeFor(10, 1400), 10);
+    expect(fabric.squareSizeFor(1000, 1400), 1);
+    // 49 and 50 both give 28 stitches. The smaller one wastes less.
+    expect(fabric.squareSizeFor(0.1, 1400), 49);
+    expect(fabric.describe(StitchedSize.of(1400, 703, 10)), '10 × 5 in');
+  });
+}

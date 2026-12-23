@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:bizzilla_format/bizzilla_format.dart' show ColorMatching;
 import 'package:stitch_engine/src/match_colors.dart' show NearestColor;
 import 'package:stitch_engine/stitch_engine.dart';
 import 'package:test/test.dart';
@@ -96,6 +97,27 @@ void main() {
           expect(nearest.indexOf(color), best);
         }
       }
+    });
+
+    test('natural matching finds exact colours, and grays for gray', () {
+      final photo = image(454, ThreadList.dmc.colors);
+      final matched = matchColors(
+        photo,
+        ThreadList.dmc.colors,
+        matching: ColorMatching.natural,
+      );
+      expect(matched.indexes, List.generate(454, (i) => i));
+
+      // Equally far in red, green and blue, but one of them looks much closer.
+      final gray = image(1, [const Rgb(120, 120, 120)]);
+      const options = [Rgb(120, 90, 120), Rgb(130, 130, 130)];
+      expect(options[0].classicDistance(gray[0]), 30);
+      expect(options[1].classicDistance(gray[0]), 30);
+      expect(matchColors(gray, options).indexes, [0]);
+      expect(
+        matchColors(gray, options, matching: ColorMatching.natural).indexes,
+        [1],
+      );
     });
 
     test('matches every pixel', () {

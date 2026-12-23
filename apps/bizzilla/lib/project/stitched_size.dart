@@ -1,0 +1,89 @@
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
+import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
+
+import 'storage.dart';
+
+/// The size of a pattern in stitches.
+class StitchedSize {
+  const StitchedSize(this.width, this.height);
+
+  /// Pixels that don't fill a whole square are left out.
+  StitchedSize.of(int photoWidth, int photoHeight, int squareSize)
+    : this(photoWidth ~/ squareSize, photoHeight ~/ squareSize);
+
+  final int width, height;
+
+  bool get isPossible =>
+      width > 0 && height > 0 && width * height <= maxChartSquares;
+
+  @override
+  String toString() => '$width × $height';
+}
+
+enum LengthUnit {
+  inch('in', [7, 10, 11, 12, 14, 16, 18, 20, 22, 24, 25, 28], 14),
+  cm('cm', [2.4, 4.4, 5.5, 7], 5.5);
+
+  const LengthUnit(this.symbol, this.counts, this.usualCount);
+  final String symbol;
+
+  /// The usual fabrics, in stitches per unit.
+  final List<double> counts;
+  final double usualCount;
+}
+
+/// The fabric that is stitched on.
+class Fabric {
+  const Fabric(this.unit, this.count);
+
+  /// The one chosen last time. Starts with what is usual in the user's country.
+  factory Fabric.load(Storage storage) {
+    final country = PlatformDispatcher.instance.locale.countryCode;
+    final unit =
+        LengthUnit.values.asNameMap()[storage.get<String>('unit')] ??
+        (country == 'US' ? LengthUnit.inch : LengthUnit.cm);
+    final count = storage.get<num>('fabricCount')?.toDouble();
+    return Fabric(
+      unit,
+      count != null && count > 0 && count <= maxCount ? count : unit.usualCount,
+    );
+  }
+
+  Future<void> save(Storage storage) async {
+    await storage.set('unit', unit.name);
+    await storage.set('fabricCount', count);
+  }
+
+  static const maxCount = 99.5;
+
+  final LengthUnit unit;
+
+  /// Stitches per [unit].
+  final double count;
+
+  /// How wide or tall [stitches] stitches are.
+  double lengthOf(int stitches) => stitches / count;
+
+  String describe(StitchedSize size) =>
+      '${formatNumber(lengthOf(size.width))} × '
+      '${formatNumber(lengthOf(size.height))} ${unit.symbol}';
+
+  /// The square size that comes nearest to [length] for a side of the photo
+  /// with [pixels] pixels.
+  int squareSizeFor(double length, int pixels) {
+    int best = 1;
+    double difference(int size) => (lengthOf(pixels ~/ size) - length).abs();
+    for (var size = 2; size <= maxSquareSize && size <= pixels; size++) {
+      if (difference(size) < difference(best)) best = size;
+    }
+    return best;
+  }
+}
+
+/// With one decimal, unless that is zero.
+String formatNumber(double value) {
+  final text = value.toStringAsFixed(1);
+  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+}

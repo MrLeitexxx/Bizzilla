@@ -48,6 +48,8 @@ BizzillaFile project() => BizzillaFile(
   title: 'My <boat> & "sea"',
   photo: Uint8List.fromList([0xff, 0xd8, 1, 2, 3]),
   photoName: 'luzzu.jpg',
+  photoSize: (width: 40, height: 30),
+  photoUncorrected: true,
   preview: Uint8List.fromList([9, 9]),
   charts: [
     chart(),
@@ -56,6 +58,8 @@ BizzillaFile project() => BizzillaFile(
   colorVersions: [
     ColorVersion(
       id: 'v1',
+      number: 3,
+      matching: ColorMatching.natural,
       brand: 'DMC',
       count: 50,
       picked: [0x010203],
@@ -63,6 +67,7 @@ BizzillaFile project() => BizzillaFile(
       squareVersions: [
         SquareVersion(
           id: 's1',
+          number: 2,
           hidden: true,
           squareSize: 4,
           rule: SquareRule.mostCommon,
@@ -141,6 +146,8 @@ void main() {
     expect(reopened.title, 'My <boat> & "sea"');
     expect(reopened.photo, [0xff, 0xd8, 1, 2, 3]);
     expect(reopened.photoName, 'luzzu.jpg');
+    expect(reopened.photoSize, (width: 40, height: 30));
+    expect(reopened.photoUncorrected, isTrue);
     expect(reopened.otherFiles.keys, ['notes/a.txt']);
     final c = reopened.charts.first;
     expect(c.cells, [1, 1, 2, 0, 0, 3]);
@@ -149,7 +156,8 @@ void main() {
     expect(c.extra['designer'], {'name': 'Ġużeppi'});
     expect(c.fabric.countPerInch, 27.5);
     final v = reopened.colorVersions.single;
-    expect((v.brand, v.count), ('DMC', 50));
+    expect((v.number, v.brand, v.count), (3, 'DMC', 50));
+    expect(v.matching, ColorMatching.natural);
     expect(v.colors, [0xffffff, 0x00000a]);
     expect(v.squareVersions.single.rule, SquareRule.mostCommon);
     final h = reopened.histories['c1']!;

@@ -1,12 +1,15 @@
 import 'package:bizzilla/app.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers.dart';
+
 void main() {
   testWidgets('shows the name, and credits Cstitch under About', (
     tester,
   ) async {
-    await tester.pumpWidget(const BizzillaApp());
+    await tester.pumpWidget(BizzillaApp(storage: temporaryStorage()));
     expect(find.text('Bizzilla'), findsOneWidget);
+    expect(find.text('New from a photo'), findsOneWidget);
 
     await tester.tap(find.byTooltip('About Bizzilla'));
     await tester.pumpAndSettle();

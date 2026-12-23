@@ -1,0 +1,137 @@
+import 'dart:async';
+
+import 'package:bizzilla/project/session.dart';
+import 'package:bizzilla/project/storage.dart';
+import 'package:bizzilla/widgets/photo_view.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  for (final (name, size) in [
+    ('PC', const Size(1200, 800)),
+    ('phone', const Size(360, 720)),
+    ('sideways phone', const Size(740, 360)),
+  ]) {
+    testWidgets('turns a photo into a pattern on a $name', (tester) async {
+      final session = (await tester.runAsync(testSession))!;
+      await showProject(tester, session, size: size);
+
+      // Tapping the middle of the photo picks its colour.
+      await tester.tap(find.byType(PhotoView));
+      await tester.pump();
+      expect(session.choice.picked, hasLength(1));
+
+      await tester.enterText(find.byType(TextField), '10');
+      await tester.pump();
+      await tester.ensureVisible(find.text('Create'));
+      await tester.tap(find.text('Create'));
+      await waitUntil(tester, () => session.images.length == 2);
+      expect(session.right.colors!.colors.length, inInclusiveRange(2, 11));
+
+      await tester.tap(find.text('Make pattern'));
+      await waitUntil(tester, () => session.images.length == 3);
+      expect(session.right.label, '1.1: 20 × 13 stitches');
+      expect(find.text('1.1: 20 × 13 stitches'), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('Delete this version').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await waitUntil(tester, () => session.images.length == 2);
+      await _discard(tester, session);
+    });
+  }
+
+  testWidgets('the size calculator sets the square size', (tester) async {
+    final session = (await tester.runAsync(testSession))!;
+    await tester.runAsync(session.createColors);
+    await tester.runAsync(() => session.storage.set('unit', 'inch'));
+    await showProject(tester, session);
+    await tester.tap(find.byTooltip('Size calculator'));
+    await tester.pumpAndSettle();
+    // 120 pixels in squares of 3 are 40 stitches: 2.9 inches at 14 per inch.
+    await tester.enterText(find.widgetWithText(TextField, 'Width'), '2,9');
+    await tester.pump();
+    expect(find.textContaining('40 × 26 stitches'), findsOneWidget);
+    await tester.tap(find.text('Use this size'));
+    await tester.pumpAndSettle();
+    expect(session.squareSize, 3);
+    // The fabric is remembered for next time.
+    await waitUntil(
+      tester,
+      () =>
+          Storage(session.storage.folder).get<num>('fabricCount')?.toInt() ==
+          14,
+    );
+    expect(tester.takeException(), isNull);
+    await _discard(tester, session);
+  });
+
+  testWidgets('asks before closing with unsaved changes', (tester) async {
+    final session = (await tester.runAsync(testSession))!;
+    await showProject(tester, session);
+    session.rename('Dog');
+    await tester.pump();
+    expect(find.text('Dog •'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('has changes'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Dog •'), findsOneWidget);
+    await _discard(tester, session);
+  });
+
+  testWidgets('zooming keeps the point under the pointer in place', (
+    tester,
+  ) async {
+    final picture = (await tester.runAsync(testSession))!.photoPicture;
+    final position = ViewPosition();
+    final tapped = <(int, int)>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PhotoView(
+          picture: picture,
+          photoSize: const Size(120, 80),
+          position: position,
+          label: 'Photo',
+          onTapPhoto: (x, y) => tapped.add((x, y)),
+        ),
+      ),
+    );
+    // The test window is 800 × 600, so the photo is 800 × 533.
+    const point = Offset(603, 403);
+    await tester.tapAt(point);
+    await tester.sendEventToBinding(
+      const PointerScrollEvent(position: point, scrollDelta: Offset(0, -400)),
+    );
+    await tester.pump();
+    await tester.tapAt(point);
+    expect(tapped, [(90, 55), (90, 55)]);
+
+    // Elsewhere, the picture did move.
+    await tester.tapAt(const Offset(400, 300));
+    expect(tapped.last, isNot((60, 40)));
+    position.fit();
+    await tester.tapAt(const Offset(403, 303));
+    expect(tapped.last, (60, 40));
+    // Outside the photo there is nothing to tap.
+    await tester.tapAt(const Offset(400, 5));
+    expect(tapped, hasLength(4));
+  });
+}
+
+/// Stops the automatic copies, so that nothing is left running.
+Future<void> _discard(WidgetTester tester, ProjectSession session) async {
+  var done = false;
+  unawaited(
+    session.storage.autosave
+        .discard(session.project.id)
+        .then((_) => done = true),
+  );
+  await waitUntil(tester, () => done);
+}

@@ -1,0 +1,255 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:bizzilla_format/bizzilla_format.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../saving/autosave.dart';
+import '../saving/safe_file.dart';
+import '../widgets/dialogs.dart';
+import 'session.dart';
+import 'storage.dart';
+
+/// Asks for a photo and starts a project with it. Returns null if the user
+/// cancels or it can't be read.
+Future<ProjectSession?> openPhoto(BuildContext context, Storage storage) =>
+    _open(
+      context,
+      pick: () => FilePicker.pickFile(type: FileType.image),
+      problem: 'This file isn’t a photo that can be opened.',
+      open: (file) async => ProjectSession.fromPhoto(
+        await file.readAsBytes(),
+        file.name,
+        storage,
+      ),
+    );
+
+/// Asks for a Bizzilla or Cstitch project and opens it.
+Future<ProjectSession?> openProject(BuildContext context, Storage storage) =>
+    _open(
+      context,
+      // Android doesn't know these types, and would show no files at all.
+      pick: () => Platform.isAndroid
+          ? FilePicker.pickFile()
+          : FilePicker.pickFile(
+              type: FileType.custom,
+              allowedExtensions: const [projectFileExtension, 'xst'],
+            ),
+      problem: _notAProject,
+      open: (file) async {
+        final bytes = await file.readAsBytes();
+        if (!context.mounted) return null;
+        return _openBytes(
+          context,
+          storage,
+          bytes,
+          file.name,
+          savedPath: storage.ownsProjects ? null : file.path,
+        );
+      },
+    );
+
+/// Opens a project from the list of recent ones.
+Future<ProjectSession?> openRecent(
+  BuildContext context,
+  Storage storage,
+  String path,
+) => _guard(context, _notAProject, () async {
+  final bytes = await File(path).readAsBytes();
+  if (!context.mounted) return null;
+  return _openBytes(context, storage, bytes, path, savedPath: path);
+});
+
+/// Opens work that wasn't saved when the app last closed.
+Future<ProjectSession?> openUnsaved(
+  BuildContext context,
+  Storage storage,
+  UnsavedProject copy,
+) => _guard(context, _notAProject, () async {
+  final bytes = await copy.file.readAsBytes();
+  if (!context.mounted) return null;
+  return withProgress(
+    context,
+    'Opening the project',
+    (progress, canceller) => ProjectSession.fromProject(
+      bytes,
+      copy.file.path,
+      storage,
+      savedPath: copy.savedPath,
+      hasChanges: true,
+      canceller: canceller,
+    ),
+    describeError: (error) => _describe(error, _notAProject),
+  );
+});
+
+const _notAProject =
+    'This file isn’t a Bizzilla or Cstitch project, or it is damaged.';
+
+Future<ProjectSession?> _openBytes(
+  BuildContext context,
+  Storage storage,
+  Uint8List bytes,
+  String name, {
+  String? savedPath,
+}) async {
+  final session = await withProgress(
+    context,
+    'Opening the project',
+    (progress, canceller) => ProjectSession.fromProject(
+      bytes,
+      name,
+      storage,
+      savedPath: savedPath,
+      onProgress: progress,
+      canceller: canceller,
+    ),
+    describeError: (error) => _describe(error, _notAProject),
+  );
+  if (session == null) return null;
+  if (session.savedPath case final path?) {
+    await storage.addRecent(path, session.project.title);
+  }
+
+  // Changes to this project would replace the automatic copy, so first ask
+  // whether the user still wants it.
+  final unsaved = (await storage.autosave.find())
+      .where((copy) => copy.id == session.project.id)
+      .firstOrNull;
+  if (unsaved == null || !context.mounted) return session;
+  final useCopy = await confirm(
+    context,
+    title: 'Continue where you left off?',
+    message:
+        'There are changes to this project that were never saved. '
+        'You can continue with them, or open the project as it was saved.',
+    action: 'Continue with the changes',
+    otherwise: 'Open as saved',
+  );
+  if (!useCopy || !context.mounted) return session;
+  return openUnsaved(context, storage, unsaved);
+}
+
+Future<ProjectSession?> _open(
+  BuildContext context, {
+  required Future<PlatformFile?> Function() pick,
+  required Future<ProjectSession?> Function(PlatformFile file) open,
+  required String problem,
+}) => _guard(context, problem, () async {
+  final file = await pick();
+  return file == null ? null : open(file);
+});
+
+/// Runs [action], and tells the user if it fails.
+Future<T?> _guard<T extends Object>(
+  BuildContext context,
+  String problem,
+  Future<T?> Function() action,
+) async {
+  try {
+    return await action();
+  } catch (error) {
+    if (context.mounted) {
+      await showMessage(
+        context,
+        'The file can’t be opened',
+        _describe(error, problem),
+      );
+    }
+    return null;
+  }
+}
+
+String _describe(Object error, String problem) => switch (error) {
+  NewerFormatException(:final message) => '$message. Please update the app.',
+  FileSystemException(:final osError) =>
+    'The file can’t be read. ${osError?.message ?? ''}'.trim(),
+  _ => problem,
+};
+
+/// Saves the project where it was last saved, or asks if it never was.
+/// Returns whether it was saved.
+Future<bool> save(BuildContext context, ProjectSession session) async {
+  final storage = session.storage;
+  var path = session.savedPath;
+  if (path == null) {
+    if (!storage.ownsProjects) return saveAs(context, session);
+    final title = await askForName(
+      context,
+      title: 'Save the project',
+      initial: session.project.title,
+      action: 'Save',
+    );
+    if (title == null || !context.mounted) return false;
+    if (title != session.project.title) session.rename(title);
+  }
+  if (!context.mounted) return false;
+  return _saving(context, () async {
+    final target = path ??= await storage.newProjectPath(session.project.title);
+    final encoded = await session.encode();
+    await writeSafely(target, encoded.bytes);
+    await session.markSaved(target, encoded);
+    return true;
+  });
+}
+
+/// Asks where to save the project, and from then on saves it there.
+Future<bool> saveAs(BuildContext context, ProjectSession session) =>
+    _saving(context, () async {
+      final path = await _saveWithPicker(session);
+      if (path == null) return false;
+      // The file's name becomes the project's name.
+      final title = titleOf(path);
+      if (title != session.project.title) session.rename(title);
+      final encoded = await session.encode();
+      await writeSafely(path, encoded.bytes);
+      await session.markSaved(path, encoded);
+      return true;
+    });
+
+/// Saves a copy somewhere else. The project itself stays where it is.
+Future<bool> saveCopy(BuildContext context, ProjectSession session) => _saving(
+  context,
+  () async => await _saveWithPicker(session) != null,
+  message: 'Copy saved',
+);
+
+Future<String?> _saveWithPicker(ProjectSession session) async {
+  final uri = await FilePicker.saveFile(
+    fileName: '${fileNameFor(session.project.title)}.$projectFileExtension',
+    bytes: (await session.encode()).bytes,
+    windowsOptions: const WindowsOptions(
+      saveExtensions: [projectFileExtension],
+    ),
+  );
+  if (uri == null) return null;
+  return uri.isScheme('file') ? uri.toFilePath() : uri.toString();
+}
+
+Future<bool> _saving(
+  BuildContext context,
+  Future<bool> Function() save, {
+  String message = 'Saved',
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final saved = await save();
+    if (saved) {
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
+    return saved;
+  } catch (error) {
+    if (context.mounted) {
+      await showMessage(
+        context,
+        'The project isn’t saved',
+        error is FileSystemException
+            ? 'The file can’t be written. Is there enough space, and are you '
+                  'allowed to save there? ${error.osError?.message ?? ''}'
+            : '$error',
+      );
+    }
+    return false;
+  }
+}

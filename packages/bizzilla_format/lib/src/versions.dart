@@ -1,13 +1,24 @@
 import 'ids.dart';
 import 'json.dart';
 
+/// How the nearest colour is found.
+enum ColorMatching {
+  /// By the differences in red, green and blue, as Cstitch does.
+  classic,
+
+  /// By how different the colours look to people (OKLab).
+  natural,
+}
+
 /// The photo in fewer colours, and the charts made from that.
 class ColorVersion {
   ColorVersion({
     required this.id,
+    required this.number,
     this.hidden = false,
     this.brand,
     this.count,
+    this.matching = ColorMatching.classic,
     this.picked = const [],
     required this.colors,
     this.squareVersions = const [],
@@ -18,20 +29,25 @@ class ColorVersion {
     final o = JsonObject.from(json);
     return ColorVersion(
       id: checkId(o.map['id']),
+      number: o.integer('number'),
       hidden: o.get('hidden'),
       brand: o.get('brand'),
       count: o.map['count'] == null ? null : o.integer('count'),
+      matching: o.name('matching', ColorMatching.values),
       picked: o.list('picked', colorFromJson),
       colors: o.list('colors', colorFromJson),
       squareVersions: o.list('squareVersions', SquareVersion.fromJson),
       extra: o.without(const {
-        'id', 'hidden', 'brand', 'count', //
+        'id', 'number', 'hidden', 'brand', 'count', 'matching', //
         'picked', 'colors', 'squareVersions',
       }),
     );
   }
 
   final String id;
+
+  /// For telling versions apart on screen.
+  final int number;
 
   /// Removed by the user, and kept only for the charts made from it.
   final bool hidden;
@@ -41,6 +57,8 @@ class ColorVersion {
 
   /// The number of colours asked for, or null for all threads of [brand].
   final int? count;
+
+  final ColorMatching matching;
 
   /// The colours the user chose, written as `0xRRGGBB`.
   final List<int> picked;
@@ -54,9 +72,11 @@ class ColorVersion {
   Map<String, Object?> toJson() => {
     ...extra,
     'id': id,
+    'number': number,
     'hidden': hidden,
     'brand': brand,
     'count': count,
+    'matching': matching.name,
     'picked': [...picked.map(colorToJson)],
     'colors': [...colors.map(colorToJson)],
     'squareVersions': [for (final v in squareVersions) v.toJson()],
@@ -70,6 +90,7 @@ enum SquareRule { median, mostCommon }
 class SquareVersion {
   SquareVersion({
     required this.id,
+    required this.number,
     this.hidden = false,
     required this.squareSize,
     this.rule = SquareRule.median,
@@ -82,18 +103,22 @@ class SquareVersion {
     final o = JsonObject.from(json);
     return SquareVersion(
       id: checkId(o.map['id']),
+      number: o.integer('number'),
       hidden: o.get('hidden'),
       squareSize: o.integer('squareSize', min: 1),
       rule: o.name('rule', SquareRule.values),
       chartId: checkId(o.map['chart']),
       patternIds: o.list('patterns', checkId),
       extra: o.without(const {
-        'id', 'hidden', 'squareSize', 'rule', 'chart', 'patterns', //
+        'id', 'number', 'hidden', 'squareSize', 'rule', 'chart', 'patterns', //
       }),
     );
   }
 
   final String id;
+
+  /// For telling versions apart on screen.
+  final int number;
   final bool hidden;
 
   /// The width of one stitch in pixels of the photo.
@@ -110,6 +135,7 @@ class SquareVersion {
   Map<String, Object?> toJson() => {
     ...extra,
     'id': id,
+    'number': number,
     'hidden': hidden,
     'squareSize': squareSize,
     'rule': rule.name,

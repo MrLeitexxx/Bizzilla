@@ -1,4 +1,7 @@
+import 'dart:math';
 import 'dart:typed_data';
+
+import 'package:bizzilla_format/bizzilla_format.dart' show ColorMatching;
 
 import 'rgb.dart';
 import 'rgb_image.dart';
@@ -23,9 +26,13 @@ class MatchedImage {
 MatchedImage matchColors(
   RgbImage image,
   List<Rgb> colors, {
+  ColorMatching matching = ColorMatching.classic,
   OnProgress? onProgress,
 }) {
-  final nearest = NearestColor(colors);
+  final indexOf = switch (matching) {
+    ColorMatching.classic => NearestColor(colors).indexOf,
+    ColorMatching.natural => NaturalNearestColor(colors).indexOf,
+  };
   final indexes = Uint16List(image.pixelCount);
   // One entry per possible colour, 0 if not yet known. Photos have hundreds of
   // thousands of colours, so this is much faster than a map.
@@ -35,7 +42,7 @@ MatchedImage matchColors(
     for (var x = 0; x < image.width; x++, i++) {
       final color = image[i];
       var found = known[color.value];
-      if (found == 0) known[color.value] = found = nearest.indexOf(color) + 1;
+      if (found == 0) known[color.value] = found = indexOf(color) + 1;
       indexes[i] = found - 1;
     }
   }
@@ -122,5 +129,74 @@ class NearestColor {
       }
     }
     return best;
+  }
+}
+
+/// Finds the colour that looks nearest to people, by its distance in OKLab.
+/// See https://bottosson.github.io/posts/oklab/.
+class NaturalNearestColor {
+  NaturalNearestColor(List<Rgb> colors) {
+    if (colors.isEmpty || colors.length >= 0xffff) {
+      throw ArgumentError('Cannot match with ${colors.length} colours');
+    }
+    final labs = [for (final color in colors) _toLab(color)];
+    _index = List.generate(colors.length, (i) => i)
+      ..sort((x, y) => labs[x].$1.compareTo(labs[y].$1));
+    _lab = Float64List.fromList([
+      for (final i in _index) ...[labs[i].$1, labs[i].$2, labs[i].$3],
+    ]);
+  }
+
+  /// The colours from dark to light: their positions, and three values each.
+  late final List<int> _index;
+  late final Float64List _lab;
+
+  int indexOf(Rgb color) {
+    final (l, a, b) = _toLab(color);
+    var low = 0, high = _index.length;
+    while (low < high) {
+      final middle = (low + high) >> 1;
+      if (_lab[middle * 3] < l) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    // As in NearestColor, search outwards until the lightness alone differs
+    // more than the best colour does.
+    var best = -1;
+    var smallest = double.infinity;
+    for (final (start, step) in [(high, 1), (high - 1, -1)]) {
+      for (var i = start; i >= 0 && i < _index.length; i += step) {
+        final dl = _lab[i * 3] - l;
+        if (dl * dl > smallest) break;
+        final da = _lab[i * 3 + 1] - a, db = _lab[i * 3 + 2] - b;
+        final distance = dl * dl + da * da + db * db;
+        if (distance < smallest || distance == smallest && _index[i] < best) {
+          smallest = distance;
+          best = _index[i];
+        }
+      }
+    }
+    return best;
+  }
+
+  /// The brightness of each value from 0 to 255.
+  static final _linear = Float64List.fromList([
+    for (var i = 0; i < 256; i++)
+      i <= 10 ? i / 255 / 12.92 : pow((i / 255 + 0.055) / 1.055, 2.4) as double,
+  ]);
+
+  static (double, double, double) _toLab(Rgb color) {
+    final r = _linear[color.r], g = _linear[color.g], b = _linear[color.b];
+    double root(double x) => pow(x, 1 / 3) as double;
+    final l = root(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    final m = root(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    final s = root(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return (
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    );
   }
 }

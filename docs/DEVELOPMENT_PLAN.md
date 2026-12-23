@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0, 1 and 2 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 to 3 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -110,7 +110,7 @@ On phones, the side-by-side view becomes a swipe or "hold to see original" view.
 | The save file holds the photo and steps, not the pattern. Loading re-runs all processing, and separate code is kept for old versions | The finished pattern is saved directly |
 | Saving overwrites the project file in place, so a crash could damage it | Write to a temporary file, check it, then swap; plus autosave |
 | Symbols come from whichever fonts are installed, so they can change between computers | Symbols are bundled with the app and stored in the file |
-| Colour matching adds up red, green and blue differences | Kept as "Classic"; phase 3 adds a "Natural" mode based on how we see colour |
+| Colour matching adds up red, green and blue differences | Kept as "Classic"; a "Natural" mode was added, based on how we see colour |
 | 454 DMC colours, with none of the newer 01–35 range | Thread lists become data files that are easy to update |
 | Shows stitch counts only | Adds an estimate of skeins needed |
 
@@ -340,7 +340,7 @@ Ideas to choose from once the original's features are complete:
 | Large photos use too much memory | Limit working size on phones and explain it in the app |
 | Results differ from Cstitch | Compare against real Cstitch output from phase 1 |
 | `.xst` projects don't rebuild exactly | Your example matched on every stitch. Still to test with real files: edited projects, older versions and other colour modes. Warn if the photo's colour count differs from the one stored |
-| Some phone photo formats, such as HEIC, may not open | Test in phase 3; use the phone's own decoder if needed |
+| Some phone photo formats, such as HEIC, may not open | A HEIC photo opened on Android 17 and on one Windows 11 PC. Older Android versions and other PCs still need a test |
 | Google changes its sign-in rules | Backup is separate from the rest of the app; saving a file by hand always works |
 | The name: "Bizilla" (one z) appears in US trademark records for business-sale software. I found no cross stitch app called Bizzilla | Check trademarks and app stores before the first public release. Keep the name in one place in the code so it's easy to change |
 | Test files with copyrighted artwork, such as the Naruto example, become public | `docs/examples/` is excluded from Git; the public repository uses free pictures |
@@ -351,7 +351,7 @@ Ideas to choose from once the original's features are complete:
 
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
-3. Start phase 3, the first screens. It also connects saving and autosave to them.
+3. Phase 4, the editor.
 
 ## Sources
 

@@ -31,6 +31,8 @@ class BizzillaFile {
     this.title = '',
     required this.photo,
     this.photoName = '',
+    this.photoSize,
+    this.photoUncorrected = false,
     this.preview,
     required this.charts,
     this.colorVersions = const [],
@@ -78,6 +80,13 @@ class BizzillaFile {
       title: manifest.get<String?>('title') ?? '',
       photo: zip.read(photoFile),
       photoName: photo.get<String?>('name') ?? '',
+      photoSize: photo.map['width'] == null
+          ? null
+          : (
+              width: photo.integer('width', min: 1, max: 1 << 16),
+              height: photo.integer('height', min: 1, max: 1 << 16),
+            ),
+      photoUncorrected: photo.get<bool?>('uncorrected') ?? false,
       preview: zip.contains(_previewFile) ? zip.read(_previewFile) : null,
       charts: charts,
       colorVersions: project.list('colorVersions', ColorVersion.fromJson),
@@ -110,6 +119,14 @@ class BizzillaFile {
 
   /// The photo's original file name.
   final String photoName;
+
+  /// The size at which the photo is used, in pixels. Large photos are reduced
+  /// to this. Null for the photo's own size.
+  final ({int width, int height})? photoSize;
+
+  /// Whether to ignore the photo's own rotation and colour profile, as Cstitch
+  /// did in projects that come from there.
+  final bool photoUncorrected;
 
   /// A small PNG picture of the project.
   final Uint8List? preview;
@@ -164,7 +181,13 @@ class BizzillaFile {
       _projectFile,
       encodeJson({
         ...projectExtra,
-        'photo': {'file': photoFile, 'name': photoName},
+        'photo': {
+          'file': photoFile,
+          'name': photoName,
+          'width': ?photoSize?.width,
+          'height': ?photoSize?.height,
+          'uncorrected': photoUncorrected,
+        },
         'colorVersions': [for (final v in colorVersions) v.toJson()],
       }),
     );

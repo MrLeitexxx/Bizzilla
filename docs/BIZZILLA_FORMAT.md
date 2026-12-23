@@ -96,10 +96,12 @@ Lists the versions made along the way. Each colour version can lead to several s
 
 | Field | Meaning |
 |---|---|
-| `photo` | `file` in the ZIP, and the photo's original `name` |
+| `photo` | `file` in the ZIP, and the photo's original `name`. `width` and `height`: the size in pixels at which it is used, if large photos were reduced. `uncorrected`: true to ignore the photo's own rotation and colour profile, as Cstitch does |
 | `colorVersions` | See below |
+| `number` | Tells versions apart on screen |
 | `brand` | `DMC`, `Anchor`, or null for free colours |
 | `count` | Number of colours asked for, or null for all threads of the brand |
+| `matching` | How the nearest colour is found: `classic` adds up the differences in red, green and blue; `natural` uses distance in OKLab |
 | `picked` | Colours the user chose |
 | `colors` | All colours the photo was matched with. If two are equally near, the first wins, so the order matters |
 | `hidden` | True if the user removed this version, but others depend on it |

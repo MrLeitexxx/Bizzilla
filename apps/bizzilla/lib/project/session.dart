@@ -8,6 +8,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import '../photo.dart';
 import 'background.dart';
 import 'color_choice.dart';
+import 'edit_tools.dart';
 import 'project.dart';
 import 'storage.dart';
 
@@ -173,6 +174,17 @@ class ProjectSession extends ChangeNotifier {
   int squareSize = 6;
   SquareRule squareRule = SquareRule.median;
 
+  late final tools = EditTools(this);
+
+  @override
+  void dispose() {
+    tools.dispose();
+    super.dispose();
+  }
+
+  Rgb photoColorAt(ui.Offset point) =>
+      photo[point.dy.floor() * photo.width + point.dx.floor()];
+
   /// Everything that can be shown, apart from what the user removed.
   List<ProjectImage> get images => [
     ProjectImage.photo,
@@ -304,6 +316,17 @@ class ProjectSession extends ChangeNotifier {
     if (!remaining.contains(left)) left = ProjectImage.photo;
     if (!remaining.contains(right)) right = remaining.last;
     _changed();
+  }
+
+  /// Changes [image] with [change], which returns whether it did anything.
+  bool editPattern(
+    ProjectImage image,
+    bool Function(PatternEditor editor) change,
+  ) {
+    if (!change(image.pattern!.editor)) return false;
+    _pictures.remove(image.id);
+    _changed();
+    return true;
   }
 
   // Pictures and matched photos can be made again at any time, so only a few

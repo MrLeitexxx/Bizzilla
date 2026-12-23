@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 to 3 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 to 4 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -96,10 +96,10 @@ Cstitch relies on three mouse buttons. Desktop keeps them; touch gets an equival
 | Action | Mouse | Touch |
 |---|---|---|
 | Use the current tool | Left click or drag | One finger |
-| Pick up a colour | Right click | Long press, or the eyedropper button |
-| Open the colour chooser here | Middle click | Tap the colour swatch |
+| Pick up a colour | Right click | Long press |
+| Choose from the photo's colours in a square | Middle click | Long press the square, then tap the colour swatch |
 | Unmark a detail square | Right drag | "Erase marks" switch |
-| Zoom and move | Ctrl + wheel, scrollbars | Two fingers |
+| Zoom and move | Wheel, drag with the middle button | Two fingers |
 
 On phones, the side-by-side view becomes a swipe or "hold to see original" view. Tablets keep it side by side.
 
@@ -351,7 +351,7 @@ Ideas to choose from once the original's features are complete:
 
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
-3. Phase 4, the editor.
+3. Phase 5, symbols, the pattern view and the PDF.
 
 ## Sources
 

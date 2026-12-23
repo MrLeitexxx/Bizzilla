@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:ui' as ui;
-
 import 'package:bizzilla_format/bizzilla_format.dart' show SquareRule;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
@@ -9,6 +6,7 @@ import '../project/session.dart';
 import '../project/stitched_size.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
+import '../widgets/picture_loader.dart';
 import 'size_calculator.dart';
 
 /// Stage 2: compare versions side by side, and turn one into a pattern.
@@ -257,9 +255,8 @@ class _CompareScreenState extends State<CompareScreen> {
   );
 }
 
-/// The picture of one version. Keeps showing the last one until the next is
-/// ready.
-class _VersionView extends StatefulWidget {
+/// The picture of one version, in pixels of the photo.
+class _VersionView extends StatelessWidget {
   const _VersionView({
     required this.session,
     required this.image,
@@ -271,77 +268,27 @@ class _VersionView extends StatefulWidget {
   final ViewPosition position;
 
   @override
-  State<_VersionView> createState() => _VersionViewState();
-}
-
-class _VersionViewState extends State<_VersionView> {
-  ProjectImage? _shown;
-  ui.Image? _picture;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_load());
-  }
-
-  @override
-  void didUpdateWidget(_VersionView old) {
-    super.didUpdateWidget(old);
-    if (widget.image != old.image) unawaited(_load());
-  }
-
-  Future<void> _load() async {
-    final image = widget.image;
-    ui.Image? picture;
-    try {
-      picture = await widget.session.pictureOf(image);
-    } catch (_) {
-      // Shown below.
-    }
-    if (!mounted || image != widget.image) return;
-    setState(() {
-      _failed = picture == null;
-      _shown = image;
-      _picture = picture;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final shown = _shown;
-    final picture = _picture;
-    if (_failed) {
-      return const Center(child: Text('This version can’t be shown.'));
-    }
-    if (shown == null || picture == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final photo = widget.session.photo;
-    final pattern = shown.pattern;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: PhotoView(
-            picture: picture,
-            photoSize: Size(photo.width.toDouble(), photo.height.toDouble()),
-            // Pixels that didn't fill a whole square aren't in the pattern.
-            coveredSize: pattern == null
-                ? null
-                : Size(
-                    (pattern.editor.pattern.width * pattern.squareSize)
-                        .toDouble(),
-                    (pattern.editor.pattern.height * pattern.squareSize)
-                        .toDouble(),
-                  ),
-            position: widget.position,
-            label: shown.label,
-          ),
-        ),
-        if (shown != widget.image) const LinearProgressIndicator(),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => PictureLoader(
+    session: session,
+    image: image,
+    builder: (shown, picture) {
+      final photo = session.photo;
+      final pattern = shown.pattern;
+      return PhotoView(
+        picture: picture,
+        photoSize: Size(photo.width.toDouble(), photo.height.toDouble()),
+        // Pixels that didn't fill a whole square aren't in the pattern.
+        coveredSize: pattern == null
+            ? null
+            : Size(
+                (pattern.editor.pattern.width * pattern.squareSize).toDouble(),
+                (pattern.editor.pattern.height * pattern.squareSize).toDouble(),
+              ),
+        position: position,
+        label: shown.label,
+      );
+    },
+  );
 }
 
 /// Makes a pattern from the version on the right.

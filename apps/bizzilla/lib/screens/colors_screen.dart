@@ -5,6 +5,7 @@ import 'package:stitch_engine/stitch_engine.dart' show Rgb;
 
 import '../project/color_choice.dart';
 import '../project/session.dart';
+import '../widgets/color_names.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
 
@@ -67,13 +68,13 @@ class _ColorsScreenState extends State<ColorsScreen> {
             ),
             position: _position,
             label: 'Your photo',
-            onTapPhoto: _choice.mode.usesAll
-                ? null
-                : (x, y) => setState(
-                    () => _choice.pick(
-                      _session.photo[y * _session.photo.width + x],
+            actions: PhotoActions(
+              onTap: _choice.mode.usesAll
+                  ? null
+                  : (point) => setState(
+                      () => _choice.pick(_session.photoColorAt(point)),
                     ),
-                  ),
+            ),
           ),
         ),
         Positioned(
@@ -210,9 +211,5 @@ class _ColorsScreenState extends State<ColorsScreen> {
   }
 
   String _nameOf(Rgb color) =>
-      _choice.mode.threads?.withColor(color)?.code ??
-      '#${color.value.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+      _choice.mode.threads?.withColor(color)?.code ?? hexOf(color);
 }
-
-Color colorOnScreen(Rgb color) =>
-    Color.fromARGB(255, color.r, color.g, color.b);

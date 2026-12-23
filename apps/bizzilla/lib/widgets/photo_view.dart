@@ -33,6 +33,48 @@ class ViewPosition extends ChangeNotifier {
   }
 }
 
+/// What happens when the user points at a [PhotoView]. All positions are in
+/// pixels of the photo, and may be outside it while dragging.
+class PhotoActions {
+  const PhotoActions({
+    this.onTap,
+    this.onDrag,
+    this.onDragEnd,
+    this.onDragCancel,
+    this.onPick,
+    this.onChoose,
+    this.onRightDrag,
+    this.onHover,
+  });
+
+  /// A left click, or a tap with a finger. Only called inside the photo.
+  final void Function(Offset point)? onTap;
+
+  /// The left mouse button or one finger moved. If this is null, that moves
+  /// the picture instead.
+  final void Function(Offset from, Offset to)? onDrag;
+  final VoidCallback? onDragEnd;
+
+  /// A second finger came down, so the user wanted to zoom after all.
+  final VoidCallback? onDragCancel;
+
+  /// A right click or long press, inside the photo.
+  final void Function(Offset point)? onPick;
+
+  /// A middle click, inside the photo.
+  final void Function(Offset point)? onChoose;
+
+  /// The right mouse button moved. If this is null, it's never a drag.
+  final void Function(Offset from, Offset to)? onRightDrag;
+
+  /// The mouse moved with no button down. Null means outside the photo.
+  final void Function(Offset? point)? onHover;
+}
+
+/// Draws over the picture. The canvas uses pixels of the photo, [visible] is
+/// the part on screen, and [scale] says how large a pixel is there.
+typedef PaintOver = void Function(Canvas canvas, Rect visible, double scale);
+
 /// Shows a picture that covers [coveredSize] pixels of the photo, and lets the
 /// user move and zoom it.
 class PhotoView extends StatefulWidget {
@@ -42,7 +84,9 @@ class PhotoView extends StatefulWidget {
     required this.photoSize,
     Size? coveredSize,
     required this.position,
-    this.onTapPhoto,
+    this.actions = const PhotoActions(),
+    this.paintOver,
+    this.repaint,
     required this.label,
   }) : coveredSize = coveredSize ?? photoSize;
 
@@ -51,8 +95,11 @@ class PhotoView extends StatefulWidget {
   final Size coveredSize;
   final ViewPosition position;
 
-  /// Called with the pixel of the photo that was tapped.
-  final void Function(int x, int y)? onTapPhoto;
+  final PhotoActions actions;
+  final PaintOver? paintOver;
+
+  /// Tells when [paintOver] would draw something else.
+  final Listenable? repaint;
 
   /// Describes the picture to people who can't see it.
   final String label;
@@ -66,7 +113,16 @@ class _PhotoViewState extends State<PhotoView> {
   double _startScale = 1;
   Offset _startPoint = Offset.zero;
 
+  // The right or middle mouse button, while it's down.
+  int? _otherButton;
+  bool _otherMoved = false;
+
+  /// Where the mouse button or first finger went down, or moved to since.
+  Offset _last = Offset.zero;
+  bool _dragging = false;
+
   ViewPosition get _position => widget.position;
+  PhotoActions get _actions => widget.actions;
 
   double get _fit => min(
     _size.width / widget.photoSize.width,
@@ -105,6 +161,80 @@ class _PhotoViewState extends State<PhotoView> {
     });
   }
 
+  /// Calls [action] if [local] is inside the photo.
+  void _ifInside(Offset local, void Function(Offset point)? action) {
+    final point = _toPhoto(local);
+    if ((Offset.zero & widget.photoSize).contains(point)) action?.call(point);
+  }
+
+  void _onDown(PointerDownEvent event) {
+    if (event.kind == PointerDeviceKind.mouse &&
+        event.buttons & kPrimaryButton == 0) {
+      _otherButton = event.buttons;
+      _otherMoved = false;
+      _startPoint = _toPhoto(event.localPosition);
+    }
+    if (!_dragging) _last = event.localPosition;
+  }
+
+  void _onMove(PointerMoveEvent event) {
+    final button = _otherButton;
+    if (button == null) return;
+    if (!_otherMoved && (event.localPosition - _last).distance < 4) return;
+    if (button == kMiddleMouseButton) {
+      _otherMoved = true;
+      _show(_startPoint, event.localPosition, _scale);
+    } else if (_actions.onRightDrag case final onRightDrag?) {
+      _otherMoved = true;
+      onRightDrag(_toPhoto(_last), _toPhoto(event.localPosition));
+      _last = event.localPosition;
+    }
+  }
+
+  void _onUp(PointerUpEvent event) {
+    final button = _otherButton;
+    _otherButton = null;
+    if (button == null || _otherMoved) return;
+    _ifInside(
+      event.localPosition,
+      button == kMiddleMouseButton ? _actions.onChoose : _actions.onPick,
+    );
+  }
+
+  void _onScaleStart(ScaleStartDetails details) {
+    _startScale = _scale;
+    _startPoint = _toPhoto(details.localFocalPoint);
+    _dragging =
+        _otherButton == null &&
+        _actions.onDrag != null &&
+        details.pointerCount == 1 &&
+        details.kind != PointerDeviceKind.trackpad;
+  }
+
+  void _onScaleUpdate(ScaleUpdateDetails details) {
+    if (_otherButton != null) return;
+    if (!_dragging) {
+      return _show(
+        _startPoint,
+        details.localFocalPoint,
+        _startScale * details.scale,
+      );
+    }
+    _actions.onDrag?.call(_toPhoto(_last), _toPhoto(details.localFocalPoint));
+    _last = details.localFocalPoint;
+  }
+
+  void _onScaleEnd(ScaleEndDetails details) {
+    if (!_dragging) return;
+    _dragging = false;
+    // The gesture also ends when a second finger comes down.
+    if (details.pointerCount > 1) {
+      _actions.onDragCancel?.call();
+    } else {
+      _actions.onDragEnd?.call();
+    }
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -115,25 +245,31 @@ class _PhotoViewState extends State<PhotoView> {
         label: widget.label,
         child: Listener(
           onPointerSignal: _onSignal,
+          onPointerDown: _onDown,
+          onPointerMove: _onMove,
+          onPointerUp: _onUp,
+          onPointerCancel: (_) => _otherButton = null,
+          onPointerHover: _actions.onHover == null
+              ? null
+              : (event) {
+                  final point = _toPhoto(event.localPosition);
+                  final inside = (Offset.zero & widget.photoSize).contains(
+                    point,
+                  );
+                  _actions.onHover!(inside ? point : null);
+                },
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onScaleStart: (details) {
-              _startScale = _scale;
-              _startPoint = _toPhoto(details.localFocalPoint);
-            },
-            onScaleUpdate: (details) => _show(
-              _startPoint,
-              details.localFocalPoint,
-              _startScale * details.scale,
-            ),
-            onTapUp: widget.onTapPhoto == null
+            onScaleStart: _onScaleStart,
+            onScaleUpdate: _onScaleUpdate,
+            onScaleEnd: _onScaleEnd,
+            onTapUp: _actions.onTap == null
                 ? null
-                : (details) {
-                    final point = _toPhoto(details.localPosition);
-                    if ((Offset.zero & widget.photoSize).contains(point)) {
-                      widget.onTapPhoto!(point.dx.floor(), point.dy.floor());
-                    }
-                  },
+                : (details) => _ifInside(details.localPosition, _actions.onTap),
+            onLongPressStart: _actions.onPick == null
+                ? null
+                : (details) =>
+                      _ifInside(details.localPosition, _actions.onPick),
             child: ClipRect(
               child: CustomPaint(
                 size: Size.infinite,
@@ -148,7 +284,8 @@ class _PhotoViewState extends State<PhotoView> {
 }
 
 class _PicturePainter extends CustomPainter {
-  _PicturePainter(this.view, this.picture) : super(repaint: view._position);
+  _PicturePainter(this.view, this.picture)
+    : super(repaint: Listenable.merge([view._position, view.widget.repaint]));
 
   final _PhotoViewState view;
   final ui.Image picture;
@@ -169,6 +306,17 @@ class _PicturePainter extends CustomPainter {
             ? FilterQuality.medium
             : FilterQuality.none,
     );
+    if (view.widget.paintOver case final paintOver?) {
+      canvas
+        ..translate(origin.dx, origin.dy)
+        ..scale(scale);
+      final visible = (-origin / scale) & (size / scale);
+      paintOver(
+        canvas,
+        visible.intersect(Offset.zero & view.widget.photoSize),
+        scale,
+      );
+    }
   }
 
   @override

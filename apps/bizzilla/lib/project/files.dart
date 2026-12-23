@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stitch_engine/stitch_engine.dart' show RgbImage;
 
+import '../photo.dart';
 import '../saving/autosave.dart';
 import '../saving/safe_file.dart';
 import '../widgets/dialogs.dart';
@@ -17,7 +19,7 @@ Future<ProjectSession?> openPhoto(BuildContext context, Storage storage) =>
     _open(
       context,
       pick: () => FilePicker.pickFile(type: FileType.image),
-      problem: 'This file isn’t a photo that can be opened.',
+      problem: _notAPhoto,
       open: (file) async => ProjectSession.fromPhoto(
         await file.readAsBytes(),
         file.name,
@@ -84,6 +86,7 @@ Future<ProjectSession?> openUnsaved(
   );
 });
 
+const _notAPhoto = 'This file isn’t a photo that can be opened.';
 const _notAProject =
     'This file isn’t a Bizzilla or Cstitch project, or it is damaged.';
 
@@ -253,3 +256,10 @@ Future<bool> _saving(
     return false;
   }
 }
+
+/// Asks for a picture to choose colours from.
+Future<RgbImage?> pickPicture(BuildContext context) =>
+    _guard(context, _notAPhoto, () async {
+      final file = await FilePicker.pickFile(type: FileType.image);
+      return file == null ? null : decodePhoto(await file.readAsBytes());
+    });

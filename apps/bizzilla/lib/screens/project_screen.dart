@@ -10,6 +10,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart' show isLowScreen;
 import 'colors_screen.dart';
 import 'compare_screen.dart';
+import 'edit_screen.dart';
 
 enum _MenuItem { saveAs, saveCopy, rename, information }
 
@@ -160,6 +161,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
           bindings: {
             const SingleActivator(LogicalKeyboardKey.keyS, control: true):
                 _save,
+            if (_stage == 2) ...editShortcuts(_session),
           },
           child: Focus(
             autofocus: true,
@@ -219,12 +221,18 @@ class _ProjectScreenState extends State<ProjectScreen> {
                             icon: Icon(Icons.compare),
                             label: Text('Compare'),
                           ),
+                          NavigationRailDestination(
+                            icon: Icon(Icons.edit_outlined),
+                            label: Text('Edit'),
+                          ),
                         ],
                       ),
                     Expanded(
-                      child: _stage == 0
-                          ? ColorsScreen(_session, onCreated: () => _goTo(1))
-                          : CompareScreen(_session),
+                      child: switch (_stage) {
+                        0 => ColorsScreen(_session, onCreated: () => _goTo(1)),
+                        1 => CompareScreen(_session),
+                        _ => EditScreen(_session),
+                      },
                     ),
                   ],
                 ),
@@ -243,6 +251,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         NavigationDestination(
                           icon: Icon(Icons.compare),
                           label: 'Compare',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.edit_outlined),
+                          label: 'Edit',
                         ),
                       ],
                     ),

@@ -99,7 +99,9 @@ void main() {
           photoSize: const Size(120, 80),
           position: position,
           label: 'Photo',
-          onTapPhoto: (x, y) => tapped.add((x, y)),
+          actions: PhotoActions(
+            onTap: (point) => tapped.add((point.dx.floor(), point.dy.floor())),
+          ),
         ),
       ),
     );

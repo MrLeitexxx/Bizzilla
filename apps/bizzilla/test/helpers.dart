@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:bizzilla/app.dart';
+import 'package:bizzilla/l10n/texts.dart';
 import 'package:bizzilla/photo.dart';
 import 'package:bizzilla/project/storage.dart';
 import 'package:bizzilla/screens/project_screen.dart';
@@ -60,12 +62,35 @@ Future<void> showProject(
   WidgetTester tester,
   ProjectSession session, {
   Size size = const Size(1200, 800),
+  String language = 'en',
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(MaterialApp(home: ProjectScreen(session)));
+  addTearDown(() => texts = lookupAppLocalizations(const Locale('en')));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: appTheme(brightness),
+      locale: Locale(language),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      builder: (context, child) {
+        texts = AppLocalizations.of(context);
+        return MediaQuery.withClampedTextScaling(
+          minScaleFactor: textScale,
+          maxScaleFactor: textScale,
+          child: child!,
+        );
+      },
+      home: ProjectScreen(session),
+    ),
+  );
   await waitUntil(tester, () => true);
 }
 

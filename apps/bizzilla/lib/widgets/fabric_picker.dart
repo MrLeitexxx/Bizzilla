@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
 import '../project/stitched_size.dart';
 
 /// Lets the user choose how many stitches fit on their fabric.
@@ -59,9 +60,9 @@ class _FabricPickerState extends State<FabricPicker> {
       spacing: 16,
       children: [
         SegmentedButton<LengthUnit>(
-          segments: const [
+          segments: [
             ButtonSegment(value: LengthUnit.cm, label: Text('cm')),
-            ButtonSegment(value: LengthUnit.inch, label: Text('Inches')),
+            ButtonSegment(value: LengthUnit.inch, label: Text(texts.inches)),
           ],
           selected: {unit},
           onSelectionChanged: (selected) => _setUnit(selected.single),
@@ -71,14 +72,14 @@ class _FabricPickerState extends State<FabricPicker> {
           key: ValueKey(unit),
           initialValue: _custom ? null : _fabric.count,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'Fabric'),
+          decoration: InputDecoration(labelText: texts.fabric),
           items: [
             for (final count in unit.counts)
               DropdownMenuItem(
                 value: count,
-                child: Text('${formatNumber(count)} stitches per ${unit.name}'),
+                child: Text(texts.stitchesPer(formatNumber(count), unit.label)),
               ),
-            const DropdownMenuItem(child: Text('Other…')),
+            DropdownMenuItem(child: Text(texts.otherFabric)),
           ],
           onChanged: (count) {
             _custom = count == null;
@@ -91,10 +92,10 @@ class _FabricPickerState extends State<FabricPicker> {
             controller: _count,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Stitches per ${unit.name}',
+              labelText: texts.stitchesPerUnit(unit.label),
               errorText: _isValid
                   ? null
-                  : 'Enter a number up to ${formatNumber(Fabric.maxCount)}',
+                  : texts.numberUpTo(formatNumber(Fabric.maxCount)),
             ),
             onChanged: _setCustomCount,
           ),
@@ -110,7 +111,7 @@ Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
-        title: const Text('Fabric'),
+        title: Text(texts.fabric),
         scrollable: true,
         content: SizedBox(
           width: 360,
@@ -122,13 +123,13 @@ Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(texts.cancel),
           ),
           FilledButton(
             onPressed: fabric == null
                 ? null
                 : () => Navigator.pop(context, fabric),
-            child: const Text('Use this fabric'),
+            child: Text(texts.useThisFabric),
           ),
         ],
       ),

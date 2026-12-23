@@ -4,23 +4,28 @@ import 'dart:ui' show AppExitResponse;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
+import '../project/exports.dart';
 import '../project/files.dart';
 import '../project/session.dart';
+import '../project/stitched_size.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart' show isLowScreen;
+import '../widgets/stage.dart';
 import 'colors_screen.dart';
 import 'compare_screen.dart';
 import 'edit_screen.dart';
+import 'help_screen.dart';
 import 'pattern_screen.dart';
 
-const _stages = [
-  (Icons.palette_outlined, 'Colours'),
-  (Icons.compare, 'Compare'),
-  (Icons.edit_outlined, 'Edit'),
-  (Icons.grid_on, 'Pattern'),
+List<(IconData, String)> get _stages => [
+  (Icons.palette_outlined, texts.stageColors),
+  (Icons.compare, texts.stageCompare),
+  (Icons.edit_outlined, texts.stageEdit),
+  (Icons.grid_on, texts.stagePattern),
 ];
 
-enum _MenuItem { saveAs, saveCopy, rename, information }
+enum _MenuItem { saveAs, saveCopy, savePicture, rename, information }
 
 /// The open project, with a tab for each stage.
 class ProjectScreen extends StatefulWidget {
@@ -35,6 +40,7 @@ class ProjectScreen extends StatefulWidget {
 class _ProjectScreenState extends State<ProjectScreen> {
   late final AppLifecycleListener _lifecycle;
   late int _stage = _session.project.versions.isEmpty ? 0 : 1;
+  Stage _controls = Stage();
   bool _saving = false;
   bool _asking = false;
 
@@ -50,14 +56,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
     );
     _session.storage.onAutosaveError = (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'The automatic copy couldn’t be written. '
-            'Please save the project yourself.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(texts.autosaveFailed)));
     };
   }
 
@@ -90,22 +90,20 @@ class _ProjectScreenState extends State<ProjectScreen> {
       final save = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Save the changes?'),
-          content: Text(
-            '“${_session.project.title}” has changes that aren’t saved.',
-          ),
+          title: Text(texts.saveChangesQuestion),
+          content: Text(texts.hasUnsavedChanges(_session.project.title)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+              child: Text(texts.cancel),
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Don’t save'),
+              child: Text(texts.dontSave),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Save'),
+              child: Text(texts.save),
             ),
           ],
         ),
@@ -119,7 +117,40 @@ class _ProjectScreenState extends State<ProjectScreen> {
     }
   }
 
-  void _goTo(int stage) => setState(() => _stage = stage);
+  void _goTo(int stage) {
+    if (stage == _stage) return;
+    setState(() {
+      _stage = stage;
+      _controls = Stage();
+    });
+  }
+
+  void _showHelp() =>
+      unawaited(showHelp(context, HelpTopic.values[_stage + 1]));
+
+  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
+    const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
+    if (!_session.storage.ownsProjects)
+      const SingleActivator(
+        LogicalKeyboardKey.keyS,
+        control: true,
+        shift: true,
+      ): () =>
+          _choose(_MenuItem.saveAs),
+    const SingleActivator(LogicalKeyboardKey.keyI, control: true): () =>
+        _choose(_MenuItem.information),
+    const SingleActivator(LogicalKeyboardKey.f1): _showHelp,
+    for (final (stage, key) in const [
+      LogicalKeyboardKey.digit1,
+      LogicalKeyboardKey.digit2,
+      LogicalKeyboardKey.digit3,
+      LogicalKeyboardKey.digit4,
+    ].indexed)
+      SingleActivator(key, control: true): () => _goTo(stage),
+    ..._controls.shortcuts,
+    if (_stage == 2) ...editShortcuts(_session),
+    if (_stage == 3) ...patternShortcuts(_session),
+  };
 
   Future<void> _close() async {
     if (await _mayClose() && mounted) Navigator.pop(context);
@@ -131,27 +162,58 @@ class _ProjectScreenState extends State<ProjectScreen> {
         await _save(saveAs);
       case _MenuItem.saveCopy:
         await _save(saveCopy);
+      case _MenuItem.savePicture:
+        final image = _controls.image;
+        if (image != null) await savePicture(context, _session, image);
       case _MenuItem.rename:
         final title = await askForName(
           context,
-          title: 'Rename the project',
+          title: texts.renameProject,
           initial: _session.project.title,
-          action: 'Rename',
+          action: texts.rename,
         );
         if (title != null) _session.rename(title);
       case _MenuItem.information:
         final project = _session.project;
         await showMessage(
           context,
-          'About this photo',
+          texts.information,
           [
-            if (project.photoName.isNotEmpty) 'File: ${project.photoName}',
-            'Size: ${project.photoWidth} × ${project.photoHeight} pixels',
-            'Colours: ${_session.photo.countColors()}',
-            'File size: ${(project.photoFile.length / 1024).ceil()} KB',
+            if (project.photoName.isNotEmpty) texts.infoFile(project.photoName),
+            texts.infoSize(project.photoWidth, project.photoHeight),
+            texts.infoColors(_session.photo.countColors()),
+            texts.infoFileSize(
+              '${(project.photoFile.length / 1024).ceil()} KB',
+            ),
+            ..._aboutShown(),
           ].join('\n'),
         );
     }
+  }
+
+  /// Describes the version on screen.
+  List<String> _aboutShown() {
+    final image = _controls.image;
+    if (image == null || image == ProjectImage.photo) return const [];
+    final lines = ['', texts.infoShown(image.label)];
+    final pattern = image.pattern;
+    if (pattern == null) return lines;
+    final chart = image.finished?.chart ?? _session.draftOf(pattern);
+    final empty = chart.cells.where((cell) => cell == 0).length;
+    return [
+      ...lines,
+      texts.squaresAndStitches(
+        chart.width,
+        chart.height,
+        texts.stitchCount(chart.cells.length - empty),
+      ),
+      texts.colorCount(chart.palette.length),
+      describeOnFabric(
+        _session.storage,
+        StitchedSize(chart.width, chart.height),
+        image.finished?.chart.fabric.countPerInch.toDouble(),
+      ),
+    ];
   }
 
   @override
@@ -160,18 +222,15 @@ class _ProjectScreenState extends State<ProjectScreen> {
     builder: (context, _) {
       final ownsProjects = _session.storage.ownsProjects;
       final low = isLowScreen(context);
+      // Another language needs other texts.
+      Localizations.localeOf(context);
       return PopScope(
         canPop: !_session.hasChanges,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) unawaited(_close());
         },
         child: CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.keyS, control: true):
-                _save,
-            if (_stage == 2) ...editShortcuts(_session),
-            if (_stage == 3) ...patternShortcuts(_session),
-          },
+          bindings: _shortcuts,
           child: Focus(
             autofocus: true,
             child: Scaffold(
@@ -179,35 +238,44 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 title: Text(
                   '${_session.project.title}${_session.hasChanges ? ' •' : ''}',
                   semanticsLabel: _session.hasChanges
-                      ? '${_session.project.title}, not saved'
+                      ? texts.titleNotSaved(_session.project.title)
                       : null,
                 ),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.save_outlined),
-                    tooltip: 'Save',
+                    tooltip: texts.save,
                     onPressed: _saving ? null : _save,
                   ),
+                  IconButton(
+                    icon: const Icon(Icons.help_outline),
+                    tooltip: texts.helpFor,
+                    onPressed: _showHelp,
+                  ),
                   PopupMenuButton<_MenuItem>(
-                    tooltip: 'More',
+                    tooltip: texts.more,
                     onSelected: _choose,
                     itemBuilder: (_) => [
                       if (!ownsProjects)
-                        const PopupMenuItem(
+                        PopupMenuItem(
                           value: _MenuItem.saveAs,
-                          child: Text('Save as…'),
+                          child: Text(texts.saveAs),
                         ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _MenuItem.saveCopy,
-                        child: Text('Save a copy…'),
+                        child: Text(texts.saveCopy),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
+                        value: _MenuItem.savePicture,
+                        child: Text(texts.savePictureMenu),
+                      ),
+                      PopupMenuItem(
                         value: _MenuItem.rename,
-                        child: Text('Rename…'),
+                        child: Text(texts.renameMenu),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: _MenuItem.information,
-                        child: Text('About this photo'),
+                        child: Text(texts.information),
                       ),
                     ],
                   ),
@@ -218,6 +286,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   children: [
                     if (low)
                       NavigationRail(
+                        scrollable: true,
                         labelType: NavigationRailLabelType.all,
                         selectedIndex: _stage,
                         onDestinationSelected: _goTo,
@@ -231,10 +300,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       ),
                     Expanded(
                       child: switch (_stage) {
-                        0 => ColorsScreen(_session, onCreated: () => _goTo(1)),
-                        1 => CompareScreen(_session),
-                        2 => EditScreen(_session),
-                        _ => PatternScreen(_session),
+                        0 => ColorsScreen(
+                          _session,
+                          _controls,
+                          onCreated: () => _goTo(1),
+                        ),
+                        1 => CompareScreen(_session, _controls),
+                        2 => EditScreen(_session, _controls),
+                        _ => PatternScreen(_session, _controls),
                       },
                     ),
                   ],

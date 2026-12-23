@@ -1,0 +1,2206 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('it'),
+  ];
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get open;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replace;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @width.
+  ///
+  /// In en, this message translates to:
+  /// **'Width'**
+  String get width;
+
+  /// No description provided for @height.
+  ///
+  /// In en, this message translates to:
+  /// **'Height'**
+  String get height;
+
+  /// No description provided for @photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get photo;
+
+  /// No description provided for @yourPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get yourPhoto;
+
+  /// No description provided for @decimalPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'.'**
+  String get decimalPoint;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your photos into cross stitch patterns'**
+  String get tagline;
+
+  /// No description provided for @newFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'New from a photo'**
+  String get newFromPhoto;
+
+  /// No description provided for @openProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a project'**
+  String get openProject;
+
+  /// No description provided for @unsavedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved work'**
+  String get unsavedWork;
+
+  /// No description provided for @neverSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Project that was never saved'**
+  String get neverSaved;
+
+  /// No description provided for @lastChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Last changed {when}'**
+  String lastChanged(String when);
+
+  /// No description provided for @deleteUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the unsaved work'**
+  String get deleteUnsaved;
+
+  /// No description provided for @deleteUnsavedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the unsaved work?'**
+  String get deleteUnsavedQuestion;
+
+  /// No description provided for @deleteUnsavedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'This project was never saved, so all of it will be lost.'**
+  String get deleteUnsavedAll;
+
+  /// No description provided for @deleteUnsavedPart.
+  ///
+  /// In en, this message translates to:
+  /// **'The project itself stays as it was last saved.'**
+  String get deleteUnsavedPart;
+
+  /// No description provided for @yourProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Your projects'**
+  String get yourProjects;
+
+  /// No description provided for @recentProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent projects'**
+  String get recentProjects;
+
+  /// No description provided for @noProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects appear here once you save them.'**
+  String get noProjects;
+
+  /// No description provided for @deleteNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}'**
+  String deleteNamed(String title);
+
+  /// No description provided for @removeFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from this list'**
+  String get removeFromList;
+
+  /// No description provided for @deleteProjectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String deleteProjectQuestion(String title);
+
+  /// No description provided for @deleteProjectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes the project from this device. Copies elsewhere, such as backups in Google Drive, stay.'**
+  String get deleteProjectMessage;
+
+  /// No description provided for @notDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The project isn’t deleted'**
+  String get notDeleted;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About {app}'**
+  String about(String app);
+
+  /// No description provided for @legalese.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 Leitex and contributors\nFree software under the GNU GPL, version 3 or later. It comes with no warranty.'**
+  String get legalese;
+
+  /// No description provided for @credits.
+  ///
+  /// In en, this message translates to:
+  /// **'A modern remake of Cstitch by Tom Klein, with contributions by Simon Norberg and Michele Marino. {app} is a separate project and is not endorsed by them.'**
+  String credits(String app);
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as this device'**
+  String get systemLanguage;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @stageColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours'**
+  String get stageColors;
+
+  /// No description provided for @stageCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get stageCompare;
+
+  /// No description provided for @stageEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get stageEdit;
+
+  /// No description provided for @stagePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get stagePattern;
+
+  /// No description provided for @autosaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The automatic copy couldn’t be written. Please save the project yourself.'**
+  String get autosaveFailed;
+
+  /// No description provided for @saveChangesQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the changes?'**
+  String get saveChangesQuestion;
+
+  /// No description provided for @hasUnsavedChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” has changes that aren’t saved.'**
+  String hasUnsavedChanges(String title);
+
+  /// No description provided for @dontSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Don’t save'**
+  String get dontSave;
+
+  /// No description provided for @renameProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the project'**
+  String get renameProject;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @renameMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get renameMenu;
+
+  /// No description provided for @saveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as…'**
+  String get saveAs;
+
+  /// No description provided for @saveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy…'**
+  String get saveCopy;
+
+  /// No description provided for @information.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get information;
+
+  /// No description provided for @savePictureMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this picture…'**
+  String get savePictureMenu;
+
+  /// No description provided for @infoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'File: {name}'**
+  String infoFile(String name);
+
+  /// No description provided for @infoSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo: {width} × {height} pixels'**
+  String infoSize(int width, int height);
+
+  /// No description provided for @infoColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours in the photo: {count}'**
+  String infoColors(int count);
+
+  /// No description provided for @infoFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'File size: {size}'**
+  String infoFileSize(String size);
+
+  /// No description provided for @titleNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, not saved'**
+  String titleNotSaved(String title);
+
+  /// No description provided for @myPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'My pattern'**
+  String get myPattern;
+
+  /// No description provided for @openingProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening the project'**
+  String get openingProject;
+
+  /// No description provided for @thereIsUnsavedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'There is unsaved work'**
+  String get thereIsUnsavedWork;
+
+  /// No description provided for @backupHasUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This project has changes on this device that were never saved. Open and save them first, or delete them on the start screen.'**
+  String get backupHasUnsaved;
+
+  /// No description provided for @gettingBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the backup'**
+  String get gettingBackup;
+
+  /// No description provided for @notAPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn’t a photo that can be opened.'**
+  String get notAPhoto;
+
+  /// No description provided for @notAProject.
+  ///
+  /// In en, this message translates to:
+  /// **'This file isn’t a Bizzilla or Cstitch project, or it is damaged.'**
+  String get notAProject;
+
+  /// No description provided for @continueQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue where you left off?'**
+  String get continueQuestion;
+
+  /// No description provided for @continueMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There are changes to this project that were never saved. You can continue with them, or open the project as it was saved.'**
+  String get continueMessage;
+
+  /// No description provided for @continueWithChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with the changes'**
+  String get continueWithChanges;
+
+  /// No description provided for @openAsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Open as saved'**
+  String get openAsSaved;
+
+  /// No description provided for @cantOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The file can’t be opened'**
+  String get cantOpen;
+
+  /// No description provided for @newerFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'This project was made with a newer version. Please update the app.'**
+  String get newerFormat;
+
+  /// No description provided for @cantRead.
+  ///
+  /// In en, this message translates to:
+  /// **'The file can’t be read. {reason}'**
+  String cantRead(String reason);
+
+  /// No description provided for @saveProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the project'**
+  String get saveProject;
+
+  /// No description provided for @copySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy saved'**
+  String get copySaved;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @notSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file isn’t saved'**
+  String get notSaved;
+
+  /// No description provided for @cantWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'The file can’t be written. Is there enough space, and are you allowed to save there? {reason}'**
+  String cantWrite(String reason);
+
+  /// No description provided for @didntWork.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn’t work'**
+  String get didntWork;
+
+  /// No description provided for @countDmc.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of colours, DMC'**
+  String get countDmc;
+
+  /// No description provided for @countAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of colours, Anchor'**
+  String get countAnchor;
+
+  /// No description provided for @countFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of colours, any'**
+  String get countFree;
+
+  /// No description provided for @allDmc.
+  ///
+  /// In en, this message translates to:
+  /// **'All DMC colours'**
+  String get allDmc;
+
+  /// No description provided for @allAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'All Anchor colours'**
+  String get allAnchor;
+
+  /// No description provided for @colorsToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours to use'**
+  String get colorsToUse;
+
+  /// No description provided for @numberOfColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of colours'**
+  String get numberOfColors;
+
+  /// No description provided for @numberUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number up to {max}'**
+  String numberUpTo(String max);
+
+  /// No description provided for @classic.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic'**
+  String get classic;
+
+  /// No description provided for @natural.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get natural;
+
+  /// No description provided for @classicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches colours the way Cstitch does.'**
+  String get classicHint;
+
+  /// No description provided for @naturalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches colours the way the eye sees them.'**
+  String get naturalHint;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @choosingColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing the colours'**
+  String get choosingColors;
+
+  /// No description provided for @pickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To make sure a colour is used, tap it in the photo. It’s added to the number above.'**
+  String get pickHint;
+
+  /// No description provided for @pickedColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours you picked ({count})'**
+  String pickedColors(int count);
+
+  /// No description provided for @allBrandColors.
+  ///
+  /// In en, this message translates to:
+  /// **'all {brand} colours'**
+  String allBrandColors(String brand);
+
+  /// No description provided for @colorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 colour} other{{count} colours}}'**
+  String colorCount(int count);
+
+  /// No description provided for @brandColorCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {brand} colour} other{{count} {brand} colours}}'**
+  String brandColorCount(int count, String brand);
+
+  /// No description provided for @stitchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stitch} other{{count} stitches}}'**
+  String stitchCount(int count);
+
+  /// No description provided for @sizeInStitches.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} stitches'**
+  String sizeInStitches(String size);
+
+  /// No description provided for @cantShow.
+  ///
+  /// In en, this message translates to:
+  /// **'This version can’t be shown.'**
+  String get cantShow;
+
+  /// No description provided for @deleteVersionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this version?'**
+  String get deleteVersionQuestion;
+
+  /// No description provided for @deleteColorsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{label}” will be deleted. Patterns made from it stay.'**
+  String deleteColorsMessage(String label);
+
+  /// No description provided for @deletePatternMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{label}” will be deleted, with any changes you made to it.'**
+  String deletePatternMessage(String label);
+
+  /// No description provided for @hideLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the left side'**
+  String get hideLeft;
+
+  /// No description provided for @showLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the left side'**
+  String get showLeft;
+
+  /// No description provided for @swapSides.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap sides'**
+  String get swapSides;
+
+  /// No description provided for @moveSeparately.
+  ///
+  /// In en, this message translates to:
+  /// **'Move sides separately'**
+  String get moveSeparately;
+
+  /// No description provided for @moveTogether.
+  ///
+  /// In en, this message translates to:
+  /// **'Move sides together'**
+  String get moveTogether;
+
+  /// No description provided for @holdToSee.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see: {label}'**
+  String holdToSee(String label);
+
+  /// No description provided for @chooseComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what to compare with'**
+  String get chooseComparison;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
+
+  /// No description provided for @deleteVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this version'**
+  String get deleteVersion;
+
+  /// No description provided for @makingPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the pattern'**
+  String get makingPattern;
+
+  /// No description provided for @colorsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Colours first, to choose the colours to use.'**
+  String get colorsFirst;
+
+  /// No description provided for @patternFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern from {label}'**
+  String patternFrom(String label);
+
+  /// No description provided for @stitchesAndSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{stitches} stitches, {size}'**
+  String stitchesAndSize(String stitches, String size);
+
+  /// No description provided for @photoTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo is too small for squares of this size'**
+  String get photoTooSmall;
+
+  /// No description provided for @smallerSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller squares'**
+  String get smallerSquares;
+
+  /// No description provided for @largerSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Larger squares'**
+  String get largerSquares;
+
+  /// No description provided for @pixelsPerStitch.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} px per stitch'**
+  String pixelsPerStitch(int size);
+
+  /// No description provided for @pixelsPerStitchSpoken.
+  ///
+  /// In en, this message translates to:
+  /// **'{size, plural, =1{1 pixel per stitch} other{{size} pixels per stitch}}'**
+  String pixelsPerStitchSpoken(int size);
+
+  /// No description provided for @sizeCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Size calculator'**
+  String get sizeCalculator;
+
+  /// No description provided for @median.
+  ///
+  /// In en, this message translates to:
+  /// **'Median'**
+  String get median;
+
+  /// No description provided for @medianHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the colour nearest to the whole square'**
+  String get medianHint;
+
+  /// No description provided for @mostCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'Most common'**
+  String get mostCommon;
+
+  /// No description provided for @mostCommonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the colour that covers most of the square'**
+  String get mostCommonHint;
+
+  /// No description provided for @makePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Make pattern'**
+  String get makePattern;
+
+  /// No description provided for @patternFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a pattern under Compare first.'**
+  String get patternFirst;
+
+  /// No description provided for @sizeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{pixels} px per stitch\n{stitches} stitches\n{size} when finished'**
+  String sizeResult(int pixels, String stitches, String size);
+
+  /// No description provided for @useThisSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this size'**
+  String get useThisSize;
+
+  /// No description provided for @inches.
+  ///
+  /// In en, this message translates to:
+  /// **'Inches'**
+  String get inches;
+
+  /// No description provided for @inch.
+  ///
+  /// In en, this message translates to:
+  /// **'inch'**
+  String get inch;
+
+  /// No description provided for @inchSymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'in'**
+  String get inchSymbol;
+
+  /// No description provided for @fabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric'**
+  String get fabric;
+
+  /// No description provided for @stitchesPer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} stitches per {unit}'**
+  String stitchesPer(String count, String unit);
+
+  /// No description provided for @stitchesPerUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'Stitches per {unit}'**
+  String stitchesPerUnit(String unit);
+
+  /// No description provided for @otherFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Other…'**
+  String get otherFabric;
+
+  /// No description provided for @useThisFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this fabric'**
+  String get useThisFabric;
+
+  /// No description provided for @sizeOnFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on fabric with {count} stitches per {unit}'**
+  String sizeOnFabric(String size, String count, String unit);
+
+  /// No description provided for @toolMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get toolMove;
+
+  /// No description provided for @toolMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move, and use two fingers or the wheel to zoom'**
+  String get toolMoveHint;
+
+  /// No description provided for @toolDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get toolDraw;
+
+  /// No description provided for @toolDrawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag over squares to colour them'**
+  String get toolDrawHint;
+
+  /// No description provided for @toolFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get toolFill;
+
+  /// No description provided for @toolFillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an area to give all of it the colour'**
+  String get toolFillHint;
+
+  /// No description provided for @toolReplaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a colour to replace it in the whole pattern'**
+  String get toolReplaceHint;
+
+  /// No description provided for @toolDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Detail'**
+  String get toolDetail;
+
+  /// No description provided for @toolDetailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark squares, then recolour them from the photo'**
+  String get toolDetailHint;
+
+  /// No description provided for @colorToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour to use'**
+  String get colorToUse;
+
+  /// No description provided for @replaceNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {color}'**
+  String replaceNamed(String color);
+
+  /// No description provided for @gridColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid colour'**
+  String get gridColor;
+
+  /// No description provided for @gridColorMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid colour…'**
+  String get gridColorMenu;
+
+  /// No description provided for @alreadyBest.
+  ///
+  /// In en, this message translates to:
+  /// **'These squares already fit the photo best'**
+  String get alreadyBest;
+
+  /// No description provided for @patternOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern options'**
+  String get patternOptions;
+
+  /// No description provided for @showGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the grid'**
+  String get showGrid;
+
+  /// No description provided for @replaceRareMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace rare colours…'**
+  String get replaceRareMenu;
+
+  /// No description provided for @holdForPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to see the photo'**
+  String get holdForPhoto;
+
+  /// No description provided for @hidePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the photo'**
+  String get hidePhoto;
+
+  /// No description provided for @showPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the photo'**
+  String get showPhoto;
+
+  /// No description provided for @anyThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Any thread'**
+  String get anyThread;
+
+  /// No description provided for @brandOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} only'**
+  String brandOnly(String brand);
+
+  /// No description provided for @fewerColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer colours'**
+  String get fewerColors;
+
+  /// No description provided for @moreColors.
+  ///
+  /// In en, this message translates to:
+  /// **'More colours'**
+  String get moreColors;
+
+  /// No description provided for @eraseMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase marks'**
+  String get eraseMarks;
+
+  /// No description provided for @addDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add detail'**
+  String get addDetail;
+
+  /// No description provided for @replaceThisColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace this colour'**
+  String get replaceThisColor;
+
+  /// No description provided for @black.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get black;
+
+  /// No description provided for @grey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get grey;
+
+  /// No description provided for @white.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get white;
+
+  /// No description provided for @red.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get red;
+
+  /// No description provided for @yellow.
+  ///
+  /// In en, this message translates to:
+  /// **'Yellow'**
+  String get yellow;
+
+  /// No description provided for @green.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get green;
+
+  /// No description provided for @blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get blue;
+
+  /// No description provided for @pink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get pink;
+
+  /// No description provided for @replaceRare.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace rare colours'**
+  String get replaceRare;
+
+  /// No description provided for @rareUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Colours with only 1 stitch} other{Colours with {count} or fewer stitches}}'**
+  String rareUpTo(int count);
+
+  /// No description provided for @replaceSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {chosen} of {total}'**
+  String replaceSome(int chosen, int total);
+
+  /// No description provided for @nothingToReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to replace.'**
+  String get nothingToReplace;
+
+  /// No description provided for @becomes.
+  ///
+  /// In en, this message translates to:
+  /// **'{stitches}, becomes {color}'**
+  String becomes(String stitches, String color);
+
+  /// No description provided for @fromSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'This square in the photo'**
+  String get fromSquare;
+
+  /// No description provided for @fromPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'This pattern'**
+  String get fromPattern;
+
+  /// No description provided for @fromDmc.
+  ///
+  /// In en, this message translates to:
+  /// **'DMC threads'**
+  String get fromDmc;
+
+  /// No description provided for @fromAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Anchor threads'**
+  String get fromAnchor;
+
+  /// No description provided for @fromPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'A picture'**
+  String get fromPicture;
+
+  /// No description provided for @fromFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Any colour'**
+  String get fromFree;
+
+  /// No description provided for @chooseFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from'**
+  String get chooseFrom;
+
+  /// No description provided for @now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get now;
+
+  /// No description provided for @use.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get use;
+
+  /// No description provided for @numberOrName.
+  ///
+  /// In en, this message translates to:
+  /// **'Number or name'**
+  String get numberOrName;
+
+  /// No description provided for @byNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'By number'**
+  String get byNumber;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found.'**
+  String get nothingFound;
+
+  /// No description provided for @pictureToChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture to choose a colour from'**
+  String get pictureToChoose;
+
+  /// No description provided for @tapTheColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the colour you want.'**
+  String get tapTheColor;
+
+  /// No description provided for @anotherPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Another picture…'**
+  String get anotherPicture;
+
+  /// No description provided for @hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get hue;
+
+  /// No description provided for @saturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get saturation;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightness;
+
+  /// No description provided for @colorNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour number'**
+  String get colorNumber;
+
+  /// No description provided for @viewSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols'**
+  String get viewSymbols;
+
+  /// No description provided for @viewBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get viewBoth;
+
+  /// No description provided for @tooManyColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many colours'**
+  String get tooManyColors;
+
+  /// No description provided for @tooManyColorsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There are {count} symbols, and this pattern has more colours than that. Use “Replace rare colours” under Edit first.'**
+  String tooManyColorsMessage(int count);
+
+  /// No description provided for @deleteFinishedQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this pattern?'**
+  String get deleteFinishedQuestion;
+
+  /// No description provided for @deleteFinishedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes its symbols. The stitches stay under Edit, so you can make a pattern from them again.'**
+  String get deleteFinishedMessage;
+
+  /// No description provided for @exportPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Export the pattern'**
+  String get exportPattern;
+
+  /// No description provided for @pdfDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'To print, or to use in apps such as Pattern Keeper'**
+  String get pdfDetails;
+
+  /// No description provided for @oxsDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'For other cross stitch programs and apps'**
+  String get oxsDetails;
+
+  /// No description provided for @onePixel.
+  ///
+  /// In en, this message translates to:
+  /// **'One pixel for each stitch'**
+  String get onePixel;
+
+  /// No description provided for @exportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These files hold only the finished pattern. Your project keeps the photo, all versions and the undo steps.'**
+  String get exportNote;
+
+  /// No description provided for @showOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the overview'**
+  String get showOverview;
+
+  /// No description provided for @fabricMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric…'**
+  String get fabricMenu;
+
+  /// No description provided for @deleteMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete…'**
+  String get deleteMenu;
+
+  /// No description provided for @outdated.
+  ///
+  /// In en, this message translates to:
+  /// **'The stitches have changed since you made this pattern.'**
+  String get outdated;
+
+  /// No description provided for @keepBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep both'**
+  String get keepBoth;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @makeThePattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Make the pattern'**
+  String get makeThePattern;
+
+  /// No description provided for @zoomToSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in to the symbols'**
+  String get zoomToSymbols;
+
+  /// No description provided for @threads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get threads;
+
+  /// No description provided for @exportMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export…'**
+  String get exportMenu;
+
+  /// No description provided for @onlyUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Only unused symbols'**
+  String get onlyUnused;
+
+  /// No description provided for @symbolsSwap.
+  ///
+  /// In en, this message translates to:
+  /// **'A symbol that is in use changes places'**
+  String get symbolsSwap;
+
+  /// No description provided for @unused.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused'**
+  String get unused;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @zoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get zoomIn;
+
+  /// No description provided for @zoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get zoomOut;
+
+  /// No description provided for @actualSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual size'**
+  String get actualSize;
+
+  /// No description provided for @makingPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Making the PDF'**
+  String get makingPdf;
+
+  /// No description provided for @saveAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as PDF'**
+  String get saveAsPdf;
+
+  /// No description provided for @pdfIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'For printing, and for apps that follow your progress, such as Pattern Keeper.'**
+  String get pdfIntro;
+
+  /// No description provided for @title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get title;
+
+  /// No description provided for @patternByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern by'**
+  String get patternByLabel;
+
+  /// No description provided for @photoByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo by'**
+  String get photoByLabel;
+
+  /// No description provided for @licenceOrNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence or notes'**
+  String get licenceOrNotes;
+
+  /// No description provided for @insertLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert a licence'**
+  String get insertLicence;
+
+  /// No description provided for @paper.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get paper;
+
+  /// No description provided for @direction.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get direction;
+
+  /// No description provided for @chart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get chart;
+
+  /// No description provided for @portrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get portrait;
+
+  /// No description provided for @landscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get landscape;
+
+  /// No description provided for @fewestPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest pages'**
+  String get fewestPages;
+
+  /// No description provided for @symbolsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols only'**
+  String get symbolsOnly;
+
+  /// No description provided for @coloredEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Coloured edges'**
+  String get coloredEdges;
+
+  /// No description provided for @colorsBehind.
+  ///
+  /// In en, this message translates to:
+  /// **'Colours behind the symbols'**
+  String get colorsBehind;
+
+  /// No description provided for @acrossPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stitches across a page: {count} (symbols of {size} mm)'**
+  String acrossPage(int count, String size);
+
+  /// No description provided for @thickLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Thick line after every {count} stitches'**
+  String thickLines(int count);
+
+  /// No description provided for @includePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Include the photo'**
+  String get includePhoto;
+
+  /// No description provided for @includeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Include a map of the pages'**
+  String get includeMap;
+
+  /// No description provided for @warnWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern Keeper may not read pages with 100 or more stitches across.'**
+  String get warnWide;
+
+  /// No description provided for @warnLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern Keeper works best with portrait pages.'**
+  String get warnLandscape;
+
+  /// No description provided for @warnLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Some apps can’t read patterns with more than 999 stitches on a side.'**
+  String get warnLarge;
+
+  /// No description provided for @pageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String pageCount(int count);
+
+  /// No description provided for @saveMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Save…'**
+  String get saveMenu;
+
+  /// No description provided for @allRights.
+  ///
+  /// In en, this message translates to:
+  /// **'All rights reserved'**
+  String get allRights;
+
+  /// No description provided for @allRightsText.
+  ///
+  /// In en, this message translates to:
+  /// **'All rights reserved.'**
+  String get allRightsText;
+
+  /// No description provided for @personalUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal use only'**
+  String get personalUse;
+
+  /// No description provided for @personalUseText.
+  ///
+  /// In en, this message translates to:
+  /// **'You may stitch this pattern for yourself or as a gift. Please don’t sell or share the pattern.'**
+  String get personalUseText;
+
+  /// No description provided for @noRights.
+  ///
+  /// In en, this message translates to:
+  /// **'CC0 1.0 (no rights reserved)'**
+  String get noRights;
+
+  /// No description provided for @pageOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pageOf(int page, int total);
+
+  /// No description provided for @patternBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern by {name}'**
+  String patternBy(String name);
+
+  /// No description provided for @photoBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo by {name}'**
+  String photoBy(String name);
+
+  /// No description provided for @finishedPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished picture'**
+  String get finishedPicture;
+
+  /// No description provided for @squaresAndStitches.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} squares, {stitches}'**
+  String squaresAndStitches(int width, int height, String stitches);
+
+  /// No description provided for @threadsContinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads, continued'**
+  String get threadsContinued;
+
+  /// No description provided for @pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get pages;
+
+  /// No description provided for @partOfChart.
+  ///
+  /// In en, this message translates to:
+  /// **'columns {firstColumn}–{lastColumn}, rows {firstRow}–{lastRow}'**
+  String partOfChart(
+    int firstColumn,
+    int lastColumn,
+    int firstRow,
+    int lastRow,
+  );
+
+  /// No description provided for @similarTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar to {thread}'**
+  String similarTo(String thread);
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @notConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get notConnected;
+
+  /// No description provided for @disconnectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect Google Drive?'**
+  String get disconnectQuestion;
+
+  /// No description provided for @disconnectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New changes will no longer be backed up. The backups you have stay in your Google Drive.'**
+  String get disconnectMessage;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep a copy of your projects in your own Google Drive'**
+  String get backupTitle;
+
+  /// No description provided for @backupIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Each time you save a project, Bizzilla also saves it in a folder named Bizzilla in your Google Drive. You can open it again on this or another device.\n\nBizzilla can only see files that it made itself, and nobody else gets your projects.\n\nA project holds your original photo, which may include where and when it was taken. Keep that in mind if you share the folder.'**
+  String get backupIntro;
+
+  /// No description provided for @allowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your Google account and allow access to continue.'**
+  String get allowAccess;
+
+  /// No description provided for @connectDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Drive'**
+  String get connectDrive;
+
+  /// No description provided for @backingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up…'**
+  String get backingUp;
+
+  /// No description provided for @waitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 project is waiting for its backup} other{{count} projects are waiting for their backup}}'**
+  String waitingCount(int count);
+
+  /// No description provided for @backedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'New saves are backed up by themselves'**
+  String get backedUp;
+
+  /// No description provided for @backUpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up now'**
+  String get backUpNow;
+
+  /// No description provided for @yourBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Your backups'**
+  String get yourBackups;
+
+  /// No description provided for @noBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'There are none yet.'**
+  String get noBackups;
+
+  /// No description provided for @lastBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup {when}'**
+  String lastBackup(String when);
+
+  /// No description provided for @openCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a copy'**
+  String get openCopy;
+
+  /// No description provided for @driveSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive is no longer connected. Connect it again.'**
+  String get driveSignedOut;
+
+  /// No description provided for @backupDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged or was changed in Google Drive.'**
+  String get backupDamaged;
+
+  /// No description provided for @driveNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive gave no address.'**
+  String get driveNoAddress;
+
+  /// No description provided for @driveIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive didn’t store the whole file.'**
+  String get driveIncomplete;
+
+  /// No description provided for @driveUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive can’t be reached. Check your internet connection.'**
+  String get driveUnreachable;
+
+  /// No description provided for @driveFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Google Drive is full.'**
+  String get driveFull;
+
+  /// No description provided for @driveApiOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The Google Drive API is turned off for this app.'**
+  String get driveApiOff;
+
+  /// No description provided for @driveNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Bizzilla has no access to Google Drive. Disconnect, connect again and allow it.'**
+  String get driveNoAccess;
+
+  /// No description provided for @driveFileGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer in Google Drive.'**
+  String get driveFileGone;
+
+  /// No description provided for @driveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google returned an error ({status}). Try again later.'**
+  String driveError(int status);
+
+  /// No description provided for @addAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Google account in the settings of your device first.'**
+  String get addAccount;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign in with Google. Check your internet connection and try again. ({details})'**
+  String signInFailed(String details);
+
+  /// No description provided for @noBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser.'**
+  String get noBrowser;
+
+  /// No description provided for @accessNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Bizzilla did not get access to Google Drive. Connect again and allow it.'**
+  String get accessNotGiven;
+
+  /// No description provided for @almostDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost done'**
+  String get almostDone;
+
+  /// No description provided for @closePage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can close this page and go back to Bizzilla.'**
+  String get closePage;
+
+  /// No description provided for @signInError.
+  ///
+  /// In en, this message translates to:
+  /// **'Google returned an error ({status}) while signing in. Try again later.'**
+  String signInError(int status);
+
+  /// No description provided for @cantBackUpDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” can’t be read, so it isn’t backed up.'**
+  String cantBackUpDamaged(String title);
+
+  /// No description provided for @cantBackUpFile.
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” can’t be opened, so it isn’t backed up. {reason}'**
+  String cantBackUpFile(String title, String reason);
+
+  /// No description provided for @zoomWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the width'**
+  String get zoomWidth;
+
+  /// No description provided for @zoomHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit the height'**
+  String get zoomHeight;
+
+  /// No description provided for @infoShown.
+  ///
+  /// In en, this message translates to:
+  /// **'On screen: {label}'**
+  String infoShown(String label);
+
+  /// No description provided for @sharePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Picture'**
+  String get sharePicture;
+
+  /// No description provided for @sharePictureDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG, to look at or share'**
+  String get sharePictureDetails;
+
+  /// No description provided for @smallPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Small picture'**
+  String get smallPicture;
+
+  /// No description provided for @helpFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Help for this step'**
+  String get helpFor;
+
+  /// No description provided for @helpStart.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get helpStart;
+
+  /// No description provided for @helpStartText.
+  ///
+  /// In en, this message translates to:
+  /// **'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can skip this.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nYou can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.'**
+  String get helpStartText;
+
+  /// No description provided for @helpColorsText.
+  ///
+  /// In en, this message translates to:
+  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
+  String get helpColorsText;
+
+  /// No description provided for @helpCompareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. The size calculator works it out from your fabric and the size you want.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.'**
+  String get helpCompareText;
+
+  /// No description provided for @helpEditText.
+  ///
+  /// In en, this message translates to:
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. Replace rare colours, in the options menu, swaps them for similar ones so that you need fewer threads.'**
+  String get helpEditText;
+
+  /// No description provided for @helpPatternText.
+  ///
+  /// In en, this message translates to:
+  /// **'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nThe list also shows about how many skeins you need. That’s for full crosses with two strands, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.'**
+  String get helpPatternText;
+
+  /// No description provided for @helpSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving and backup'**
+  String get helpSaving;
+
+  /// No description provided for @helpSavingText.
+  ///
+  /// In en, this message translates to:
+  /// **'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nThe original photo can include where it was taken. Keep that in mind before you share a project. The PDF, OXS and picture files don’t include that information.'**
+  String get helpSavingText;
+
+  /// No description provided for @helpCstitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects from Cstitch'**
+  String get helpCstitch;
+
+  /// No description provided for @helpCstitchText.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a project also opens .xst files from the original Cstitch, with their versions, changes and symbols. Your old file stays as it is, because Bizzilla saves a new project.\n\nAn .xst file doesn’t store the drawings of its symbols, only their numbers. On some computers Cstitch used other symbols for the same numbers. If you’re already stitching from a printed Cstitch pattern, compare a few symbols first.\n\nCstitch gave the darkest colour a blank square. Bizzilla gives it a symbol, because apps can’t read blank squares.'**
+  String get helpCstitchText;
+
+  /// No description provided for @helpThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'About thread colours'**
+  String get helpThreads;
+
+  /// No description provided for @helpThreadsText.
+  ///
+  /// In en, this message translates to:
+  /// **'DMC and Anchor don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC and Anchor have nothing to do with this app and don’t endorse it.'**
+  String get helpThreadsText;
+
+  /// No description provided for @helpKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard shortcuts'**
+  String get helpKeys;
+
+  /// No description provided for @keyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New from a photo (start screen)'**
+  String get keyNew;
+
+  /// No description provided for @keyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a project (start screen)'**
+  String get keyOpen;
+
+  /// No description provided for @keyStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a step'**
+  String get keyStages;
+
+  /// No description provided for @keyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Do the main action of this step'**
+  String get keyNext;
+
+  /// No description provided for @keyZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in and out'**
+  String get keyZoom;
+
+  /// No description provided for @keyWheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom at the pointer'**
+  String get keyWheel;
+
+  /// No description provided for @wheel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mouse wheel'**
+  String get wheel;
+
+  /// No description provided for @keyVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous or next version'**
+  String get keyVersions;
+
+  /// No description provided for @keyTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a tool in Edit'**
+  String get keyTools;
+
+  /// No description provided for @keyEscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the marks or the selection'**
+  String get keyEscape;
+
+  /// No description provided for @arrows.
+  ///
+  /// In en, this message translates to:
+  /// **'Up/Down'**
+  String get arrows;
+
+  /// No description provided for @shift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get shift;
+
+  /// No description provided for @escape.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc'**
+  String get escape;
+
+  /// No description provided for @enter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter'**
+  String get enter;
+
+  /// No description provided for @symbolNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {name}'**
+  String symbolNamed(String name);
+
+  /// No description provided for @symbolRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {name} in a circle'**
+  String symbolRing(String name);
+
+  /// No description provided for @symbolCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {name} with corners'**
+  String symbolCorners(String name);
+
+  /// No description provided for @symbolDisc.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol {name} on a disc'**
+  String symbolDisc(String name);
+
+  /// No description provided for @skeinCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 skein} other{about {count} skeins}}'**
+  String skeinCount(int count);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

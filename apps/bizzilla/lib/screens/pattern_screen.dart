@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../export/threads_in_use.dart';
 import '../project/exports.dart';
 import '../project/pattern_tools.dart';
@@ -17,9 +18,9 @@ import '../widgets/mini_map.dart';
 import '../widgets/pattern_painter.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
+import '../widgets/stage.dart';
 import '../widgets/symbols.dart';
 import 'pdf_dialog.dart';
-import 'rare_colors_dialog.dart' show stitchCount;
 import 'symbol_chooser.dart';
 
 /// Keys for the pattern screen.
@@ -36,24 +37,25 @@ Map<ShortcutActivator, VoidCallback> patternShortcuts(ProjectSession session) {
   };
 }
 
-enum _Export { pdf, oxs, picture }
+enum _Export { pdf, oxs, picture, smallPicture }
 
 /// Stage 4: symbols, and files to stitch from.
 class PatternScreen extends StatefulWidget {
-  const PatternScreen(this.session, {super.key});
+  const PatternScreen(this.session, this.stage, {super.key});
 
   final ProjectSession session;
+  final Stage stage;
 
   @override
   State<PatternScreen> createState() => _PatternScreenState();
 }
 
 class _PatternScreenState extends State<PatternScreen> {
-  final _position = ViewPosition();
   final _painter = PatternPainter();
   final _list = ScrollController();
 
   ProjectSession get _session => widget.session;
+  ViewPosition get _position => widget.stage.position;
   PatternTools get _tools => _session.patternTools;
 
   static const _rowHeight = 60.0;
@@ -66,7 +68,6 @@ class _PatternScreenState extends State<PatternScreen> {
 
   @override
   void dispose() {
-    _position.dispose();
     _painter.dispose();
     _list.dispose();
     super.dispose();
@@ -77,10 +78,8 @@ class _PatternScreenState extends State<PatternScreen> {
     unawaited(
       showMessage(
         context,
-        'Too many colours',
-        'There are ${StitchSymbol.all.length} symbols, and this pattern has '
-            'more colours than that. Use “Replace rare colours” under Edit '
-            'first.',
+        texts.tooManyColors,
+        texts.tooManyColorsMessage(StitchSymbol.all.length),
       ),
     );
   }
@@ -99,53 +98,48 @@ class _PatternScreenState extends State<PatternScreen> {
   Future<void> _remove() async {
     final sure = await confirm(
       context,
-      title: 'Delete this pattern?',
-      message:
-          'This removes its symbols. The stitches stay under Edit, so you can '
-          'make a pattern from them again.',
-      action: 'Delete',
+      title: texts.deleteFinishedQuestion,
+      message: texts.deleteFinishedMessage,
+      action: texts.delete,
     );
     if (sure) _tools.remove();
   }
 
-  /// The size when finished. Follows the pattern's fabric, in the unit that
-  /// the user chose.
+  /// The size when finished, on the pattern's own fabric.
   String _finishedSize() {
     final chart = _tools.chart!;
-    final unit = Fabric.load(_session.storage).unit;
-    final perInch = chart.fabric.countPerInch.toDouble();
-    final fabric = Fabric(
-      unit,
-      unit == LengthUnit.cm ? perInch / 2.54 : perInch,
+    return describeOnFabric(
+      _session.storage,
+      StitchedSize(chart.width, chart.height),
+      chart.fabric.countPerInch.toDouble(),
     );
-    return '${fabric.describe(StitchedSize(chart.width, chart.height))} on '
-        'fabric with ${formatNumber(fabric.count)} stitches per ${unit.name}';
   }
 
   Future<void> _export() async {
     final chosen = await showDialog<_Export>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Export the pattern'),
+        title: Text(texts.exportPattern),
         children: [
-          for (final (value, icon, title, details) in const [
+          for (final (value, icon, title, details) in [
             (
               _Export.pdf,
               Icons.picture_as_pdf_outlined,
               'PDF',
-              'To print, or to use in apps such as Pattern Keeper',
+              texts.pdfDetails,
             ),
-            (
-              _Export.oxs,
-              Icons.grid_on,
-              'OXS',
-              'For other cross stitch programs and apps',
-            ),
+            (_Export.oxs, Icons.grid_on, 'OXS', texts.oxsDetails),
             (
               _Export.picture,
               Icons.image_outlined,
-              'PNG picture',
-              'One pixel for each stitch',
+              texts.sharePicture,
+              texts.sharePictureDetails,
+            ),
+            (
+              _Export.smallPicture,
+              Icons.photo_size_select_small,
+              texts.smallPicture,
+              texts.onePixel,
             ),
           ])
             ListTile(
@@ -155,12 +149,9 @@ class _PatternScreenState extends State<PatternScreen> {
               subtitle: Text(details),
               onTap: () => Navigator.pop(context, value),
             ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(24, 12, 24, 0),
-            child: Text(
-              'These files hold only the finished pattern. Your project keeps '
-              'the photo, all versions and the undo steps.',
-            ),
+            child: Text(texts.exportNote),
           ),
         ],
       ),
@@ -181,6 +172,8 @@ class _PatternScreenState extends State<PatternScreen> {
         await saveOxs(context, _session, chart);
       case _Export.picture:
         await savePicture(context, _session, _tools.image!);
+      case _Export.smallPicture:
+        await savePicture(context, _session, _tools.image!, enlarge: false);
     }
   }
 
@@ -219,11 +212,22 @@ class _PatternScreenState extends State<PatternScreen> {
     listenable: Listenable.merge([_tools, _session.tools]),
     builder: (context, _) {
       final image = _tools.image;
+      widget.stage
+        ..image = image
+        ..images = _tools.images
+        ..onImage = _tools.open
+        ..next = image == null
+            ? null
+            : image.finished == null
+            ? _finish
+            : _tools.isOutdated
+            ? () => _finish(replace: true)
+            : _export;
       if (image == null) {
-        return const Center(
+        return Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text('Make a pattern under Compare first.'),
+            child: Text(texts.patternFirst),
           ),
         );
       }
@@ -272,7 +276,10 @@ class _PatternScreenState extends State<PatternScreen> {
               ),
               if (isFinished) ...[
                 const Divider(height: 1),
-                _controls(wide: wide),
+                ControlsBelow(
+                  available: constraints.maxHeight,
+                  child: _controls(wide: wide),
+                ),
               ],
             ],
           );
@@ -303,31 +310,34 @@ class _PatternScreenState extends State<PatternScreen> {
         if (image.finished != null) ...[
           IconButton(
             icon: const Icon(Icons.undo),
-            tooltip: 'Undo',
+            tooltip: texts.undo,
             onPressed: _tools.canUndo ? _tools.undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.redo),
-            tooltip: 'Redo',
+            tooltip: texts.redo,
             onPressed: _tools.canRedo ? _tools.redo : null,
           ),
           PopupMenuButton<VoidCallback>(
             icon: const Icon(Icons.tune),
-            tooltip: 'Pattern options',
+            tooltip: texts.patternOptions,
             onSelected: (action) => action(),
             itemBuilder: (_) => [
               CheckedPopupMenuItem(
                 value: () => _session.tools.showGrid = !_session.tools.showGrid,
                 checked: _session.tools.showGrid,
-                child: const Text('Show the grid'),
+                child: Text(texts.showGrid),
               ),
               CheckedPopupMenuItem(
                 value: () => _tools.showMap = !_tools.showMap,
                 checked: _tools.showMap,
-                child: const Text('Show the overview'),
+                child: Text(texts.showOverview),
               ),
-              PopupMenuItem(value: _chooseFabric, child: const Text('Fabric…')),
-              PopupMenuItem(value: _remove, child: const Text('Delete…')),
+              PopupMenuItem(
+                value: _chooseFabric,
+                child: Text(texts.fabricMenu),
+              ),
+              PopupMenuItem(value: _remove, child: Text(texts.deleteMenu)),
             ],
           ),
         ],
@@ -344,11 +354,11 @@ class _PatternScreenState extends State<PatternScreen> {
         alignment: WrapAlignment.center,
         spacing: 8,
         children: [
-          const Text('The stitches have changed since you made this pattern.'),
-          TextButton(onPressed: _finish, child: const Text('Keep both')),
+          Text(texts.outdated),
+          TextButton(onPressed: _finish, child: Text(texts.keepBoth)),
           FilledButton(
             onPressed: () => _finish(replace: true),
-            child: const Text('Update'),
+            child: Text(texts.update),
           ),
         ],
       ),
@@ -408,7 +418,7 @@ class _PatternScreenState extends State<PatternScreen> {
               child: Center(
                 child: FilledButton.icon(
                   icon: const Icon(Icons.grid_on),
-                  label: const Text('Make the pattern'),
+                  label: Text(texts.makeThePattern),
                   onPressed: _finish,
                 ),
               ),
@@ -426,7 +436,7 @@ class _PatternScreenState extends State<PatternScreen> {
           ? const SizedBox()
           : ActionChip(
               avatar: const Icon(Icons.zoom_in),
-              label: const Text('Zoom in to the symbols'),
+              label: Text(texts.zoomToSymbols),
               onPressed: () => _position.zoomTo(20),
             ),
     ),
@@ -484,7 +494,7 @@ class _PatternScreenState extends State<PatternScreen> {
           if (!wide)
             OutlinedButton.icon(
               icon: const Icon(Icons.list),
-              label: const Text('Threads'),
+              label: Text(texts.threads),
               onPressed: _showThreads,
             ),
           if (selected != null)
@@ -502,7 +512,7 @@ class _PatternScreenState extends State<PatternScreen> {
             ),
           FilledButton.icon(
             icon: const Icon(Icons.ios_share),
-            label: const Text('Export…'),
+            label: Text(texts.exportMenu),
             onPressed: _export,
           ),
         ],
@@ -512,12 +522,15 @@ class _PatternScreenState extends State<PatternScreen> {
 
   Widget _threadList([ScrollController? controller]) {
     final threads = _tools.threads;
+    final perInch = _tools.chart!.fabric.countPerInch.toDouble();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.all(12),
-          child: Text('${threads.length} colours\n${_finishedSize()}'),
+          child: Text(
+            '${texts.colorCount(threads.length)}\n${_finishedSize()}',
+          ),
         ),
         Expanded(
           child: Material(
@@ -544,7 +557,12 @@ class _PatternScreenState extends State<PatternScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text(stitchCount(thread.count)),
+                  subtitle: Text(
+                    '${texts.stitchCount(thread.count)}, '
+                    '${texts.skeinCount(skeinsFor(thread.count, perInch))}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   onTap: () => _changeSymbol(thread),
                 );
               },

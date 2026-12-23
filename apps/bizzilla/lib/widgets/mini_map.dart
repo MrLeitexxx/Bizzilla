@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
 import 'photo_view.dart';
 
 /// A small view of the whole picture that shows which part is on screen. Tap
@@ -36,7 +37,7 @@ class MiniMap extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Overview',
+      label: texts.overview,
       child: GestureDetector(
         onTapUp: (details) => goTo(details.localPosition),
         onPanStart: (details) => goTo(details.localPosition),

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:bizzilla_format/bizzilla_format.dart' show Chart, encodeOxs;
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show OnProgress, RgbImage;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/texts.dart';
 import '../export/pattern_pdf.dart';
 import '../export/pdf_options.dart';
 import '../widgets/dialogs.dart';
@@ -25,7 +27,7 @@ Future<bool> savePdf(
   PdfOptions options,
   String finishedSize,
 ) async {
-  final bytes = await withProgress(context, 'Making the PDF', (
+  final bytes = await withProgress(context, texts.makingPdf, (
     progress,
     canceller,
   ) async {
@@ -40,6 +42,7 @@ Future<bool> savePdf(
         fonts,
         options.includePhoto ? session.photo : null,
         finishedSize,
+        texts,
       ),
       onProgress: progress,
       canceller: canceller,
@@ -55,26 +58,47 @@ Future<Uint8List> Function(OnProgress) _makingPdf(
   PdfFonts fonts,
   RgbImage? photo,
   String finishedSize,
-) =>
-    (progress) => makePdf(
-      chart,
-      options,
-      fonts,
-      photo: photo,
-      finishedSize: finishedSize,
-      onProgress: progress,
-    );
+  AppLocalizations language,
+) => (progress) {
+  texts = language;
+  return makePdf(
+    chart,
+    options,
+    fonts,
+    photo: photo,
+    finishedSize: finishedSize,
+    onProgress: progress,
+  );
+};
 
-/// Saves a picture with one pixel for each stitch.
+/// Saves the picture of [image]. A pattern has one pixel for each stitch, so
+/// [enlarge] makes it larger, to look good in other programs.
 Future<bool> savePicture(
   BuildContext context,
   ProjectSession session,
-  ProjectImage image,
-) => _save(context, session.project.title, 'png', () async {
-  final picture = await session.pictureOf(image);
+  ProjectImage image, {
+  bool enlarge = true,
+}) => _save(context, session.project.title, 'png', () async {
+  var picture = await session.pictureOf(image);
+  if (enlarge && image.pattern != null) picture = await enlarged(picture);
   final data = await picture.toByteData(format: ui.ImageByteFormat.png);
   return data!.buffer.asUint8List();
 });
+
+/// [picture] with every pixel as a square, about 2000 pixels in all.
+Future<ui.Image> enlarged(ui.Image picture) async {
+  final scale = (2000 / max(picture.width, picture.height)).ceil().clamp(1, 20);
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder)
+    ..scale(scale.toDouble())
+    ..drawImage(picture, Offset.zero, Paint());
+  final drawing = recorder.endRecording();
+  try {
+    return await drawing.toImage(picture.width * scale, picture.height * scale);
+  } finally {
+    drawing.dispose();
+  }
+}
 
 /// Saves the pattern for other cross stitch programs.
 Future<bool> saveOxs(
@@ -113,5 +137,8 @@ Future<bool> _save(
 /// Offers to open the file, where that is possible.
 SnackBarAction? _openAction(Uri file) =>
     Platform.isWindows && file.isScheme('file')
-    ? SnackBarAction(label: 'Open', onPressed: () => unawaited(launchUrl(file)))
+    ? SnackBarAction(
+        label: texts.open,
+        onPressed: () => unawaited(launchUrl(file)),
+      )
     : null;

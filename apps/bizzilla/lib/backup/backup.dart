@@ -5,6 +5,7 @@ import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import '../l10n/texts.dart';
 import '../project/background.dart';
 import '../project/storage.dart';
 import 'drive.dart';
@@ -110,7 +111,7 @@ class Backup extends ChangeNotifier {
   Future<void> _signedOut() async {
     await _drive.disconnect();
     await _storage.set('googleAccount', null);
-    _problem = 'Google Drive is no longer connected. Connect it again.';
+    _problem = texts.driveSignedOut;
   }
 
   void _saved(String path, String title) {
@@ -184,12 +185,11 @@ class Backup extends ChangeNotifier {
         _problem = error.message;
         return error.mayRetry ? _Next.retryLater : _Next.wait;
       } on FormatException {
-        _problem = '“$title” can’t be read, so it isn’t backed up.';
+        _problem = texts.cantBackUpDamaged(title);
       } on FileSystemException catch (error) {
-        _problem =
-            '“$title” can’t be opened, so it isn’t backed up. '
-                    '${error.osError?.message ?? ''}'
-                .trim();
+        _problem = texts
+            .cantBackUpFile(title, error.osError?.message ?? '')
+            .trim();
       } finally {
         _current = null;
         await _saveWaiting();
@@ -238,9 +238,7 @@ class Backup extends ChangeNotifier {
   Future<Uint8List> download(DriveBackup backup) => _guard(() async {
     final bytes = await _drive.download(backup.id);
     if ('${sha256.convert(bytes)}' != backup.hash) {
-      throw const BackupException(
-        'This backup is damaged or was changed in Google Drive.',
-      );
+      throw BackupException(texts.backupDamaged);
     }
     return bytes;
   });

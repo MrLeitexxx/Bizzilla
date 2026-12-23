@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../project/edit_tools.dart';
 import '../project/session.dart';
 import '../widgets/color_names.dart';
 import '../widgets/grid.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
+import '../widgets/stage.dart';
 import 'color_chooser.dart';
 import 'rare_colors_dialog.dart';
 
@@ -37,16 +39,16 @@ Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
 
 /// Stage 3: change the stitches of a pattern.
 class EditScreen extends StatefulWidget {
-  const EditScreen(this.session, {super.key});
+  const EditScreen(this.session, this.stage, {super.key});
 
   final ProjectSession session;
+  final Stage stage;
 
   @override
   State<EditScreen> createState() => _EditScreenState();
 }
 
 class _EditScreenState extends State<EditScreen> {
-  final _position = ViewPosition();
   bool _showPhoto = false;
   bool _holding = false;
 
@@ -54,6 +56,7 @@ class _EditScreenState extends State<EditScreen> {
   final _hovered = ValueNotifier<StitchColor?>(null);
 
   ProjectSession get _session => widget.session;
+  ViewPosition get _position => widget.stage.position;
   EditTools get _tools => _session.tools;
 
   @override
@@ -64,7 +67,6 @@ class _EditScreenState extends State<EditScreen> {
 
   @override
   void dispose() {
-    _position.dispose();
     _hovered.dispose();
     super.dispose();
   }
@@ -74,7 +76,7 @@ class _EditScreenState extends State<EditScreen> {
     final color = await chooseColor(
       context,
       _session,
-      title: 'Colour to use',
+      title: texts.colorToUse,
       current:
           (cell == null ? null : _tools.pattern.colorOf(cell)) ?? _tools.color,
       cell: cell,
@@ -86,7 +88,7 @@ class _EditScreenState extends State<EditScreen> {
     final color = await chooseColor(
       context,
       _session,
-      title: 'Replace ${describeColor(old)}',
+      title: texts.replaceNamed(describeColor(old)),
       current: old,
     );
     if (color != null) _tools.replaceColor(old, color);
@@ -98,24 +100,31 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   Future<void> _chooseGridColor() async {
-    const colors = [
-      0x000000, 0x808080, 0xffffff, 0xd32f2f, //
-      0xffc107, 0x388e3c, 0x1976d2, 0xc2185b,
-    ];
+    final colors = {
+      0x000000: texts.black,
+      0x808080: texts.grey,
+      0xffffff: texts.white,
+      0xd32f2f: texts.red,
+      0xffc107: texts.yellow,
+      0x388e3c: texts.green,
+      0x1976d2: texts.blue,
+      0xc2185b: texts.pink,
+    };
     final color = await showDialog<Rgb>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Grid colour'),
+        title: Text(texts.gridColor),
         contentPadding: const EdgeInsets.all(24),
         children: [
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              for (final value in colors)
-                InkWell(
-                  onTap: () => Navigator.pop(context, Rgb.fromValue(value)),
-                  child: ColorSwatchBox(Rgb.fromValue(value), size: 48),
+              for (final MapEntry(key: value, value: name) in colors.entries)
+                IconButton(
+                  tooltip: name,
+                  onPressed: () => Navigator.pop(context, Rgb.fromValue(value)),
+                  icon: ColorSwatchBox(Rgb.fromValue(value), size: 48),
                 ),
             ],
           ),
@@ -127,9 +136,8 @@ class _EditScreenState extends State<EditScreen> {
 
   void _addDetail() {
     if (_tools.addDetail()) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('These squares already fit the photo best')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(texts.alreadyBest)));
   }
 
   @override
@@ -137,11 +145,21 @@ class _EditScreenState extends State<EditScreen> {
     listenable: _tools,
     builder: (context, _) {
       final image = _tools.image;
+      final canAddDetail =
+          _tools.tool == EditTool.detail && _tools.marked.isNotEmpty;
+      widget.stage
+        ..image = image
+        ..images = [
+          for (final other in _session.images)
+            if (other.pattern != null) other,
+        ]
+        ..onImage = _tools.open
+        ..next = image != null && canAddDetail ? _addDetail : null;
       if (image == null) {
-        return const Center(
+        return Center(
           child: Padding(
             padding: EdgeInsets.all(24),
-            child: Text('Make a pattern under Compare first.'),
+            child: Text(texts.patternFirst),
           ),
         );
       }
@@ -188,7 +206,7 @@ class _EditScreenState extends State<EditScreen> {
                 ),
               ),
               const Divider(height: 1),
-              controls,
+              ControlsBelow(available: constraints.maxHeight, child: controls),
             ],
           );
         },
@@ -206,43 +224,42 @@ class _EditScreenState extends State<EditScreen> {
             isExpanded: true,
             underline: const SizedBox(),
             items: [
-              for (final other in _session.images)
-                if (other.pattern != null)
-                  DropdownMenuItem(
-                    value: other,
-                    child: Text(other.label, overflow: TextOverflow.ellipsis),
-                  ),
+              for (final other in widget.stage.images)
+                DropdownMenuItem(
+                  value: other,
+                  child: Text(other.label, overflow: TextOverflow.ellipsis),
+                ),
             ],
             onChanged: (other) => _tools.open(other!),
           ),
         ),
         IconButton(
           icon: const Icon(Icons.undo),
-          tooltip: 'Undo',
+          tooltip: texts.undo,
           onPressed: _tools.editor.canUndo ? _tools.undo : null,
         ),
         IconButton(
           icon: const Icon(Icons.redo),
-          tooltip: 'Redo',
+          tooltip: texts.redo,
           onPressed: _tools.editor.canRedo ? _tools.redo : null,
         ),
         PopupMenuButton<VoidCallback>(
           icon: const Icon(Icons.tune),
-          tooltip: 'Pattern options',
+          tooltip: texts.patternOptions,
           onSelected: (action) => action(),
           itemBuilder: (_) => [
             CheckedPopupMenuItem(
               value: () => _tools.showGrid = !_tools.showGrid,
               checked: _tools.showGrid,
-              child: const Text('Show the grid'),
+              child: Text(texts.showGrid),
             ),
             PopupMenuItem(
               value: _chooseGridColor,
-              child: const Text('Grid colour…'),
+              child: Text(texts.gridColorMenu),
             ),
             PopupMenuItem(
               value: _replaceRare,
-              child: const Text('Replace rare colours…'),
+              child: Text(texts.replaceRareMenu),
             ),
           ],
         ),
@@ -266,7 +283,7 @@ class _EditScreenState extends State<EditScreen> {
           ) /
           squareSize.toDouble(),
       position: _position,
-      label: 'Your photo',
+      label: texts.yourPhoto,
       actions: PhotoActions(
         onPick: (point) => _tools.color = StitchColor(
           _session.photoColorAt(point * squareSize.toDouble()),
@@ -327,16 +344,10 @@ class _EditScreenState extends State<EditScreen> {
         Positioned(
           left: 8,
           bottom: 8,
-          child: Listener(
-            onPointerDown: (_) => setState(() => _holding = true),
-            onPointerUp: (_) => setState(() => _holding = false),
-            onPointerCancel: (_) => setState(() => _holding = false),
-            child: const Card(
-              child: Padding(
-                padding: EdgeInsets.all(12),
-                child: Text('Hold to see the photo'),
-              ),
-            ),
+          child: HoldButton(
+            label: texts.holdForPhoto,
+            isHeld: _holding,
+            onChanged: (held) => setState(() => _holding = held),
           ),
         ),
       ],
@@ -417,7 +428,7 @@ class _EditScreenState extends State<EditScreen> {
           ZoomButtons(_position),
           IconButton(
             icon: Icon(_showPhoto ? Icons.photo : Icons.photo_outlined),
-            tooltip: _showPhoto ? 'Hide the photo' : 'Show the photo',
+            tooltip: _showPhoto ? texts.hidePhoto : texts.showPhoto,
             onPressed: () => setState(() => _showPhoto = !_showPhoto),
           ),
         ],
@@ -454,15 +465,26 @@ class _EditScreenState extends State<EditScreen> {
           onPressed: _chooseColor,
         ),
       ),
-      DropdownButton<ThreadBrand?>(
-        value: _tools.restriction,
-        underline: const SizedBox(),
-        items: [
-          const DropdownMenuItem(child: Text('Any thread')),
-          for (final brand in ThreadBrand.values)
-            DropdownMenuItem(value: brand, child: Text('${brand.label} only')),
-        ],
-        onChanged: (brand) => _tools.restriction = brand,
+      IntrinsicWidth(
+        child: DropdownButton<ThreadBrand?>(
+          value: _tools.restriction,
+          isExpanded: true,
+          underline: const SizedBox(),
+          items: [
+            DropdownMenuItem(
+              child: Text(texts.anyThread, overflow: TextOverflow.ellipsis),
+            ),
+            for (final brand in ThreadBrand.values)
+              DropdownMenuItem(
+                value: brand,
+                child: Text(
+                  texts.brandOnly(brand.label),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+          onChanged: (brand) => _tools.restriction = brand,
+        ),
       ),
     ],
   );
@@ -477,31 +499,31 @@ class _EditScreenState extends State<EditScreen> {
       children: [
         IconButton(
           icon: const Icon(Icons.remove),
-          tooltip: 'Fewer colours',
+          tooltip: texts.fewerColors,
           onPressed: count > 1
               ? () => _tools.setDetail(colors: count - 1)
               : null,
         ),
-        Text(count == 1 ? '1 colour' : '$count colours'),
+        Text(texts.colorCount(count)),
         IconButton(
           icon: const Icon(Icons.add),
-          tooltip: 'More colours',
+          tooltip: texts.moreColors,
           onPressed: count < 99
               ? () => _tools.setDetail(colors: count + 1)
               : null,
         ),
         FilterChip(
-          label: const Text('Erase marks'),
+          label: Text(texts.eraseMarks),
           selected: _tools.erasing,
           onSelected: (value) => _tools.setDetail(erasing: value),
         ),
         TextButton(
           onPressed: hasMarks ? _tools.clearMarks : null,
-          child: const Text('Clear'),
+          child: Text(texts.clear),
         ),
         FilledButton(
           onPressed: hasMarks ? _addDetail : null,
-          child: const Text('Add detail'),
+          child: Text(texts.addDetail),
         ),
       ],
     );
@@ -517,7 +539,7 @@ class _EditScreenState extends State<EditScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.all(12),
-          child: Text('${colors.length} colours'),
+          child: Text(texts.colorCount(colors.length)),
         ),
         Expanded(
           child: Material(
@@ -536,11 +558,11 @@ class _EditScreenState extends State<EditScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text(stitchCount(counts[color]!)),
+                  subtitle: Text(texts.stitchCount(counts[color]!)),
                   onTap: () => _tools.color = color,
                   trailing: IconButton(
                     icon: const Icon(Icons.swap_horiz),
-                    tooltip: 'Replace this colour',
+                    tooltip: texts.replaceThisColor,
                     onPressed: () => _changeColor(color),
                   ),
                 );

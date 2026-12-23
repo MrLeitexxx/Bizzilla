@@ -11,7 +11,9 @@ void main() {
     expect(find.text('Bizzilla'), findsOneWidget);
     expect(find.text('New from a photo'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('About Bizzilla'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About Bizzilla'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Cstitch by Tom Klein'), findsOneWidget);

@@ -227,4 +227,13 @@ void main() {
     expect(fabric.squareSizeFor(0.1, 1400), 49);
     expect(fabric.describe(StitchedSize.of(1400, 703, 10)), '10 × 5 in');
   });
+
+  test('estimates how many skeins are needed', () {
+    expect(skeinsFor(1, 14), 1);
+    // With two strands on 14 count fabric, a skein is enough for about 2000.
+    expect(skeinsFor(2000, 14), 1);
+    expect(skeinsFor(2100, 14), 2);
+    // Finer fabric needs less.
+    expect(skeinsFor(2600, 18), 1);
+  });
 }

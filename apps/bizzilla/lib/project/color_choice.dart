@@ -1,16 +1,25 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show ColorMatching;
 import 'package:stitch_engine/stitch_engine.dart';
 
-enum ColorMode {
-  countDmc('Number of colours, DMC', ThreadBrand.dmc),
-  countAnchor('Number of colours, Anchor', ThreadBrand.anchor),
-  countFree('Number of colours, any', null),
-  allDmc('All DMC colours', ThreadBrand.dmc),
-  allAnchor('All Anchor colours', ThreadBrand.anchor);
+import '../l10n/texts.dart';
 
-  const ColorMode(this.label, this.brand);
-  final String label;
+enum ColorMode {
+  countDmc(ThreadBrand.dmc),
+  countAnchor(ThreadBrand.anchor),
+  countFree(null),
+  allDmc(ThreadBrand.dmc),
+  allAnchor(ThreadBrand.anchor);
+
+  const ColorMode(this.brand);
   final ThreadBrand? brand;
+
+  String get label => switch (this) {
+    countDmc => texts.countDmc,
+    countAnchor => texts.countAnchor,
+    countFree => texts.countFree,
+    allDmc => texts.allDmc,
+    allAnchor => texts.allAnchor,
+  };
 
   bool get usesAll => this == allDmc || this == allAnchor;
   ThreadList? get threads => brand == null ? null : ThreadList.of(brand!);

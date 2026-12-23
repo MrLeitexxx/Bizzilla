@@ -1,6 +1,7 @@
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 
+import '../l10n/texts.dart';
 import 'google_auth.dart';
 
 /// Uses the Google accounts of the Android device.
@@ -29,7 +30,7 @@ class GoogleAuthAndroid implements GoogleAuth {
       }
       throw BackupException(
         details.startsWith('No credential available')
-            ? 'Add a Google account in the settings of your device first.'
+            ? texts.addAccount
             : _explain(error),
       );
     }
@@ -56,8 +57,7 @@ class GoogleAuthAndroid implements GoogleAuth {
   }
 
   static String _explain(GoogleSignInException error) =>
-      'Could not sign in with Google. Check your internet connection and try '
-      'again. (${error.code.name}: ${error.description})';
+      texts.signInFailed('${error.code.name}: ${error.description}');
 
   /// `GoogleSignIn` only does this for an account that signed in since the app
   /// started, and would show a dialog for that every time.

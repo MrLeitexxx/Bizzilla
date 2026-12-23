@@ -1,8 +1,10 @@
+import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
 import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
+import '../l10n/texts.dart';
 import 'storage.dart';
 
 /// The size of a pattern in stitches.
@@ -23,11 +25,16 @@ class StitchedSize {
 }
 
 enum LengthUnit {
-  inch('in', [7, 10, 11, 12, 14, 16, 18, 20, 22, 24, 25, 28], 14),
-  cm('cm', [2.4, 4.4, 5.5, 7], 5.5);
+  inch([7, 10, 11, 12, 14, 16, 18, 20, 22, 24, 25, 28], 14),
+  cm([2.4, 4.4, 5.5, 7], 5.5);
 
-  const LengthUnit(this.symbol, this.counts, this.usualCount);
-  final String symbol;
+  const LengthUnit(this.counts, this.usualCount);
+
+  /// For after a length.
+  String get symbol => this == inch ? texts.inchSymbol : 'cm';
+
+  /// For after “per”.
+  String get label => this == inch ? texts.inch : 'cm';
 
   /// The usual fabrics, in stitches per unit.
   final List<double> counts;
@@ -85,10 +92,45 @@ class Fabric {
   }
 }
 
+/// About how many skeins [stitches] need, on fabric with [countPerInch]
+/// stitches per inch. For two of the six strands of a skein of 8 metres.
+int skeinsFor(int stitches, double countPerInch) {
+  final square = 0.0254 / countPerInch;
+  // Two diagonals on the front, and two sides on the back.
+  final perStitch = (2 * sqrt2 + 2) * square;
+  // Threads are also started, finished and cut before they run out.
+  const spare = 1.35;
+  return (stitches * perStitch * spare / (8 * 3)).ceil();
+}
+
+/// How large [size] is on the user's fabric, or on one with [countPerInch], in
+/// the unit that the user chose.
+String describeOnFabric(
+  Storage storage,
+  StitchedSize size, [
+  double? countPerInch,
+]) {
+  final chosen = Fabric.load(storage);
+  final unit = chosen.unit;
+  final fabric = countPerInch == null
+      ? chosen
+      : Fabric(
+          unit,
+          unit == LengthUnit.cm ? countPerInch / 2.54 : countPerInch,
+        );
+  return texts.sizeOnFabric(
+    fabric.describe(size),
+    formatNumber(fabric.count),
+    unit.label,
+  );
+}
+
 /// With one decimal, unless that is zero.
 String formatNumber(double value) {
   final text = value.toStringAsFixed(1);
-  return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+  return text.endsWith('.0')
+      ? text.substring(0, text.length - 2)
+      : text.replaceFirst('.', texts.decimalPoint);
 }
 
 /// Reads what the user typed. Many countries write a comma for the decimal

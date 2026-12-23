@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../export/threads_in_use.dart';
 import '../project/pattern_tools.dart';
 import '../widgets/color_names.dart';
@@ -60,10 +61,8 @@ class _SymbolChooserState extends State<_SymbolChooser> {
           children: [
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Only unused symbols'),
-              subtitle: _onlyFree
-                  ? null
-                  : const Text('A symbol that is in use changes places'),
+              title: Text(texts.onlyUnused),
+              subtitle: _onlyFree ? null : Text(texts.symbolsSwap),
               value: _onlyFree,
               onChanged: (value) => setState(() => _onlyFree = value),
             ),
@@ -79,7 +78,7 @@ class _SymbolChooserState extends State<_SymbolChooser> {
                   final symbol = symbols[i];
                   final user = users[symbol];
                   return Tooltip(
-                    message: user == null ? 'Unused' : '$user',
+                    message: user == null ? texts.unused : '$user',
                     child: InkWell(
                       onTap: () => Navigator.pop(context, symbol),
                       child: Center(
@@ -102,7 +101,7 @@ class _SymbolChooserState extends State<_SymbolChooser> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(texts.cancel),
         ),
       ],
     );

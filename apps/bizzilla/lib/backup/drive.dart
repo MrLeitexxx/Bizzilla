@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
+import '../l10n/texts.dart';
 import 'google_auth.dart';
 
 /// One backup of a project in the user's Google Drive.
@@ -104,15 +105,12 @@ class Drive {
       await _send(
         'PUT',
         session.headers['location'] ??
-            (throw const BackupException('Google Drive gave no address.')),
+            (throw BackupException(texts.driveNoAddress)),
         bytes: bytes,
       ),
     );
     if (stored['size'] != '${bytes.length}') {
-      throw const BackupException(
-        'Google Drive didn’t store the whole file.',
-        mayRetry: true,
-      );
+      throw BackupException(texts.driveIncomplete, mayRetry: true);
     }
   });
 
@@ -271,10 +269,7 @@ class Drive {
           error is HttpException ||
           error is HandshakeException ||
           error is TimeoutException) {
-        throw const BackupException(
-          'Google Drive can’t be reached. Check your internet connection.',
-          mayRetry: true,
-        );
+        throw BackupException(texts.driveUnreachable, mayRetry: true);
       }
       rethrow;
     }
@@ -284,26 +279,21 @@ class Drive {
     final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     final status = response.statusCode;
     if (body.contains('storageQuotaExceeded')) {
-      return const BackupException('Your Google Drive is full.');
+      return BackupException(texts.driveFull);
     }
     if (body.contains('accessNotConfigured')) {
-      return const BackupException(
-        'The Google Drive API is turned off for this app.',
-      );
+      return BackupException(texts.driveApiOff);
     }
     if (status == 401 ||
         body.contains('insufficientPermissions') ||
         body.contains('ACCESS_TOKEN_SCOPE_INSUFFICIENT')) {
-      return const BackupException(
-        'Bizzilla has no access to Google Drive. Disconnect, connect again '
-        'and allow it.',
-      );
+      return BackupException(texts.driveNoAccess);
     }
     if (status == 404) {
-      return const BackupException('This file is no longer in Google Drive.');
+      return BackupException(texts.driveFileGone);
     }
     return BackupException(
-      'Google returned an error ($status). Try again later.',
+      texts.driveError(status),
       mayRetry: status == 429 || status == 403 || status >= 500,
     );
   }

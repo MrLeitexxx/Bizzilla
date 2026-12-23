@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
 import '../project/session.dart';
 
 /// Loads the picture of [image], and again whenever it changes. Keeps showing
@@ -66,7 +67,7 @@ class _PictureLoaderState extends State<PictureLoader> {
     final shown = _shown;
     final picture = _picture;
     if (_failed) {
-      return const Center(child: Text('This version can’t be shown.'));
+      return Center(child: Text(texts.cantShow));
     }
     if (shown == null || picture == null) {
       return const Center(child: CircularProgressIndicator());

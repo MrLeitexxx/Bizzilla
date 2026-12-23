@@ -1,0 +1,815 @@
+{
+  "@@locale": "en",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "undo": "Undo",
+  "redo": "Redo",
+  "open": "Open",
+  "more": "More",
+  "clear": "Clear",
+  "remove": "Remove",
+  "replace": "Replace",
+  "refresh": "Refresh",
+  "name": "Name",
+  "width": "Width",
+  "height": "Height",
+  "photo": "Photo",
+  "yourPhoto": "Your photo",
+  "decimalPoint": ".",
+  "tagline": "Turn your photos into cross stitch patterns",
+  "newFromPhoto": "New from a photo",
+  "openProject": "Open a project",
+  "unsavedWork": "Unsaved work",
+  "neverSaved": "Project that was never saved",
+  "lastChanged": "Last changed {when}",
+  "@lastChanged": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteUnsaved": "Delete the unsaved work",
+  "deleteUnsavedQuestion": "Delete the unsaved work?",
+  "deleteUnsavedAll": "This project was never saved, so all of it will be lost.",
+  "deleteUnsavedPart": "The project itself stays as it was last saved.",
+  "yourProjects": "Your projects",
+  "recentProjects": "Recent projects",
+  "noProjects": "Projects appear here once you save them.",
+  "deleteNamed": "Delete {title}",
+  "@deleteNamed": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromList": "Remove from this list",
+  "deleteProjectQuestion": "Delete “{title}”?",
+  "@deleteProjectQuestion": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProjectMessage": "This deletes the project from this device. Copies elsewhere, such as backups in Google Drive, stay.",
+  "notDeleted": "The project isn’t deleted",
+  "about": "About {app}",
+  "@about": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "legalese": "© 2026 Leitex and contributors\nFree software under the GNU GPL, version 3 or later. It comes with no warranty.",
+  "credits": "A modern remake of Cstitch by Tom Klein, with contributions by Simon Norberg and Michele Marino. {app} is a separate project and is not endorsed by them.",
+  "@credits": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "language": "Language",
+  "systemLanguage": "Same as this device",
+  "help": "Help",
+  "stageColors": "Colours",
+  "stageCompare": "Compare",
+  "stageEdit": "Edit",
+  "stagePattern": "Pattern",
+  "autosaveFailed": "The automatic copy couldn’t be written. Please save the project yourself.",
+  "saveChangesQuestion": "Save the changes?",
+  "hasUnsavedChanges": "“{title}” has changes that aren’t saved.",
+  "@hasUnsavedChanges": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dontSave": "Don’t save",
+  "renameProject": "Rename the project",
+  "rename": "Rename",
+  "renameMenu": "Rename…",
+  "saveAs": "Save as…",
+  "saveCopy": "Save a copy…",
+  "information": "Information",
+  "savePictureMenu": "Save this picture…",
+  "infoFile": "File: {name}",
+  "@infoFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "infoSize": "Photo: {width} × {height} pixels",
+  "@infoSize": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "infoColors": "Colours in the photo: {count}",
+  "@infoColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "infoFileSize": "File size: {size}",
+  "@infoFileSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "titleNotSaved": "{title}, not saved",
+  "@titleNotSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "myPattern": "My pattern",
+  "openingProject": "Opening the project",
+  "thereIsUnsavedWork": "There is unsaved work",
+  "backupHasUnsaved": "This project has changes on this device that were never saved. Open and save them first, or delete them on the start screen.",
+  "gettingBackup": "Getting the backup",
+  "notAPhoto": "This file isn’t a photo that can be opened.",
+  "notAProject": "This file isn’t a Bizzilla or Cstitch project, or it is damaged.",
+  "continueQuestion": "Continue where you left off?",
+  "continueMessage": "There are changes to this project that were never saved. You can continue with them, or open the project as it was saved.",
+  "continueWithChanges": "Continue with the changes",
+  "openAsSaved": "Open as saved",
+  "cantOpen": "The file can’t be opened",
+  "newerFormat": "This project was made with a newer version. Please update the app.",
+  "cantRead": "The file can’t be read. {reason}",
+  "@cantRead": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "saveProject": "Save the project",
+  "copySaved": "Copy saved",
+  "saved": "Saved",
+  "notSaved": "The file isn’t saved",
+  "cantWrite": "The file can’t be written. Is there enough space, and are you allowed to save there? {reason}",
+  "@cantWrite": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "didntWork": "That didn’t work",
+  "countDmc": "Number of colours, DMC",
+  "countAnchor": "Number of colours, Anchor",
+  "countFree": "Number of colours, any",
+  "allDmc": "All DMC colours",
+  "allAnchor": "All Anchor colours",
+  "colorsToUse": "Colours to use",
+  "numberOfColors": "Number of colours",
+  "numberUpTo": "Enter a number up to {max}",
+  "@numberUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "classic": "Classic",
+  "natural": "Natural",
+  "classicHint": "Matches colours the way Cstitch does.",
+  "naturalHint": "Matches colours the way the eye sees them.",
+  "create": "Create",
+  "choosingColors": "Choosing the colours",
+  "pickHint": "To make sure a colour is used, tap it in the photo. It’s added to the number above.",
+  "pickedColors": "Colours you picked ({count})",
+  "@pickedColors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allBrandColors": "all {brand} colours",
+  "@allBrandColors": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "colorCount": "{count, plural, =1{1 colour} other{{count} colours}}",
+  "@colorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "brandColorCount": "{count, plural, =1{1 {brand} colour} other{{count} {brand} colours}}",
+  "@brandColorCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "stitchCount": "{count, plural, =1{1 stitch} other{{count} stitches}}",
+  "@stitchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sizeInStitches": "{size} stitches",
+  "@sizeInStitches": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "cantShow": "This version can’t be shown.",
+  "deleteVersionQuestion": "Delete this version?",
+  "deleteColorsMessage": "“{label}” will be deleted. Patterns made from it stay.",
+  "@deleteColorsMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePatternMessage": "“{label}” will be deleted, with any changes you made to it.",
+  "@deletePatternMessage": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "hideLeft": "Hide the left side",
+  "showLeft": "Show the left side",
+  "swapSides": "Swap sides",
+  "moveSeparately": "Move sides separately",
+  "moveTogether": "Move sides together",
+  "holdToSee": "Hold to see: {label}",
+  "@holdToSee": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseComparison": "Choose what to compare with",
+  "showAll": "Show all",
+  "deleteVersion": "Delete this version",
+  "makingPattern": "Making the pattern",
+  "colorsFirst": "Go to Colours first, to choose the colours to use.",
+  "patternFrom": "Pattern from {label}",
+  "@patternFrom": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "stitchesAndSize": "{stitches} stitches, {size}",
+  "@stitchesAndSize": {
+    "placeholders": {
+      "stitches": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "photoTooSmall": "The photo is too small for squares of this size",
+  "smallerSquares": "Smaller squares",
+  "largerSquares": "Larger squares",
+  "pixelsPerStitch": "{size} px per stitch",
+  "@pixelsPerStitch": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "pixelsPerStitchSpoken": "{size, plural, =1{1 pixel per stitch} other{{size} pixels per stitch}}",
+  "@pixelsPerStitchSpoken": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "sizeCalculator": "Size calculator",
+  "median": "Median",
+  "medianHint": "Use the colour nearest to the whole square",
+  "mostCommon": "Most common",
+  "mostCommonHint": "Use the colour that covers most of the square",
+  "makePattern": "Make pattern",
+  "patternFirst": "Make a pattern under Compare first.",
+  "sizeResult": "{pixels} px per stitch\n{stitches} stitches\n{size} when finished",
+  "@sizeResult": {
+    "placeholders": {
+      "pixels": {
+        "type": "int"
+      },
+      "stitches": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "useThisSize": "Use this size",
+  "inches": "Inches",
+  "inch": "inch",
+  "inchSymbol": "in",
+  "fabric": "Fabric",
+  "stitchesPer": "{count} stitches per {unit}",
+  "@stitchesPer": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stitchesPerUnit": "Stitches per {unit}",
+  "@stitchesPerUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "otherFabric": "Other…",
+  "useThisFabric": "Use this fabric",
+  "sizeOnFabric": "{size} on fabric with {count} stitches per {unit}",
+  "@sizeOnFabric": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "toolMove": "Move",
+  "toolMoveHint": "Drag to move, and use two fingers or the wheel to zoom",
+  "toolDraw": "Draw",
+  "toolDrawHint": "Drag over squares to colour them",
+  "toolFill": "Fill",
+  "toolFillHint": "Tap an area to give all of it the colour",
+  "toolReplaceHint": "Tap a colour to replace it in the whole pattern",
+  "toolDetail": "Detail",
+  "toolDetailHint": "Mark squares, then recolour them from the photo",
+  "colorToUse": "Colour to use",
+  "replaceNamed": "Replace {color}",
+  "@replaceNamed": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "gridColor": "Grid colour",
+  "gridColorMenu": "Grid colour…",
+  "alreadyBest": "These squares already fit the photo best",
+  "patternOptions": "Pattern options",
+  "showGrid": "Show the grid",
+  "replaceRareMenu": "Replace rare colours…",
+  "holdForPhoto": "Hold to see the photo",
+  "hidePhoto": "Hide the photo",
+  "showPhoto": "Show the photo",
+  "anyThread": "Any thread",
+  "brandOnly": "{brand} only",
+  "@brandOnly": {
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      }
+    }
+  },
+  "fewerColors": "Fewer colours",
+  "moreColors": "More colours",
+  "eraseMarks": "Erase marks",
+  "addDetail": "Add detail",
+  "replaceThisColor": "Replace this colour",
+  "black": "Black",
+  "grey": "Grey",
+  "white": "White",
+  "red": "Red",
+  "yellow": "Yellow",
+  "green": "Green",
+  "blue": "Blue",
+  "pink": "Pink",
+  "replaceRare": "Replace rare colours",
+  "rareUpTo": "{count, plural, =1{Colours with only 1 stitch} other{Colours with {count} or fewer stitches}}",
+  "@rareUpTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "replaceSome": "Replace {chosen} of {total}",
+  "@replaceSome": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingToReplace": "There is nothing to replace.",
+  "becomes": "{stitches}, becomes {color}",
+  "@becomes": {
+    "placeholders": {
+      "stitches": {
+        "type": "String"
+      },
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "fromSquare": "This square in the photo",
+  "fromPattern": "This pattern",
+  "fromDmc": "DMC threads",
+  "fromAnchor": "Anchor threads",
+  "fromPicture": "A picture",
+  "fromFree": "Any colour",
+  "chooseFrom": "Choose from",
+  "now": "Now",
+  "use": "Use",
+  "numberOrName": "Number or name",
+  "byNumber": "By number",
+  "nothingFound": "Nothing found.",
+  "pictureToChoose": "Picture to choose a colour from",
+  "tapTheColor": "Tap the colour you want.",
+  "anotherPicture": "Another picture…",
+  "hue": "Hue",
+  "saturation": "Saturation",
+  "brightness": "Brightness",
+  "colorNumber": "Colour number",
+  "viewSymbols": "Symbols",
+  "viewBoth": "Both",
+  "tooManyColors": "Too many colours",
+  "tooManyColorsMessage": "There are {count} symbols, and this pattern has more colours than that. Use “Replace rare colours” under Edit first.",
+  "@tooManyColorsMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteFinishedQuestion": "Delete this pattern?",
+  "deleteFinishedMessage": "This removes its symbols. The stitches stay under Edit, so you can make a pattern from them again.",
+  "exportPattern": "Export the pattern",
+  "pdfDetails": "To print, or to use in apps such as Pattern Keeper",
+  "oxsDetails": "For other cross stitch programs and apps",
+  "onePixel": "One pixel for each stitch",
+  "exportNote": "These files hold only the finished pattern. Your project keeps the photo, all versions and the undo steps.",
+  "showOverview": "Show the overview",
+  "fabricMenu": "Fabric…",
+  "deleteMenu": "Delete…",
+  "outdated": "The stitches have changed since you made this pattern.",
+  "keepBoth": "Keep both",
+  "update": "Update",
+  "makeThePattern": "Make the pattern",
+  "zoomToSymbols": "Zoom in to the symbols",
+  "threads": "Threads",
+  "exportMenu": "Export…",
+  "onlyUnused": "Only unused symbols",
+  "symbolsSwap": "A symbol that is in use changes places",
+  "unused": "Unused",
+  "overview": "Overview",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "actualSize": "Actual size",
+  "makingPdf": "Making the PDF",
+  "saveAsPdf": "Save as PDF",
+  "pdfIntro": "For printing, and for apps that follow your progress, such as Pattern Keeper.",
+  "title": "Title",
+  "patternByLabel": "Pattern by",
+  "photoByLabel": "Photo by",
+  "licenceOrNotes": "Licence or notes",
+  "insertLicence": "Insert a licence",
+  "paper": "Paper",
+  "direction": "Direction",
+  "chart": "Chart",
+  "portrait": "Portrait",
+  "landscape": "Landscape",
+  "fewestPages": "Fewest pages",
+  "symbolsOnly": "Symbols only",
+  "coloredEdges": "Coloured edges",
+  "colorsBehind": "Colours behind the symbols",
+  "acrossPage": "Stitches across a page: {count} (symbols of {size} mm)",
+  "@acrossPage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "thickLines": "Thick line after every {count} stitches",
+  "@thickLines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "includePhoto": "Include the photo",
+  "includeMap": "Include a map of the pages",
+  "warnWide": "Pattern Keeper may not read pages with 100 or more stitches across.",
+  "warnLandscape": "Pattern Keeper works best with portrait pages.",
+  "warnLarge": "Some apps can’t read patterns with more than 999 stitches on a side.",
+  "pageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@pageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveMenu": "Save…",
+  "allRights": "All rights reserved",
+  "allRightsText": "All rights reserved.",
+  "personalUse": "Personal use only",
+  "personalUseText": "You may stitch this pattern for yourself or as a gift. Please don’t sell or share the pattern.",
+  "noRights": "CC0 1.0 (no rights reserved)",
+  "pageOf": "Page {page} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "patternBy": "Pattern by {name}",
+  "@patternBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "photoBy": "Photo by {name}",
+  "@photoBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedPicture": "Finished picture",
+  "squaresAndStitches": "{width} × {height} squares, {stitches}",
+  "@squaresAndStitches": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "stitches": {
+        "type": "String"
+      }
+    }
+  },
+  "threadsContinued": "Threads, continued",
+  "pages": "Pages",
+  "partOfChart": "columns {firstColumn}–{lastColumn}, rows {firstRow}–{lastRow}",
+  "@partOfChart": {
+    "placeholders": {
+      "firstColumn": {
+        "type": "int"
+      },
+      "lastColumn": {
+        "type": "int"
+      },
+      "firstRow": {
+        "type": "int"
+      },
+      "lastRow": {
+        "type": "int"
+      }
+    }
+  },
+  "similarTo": "Similar to {thread}",
+  "@similarTo": {
+    "placeholders": {
+      "thread": {
+        "type": "String"
+      }
+    }
+  },
+  "backup": "Backup",
+  "notConnected": "Not connected",
+  "disconnectQuestion": "Disconnect Google Drive?",
+  "disconnectMessage": "New changes will no longer be backed up. The backups you have stay in your Google Drive.",
+  "disconnect": "Disconnect",
+  "backupTitle": "Keep a copy of your projects in your own Google Drive",
+  "backupIntro": "Each time you save a project, Bizzilla also saves it in a folder named Bizzilla in your Google Drive. You can open it again on this or another device.\n\nBizzilla can only see files that it made itself, and nobody else gets your projects.\n\nA project holds your original photo, which may include where and when it was taken. Keep that in mind if you share the folder.",
+  "allowAccess": "Choose your Google account and allow access to continue.",
+  "connectDrive": "Connect Google Drive",
+  "backingUp": "Backing up…",
+  "waitingCount": "{count, plural, =1{1 project is waiting for its backup} other{{count} projects are waiting for their backup}}",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backedUp": "New saves are backed up by themselves",
+  "backUpNow": "Back up now",
+  "yourBackups": "Your backups",
+  "noBackups": "There are none yet.",
+  "lastBackup": "Last backup {when}",
+  "@lastBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "openCopy": "Open a copy",
+  "driveSignedOut": "Google Drive is no longer connected. Connect it again.",
+  "backupDamaged": "This backup is damaged or was changed in Google Drive.",
+  "driveNoAddress": "Google Drive gave no address.",
+  "driveIncomplete": "Google Drive didn’t store the whole file.",
+  "driveUnreachable": "Google Drive can’t be reached. Check your internet connection.",
+  "driveFull": "Your Google Drive is full.",
+  "driveApiOff": "The Google Drive API is turned off for this app.",
+  "driveNoAccess": "Bizzilla has no access to Google Drive. Disconnect, connect again and allow it.",
+  "driveFileGone": "This file is no longer in Google Drive.",
+  "driveError": "Google returned an error ({status}). Try again later.",
+  "@driveError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "addAccount": "Add a Google account in the settings of your device first.",
+  "signInFailed": "Could not sign in with Google. Check your internet connection and try again. ({details})",
+  "@signInFailed": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "noBrowser": "Could not open the browser.",
+  "accessNotGiven": "Bizzilla did not get access to Google Drive. Connect again and allow it.",
+  "almostDone": "Almost done",
+  "closePage": "You can close this page and go back to Bizzilla.",
+  "signInError": "Google returned an error ({status}) while signing in. Try again later.",
+  "@signInError": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "cantBackUpDamaged": "“{title}” can’t be read, so it isn’t backed up.",
+  "@cantBackUpDamaged": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cantBackUpFile": "“{title}” can’t be opened, so it isn’t backed up. {reason}",
+  "@cantBackUpFile": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomWidth": "Fit the width",
+  "zoomHeight": "Fit the height",
+  "infoShown": "On screen: {label}",
+  "@infoShown": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePicture": "Picture",
+  "sharePictureDetails": "PNG, to look at or share",
+  "smallPicture": "Small picture",
+  "helpFor": "Help for this step",
+  "helpStart": "How it works",
+  "helpStartText": "Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can skip this.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nYou can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.",
+  "helpColorsText": "A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.",
+  "helpCompareText": "Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. The size calculator works it out from your fabric and the size you want.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.",
+  "helpEditText": "Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. Replace rare colours, in the options menu, swaps them for similar ones so that you need fewer threads.",
+  "helpPatternText": "Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nThe list also shows about how many skeins you need. That’s for full crosses with two strands, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.",
+  "helpSaving": "Saving and backup",
+  "helpSavingText": "A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nThe original photo can include where it was taken. Keep that in mind before you share a project. The PDF, OXS and picture files don’t include that information.",
+  "helpCstitch": "Projects from Cstitch",
+  "helpCstitchText": "Open a project also opens .xst files from the original Cstitch, with their versions, changes and symbols. Your old file stays as it is, because Bizzilla saves a new project.\n\nAn .xst file doesn’t store the drawings of its symbols, only their numbers. On some computers Cstitch used other symbols for the same numbers. If you’re already stitching from a printed Cstitch pattern, compare a few symbols first.\n\nCstitch gave the darkest colour a blank square. Bizzilla gives it a symbol, because apps can’t read blank squares.",
+  "helpThreads": "About thread colours",
+  "helpThreadsText": "DMC and Anchor don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC and Anchor have nothing to do with this app and don’t endorse it.",
+  "helpKeys": "Keyboard shortcuts",
+  "keyNew": "New from a photo (start screen)",
+  "keyOpen": "Open a project (start screen)",
+  "keyStages": "Go to a step",
+  "keyNext": "Do the main action of this step",
+  "keyZoom": "Zoom in and out",
+  "keyWheel": "Zoom at the pointer",
+  "wheel": "Mouse wheel",
+  "keyVersions": "Previous or next version",
+  "keyTools": "Choose a tool in Edit",
+  "keyEscape": "Clear the marks or the selection",
+  "arrows": "Up/Down",
+  "shift": "Shift",
+  "escape": "Esc",
+  "enter": "Enter",
+  "symbolNamed": "Symbol {name}",
+  "@symbolNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "symbolRing": "Symbol {name} in a circle",
+  "@symbolRing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "symbolCorners": "Symbol {name} with corners",
+  "@symbolCorners": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "symbolDisc": "Symbol {name} on a disc",
+  "@symbolDisc": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skeinCount": "{count, plural, =1{about 1 skein} other{about {count} skeins}}",
+  "@skeinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

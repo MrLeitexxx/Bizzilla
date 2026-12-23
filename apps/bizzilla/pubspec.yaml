@@ -18,8 +18,11 @@ dependencies:
     sdk: flutter
   google_sign_in: ^7.2.0
   google_sign_in_platform_interface: ^3.1.0
+  flutter_localizations:
+    sdk: flutter
   http: ^1.7.0
   image: ^4.14.0
+  intl: ^0.20.2
   material_ui: ^1.1.0
   path_provider: ^2.1.7
   pdf: ^3.14.0
@@ -33,6 +36,7 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  generate: true
   uses-material-design: true
   fonts:
     - family: Bizzilla Symbols

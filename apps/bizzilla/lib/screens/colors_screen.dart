@@ -3,17 +3,25 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show Rgb;
 
+import '../l10n/texts.dart';
 import '../project/color_choice.dart';
 import '../project/session.dart';
 import '../widgets/color_names.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
+import '../widgets/stage.dart';
 
 /// Stage 1: choose how many colours to use, and which.
 class ColorsScreen extends StatefulWidget {
-  const ColorsScreen(this.session, {super.key, required this.onCreated});
+  const ColorsScreen(
+    this.session,
+    this.stage, {
+    super.key,
+    required this.onCreated,
+  });
 
   final ProjectSession session;
+  final Stage stage;
   final VoidCallback onCreated;
 
   @override
@@ -21,16 +29,15 @@ class ColorsScreen extends StatefulWidget {
 }
 
 class _ColorsScreenState extends State<ColorsScreen> {
-  final _position = ViewPosition();
   late final _count = TextEditingController(text: '${_choice.count}');
   bool _countIsValid = true;
 
   ProjectSession get _session => widget.session;
+  ViewPosition get _position => widget.stage.position;
   ColorChoice get _choice => _session.choice;
 
   @override
   void dispose() {
-    _position.dispose();
     _count.dispose();
     super.dispose();
   }
@@ -44,7 +51,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
   }
 
   Future<void> _create() async {
-    final done = await withProgress(context, 'Choosing the colours', (
+    final done = await withProgress(context, texts.choosingColors, (
       progress,
       canceller,
     ) async {
@@ -54,8 +61,16 @@ class _ColorsScreenState extends State<ColorsScreen> {
     if (done != null && mounted) widget.onCreated();
   }
 
+  VoidCallback? get _next =>
+      _choice.isPossible && (_countIsValid || _choice.mode.usesAll)
+      ? _create
+      : null;
+
   @override
   Widget build(BuildContext context) {
+    widget.stage
+      ..image = ProjectImage.photo
+      ..next = _next;
     final small = MediaQuery.sizeOf(context).shortestSide < 600;
     final photo = Stack(
       children: [
@@ -67,7 +82,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
               _session.photo.height.toDouble(),
             ),
             position: _position,
-            label: 'Your photo',
+            label: texts.yourPhoto,
             actions: PhotoActions(
               onTap: _choice.mode.usesAll
                   ? null
@@ -120,7 +135,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
           DropdownButtonFormField<ColorMode>(
             initialValue: mode,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Colours to use'),
+            decoration: InputDecoration(labelText: texts.colorsToUse),
             items: [
               for (final mode in ColorMode.values)
                 DropdownMenuItem(value: mode, child: Text(mode.label)),
@@ -133,22 +148,22 @@ class _ColorsScreenState extends State<ColorsScreen> {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: InputDecoration(
-                labelText: 'Number of colours',
+                labelText: texts.numberOfColors,
                 errorText: _countIsValid
                     ? null
-                    : 'Enter a number up to ${ColorChoice.maxCount}',
+                    : texts.numberUpTo('${ColorChoice.maxCount}'),
               ),
               onChanged: _setCount,
             ),
           SegmentedButton<ColorMatching>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: ColorMatching.classic,
-                label: Text('Classic'),
+                label: Text(texts.classic),
               ),
               ButtonSegment(
                 value: ColorMatching.natural,
-                label: Text('Natural'),
+                label: Text(texts.natural),
               ),
             ],
             selected: {_choice.matching},
@@ -157,17 +172,12 @@ class _ColorsScreenState extends State<ColorsScreen> {
           ),
           Text(
             _choice.matching == ColorMatching.classic
-                ? 'Matches colours the way Cstitch does.'
-                : 'Matches colours the way the eye sees them.',
+                ? texts.classicHint
+                : texts.naturalHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (!mode.usesAll) _picked(context),
-          FilledButton(
-            onPressed: _choice.isPossible && (_countIsValid || mode.usesAll)
-                ? _create
-                : null,
-            child: const Text('Create'),
-          ),
+          FilledButton(onPressed: _next, child: Text(texts.create)),
         ],
       ),
     );
@@ -176,20 +186,17 @@ class _ColorsScreenState extends State<ColorsScreen> {
   Widget _picked(BuildContext context) {
     final picked = _choice.picked;
     if (picked.isEmpty) {
-      return const Text(
-        'To make sure a colour is used, tap it in the photo. '
-        'It’s added to the number above.',
-      );
+      return Text(texts.pickHint);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: Text('Colours you picked (${picked.length})')),
+            Expanded(child: Text(texts.pickedColors(picked.length))),
             TextButton(
               onPressed: () => setState(picked.clear),
-              child: const Text('Clear'),
+              child: Text(texts.clear),
             ),
           ],
         ),
@@ -201,7 +208,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
               InputChip(
                 avatar: CircleAvatar(backgroundColor: colorOnScreen(color)),
                 label: Text(_nameOf(color)),
-                deleteButtonTooltipMessage: 'Remove',
+                deleteButtonTooltipMessage: texts.remove,
                 onDeleted: () => setState(() => picked.remove(color)),
               ),
           ],

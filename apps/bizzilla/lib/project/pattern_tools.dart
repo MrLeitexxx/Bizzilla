@@ -2,18 +2,22 @@ import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:flutter/foundation.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../export/threads_in_use.dart';
 import 'project.dart';
 import 'session.dart';
 import 'stitched_size.dart' as size;
 
 enum PatternView {
-  symbols('Symbols'),
-  colors('Colours'),
-  both('Both');
+  symbols,
+  colors,
+  both;
 
-  const PatternView(this.label);
-  final String label;
+  String get label => switch (this) {
+    symbols => texts.viewSymbols,
+    colors => texts.stageColors,
+    both => texts.viewBoth,
+  };
 }
 
 /// What the pattern screen shows, and what the user can do there.

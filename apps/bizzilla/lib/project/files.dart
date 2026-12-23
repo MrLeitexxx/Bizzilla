@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show RgbImage;
 
+import '../l10n/texts.dart';
 import '../backup/backup.dart';
 import '../backup/drive.dart';
 import '../backup/google_auth.dart' show BackupException;
@@ -76,7 +77,7 @@ Future<ProjectSession?> openUnsaved(
   if (!context.mounted) return null;
   return withProgress(
     context,
-    'Opening the project',
+    texts.openingProject,
     (progress, canceller) => ProjectSession.fromProject(
       bytes,
       copy.file.path,
@@ -103,15 +104,14 @@ Future<ProjectSession?> openBackup(
   if (unsaved.any((copy) => copy.id == chosen.projectId)) {
     await showMessage(
       context,
-      'There is unsaved work',
-      'This project has changes on this device that were never saved. Open '
-          'and save them first, or delete them on the start screen.',
+      texts.thereIsUnsavedWork,
+      texts.backupHasUnsaved,
     );
     return null;
   }
   return withProgress(
     context,
-    'Getting the backup',
+    texts.gettingBackup,
     (progress, canceller) async {
       final bytes = await canceller.stops(backup.download(chosen));
       return ProjectSession.fromProject(
@@ -128,9 +128,8 @@ Future<ProjectSession?> openBackup(
   );
 }
 
-const _notAPhoto = 'This file isn’t a photo that can be opened.';
-const _notAProject =
-    'This file isn’t a Bizzilla or Cstitch project, or it is damaged.';
+String get _notAPhoto => texts.notAPhoto;
+String get _notAProject => texts.notAProject;
 
 Future<ProjectSession?> _openBytes(
   BuildContext context,
@@ -141,7 +140,7 @@ Future<ProjectSession?> _openBytes(
 }) async {
   final session = await withProgress(
     context,
-    'Opening the project',
+    texts.openingProject,
     (progress, canceller) => ProjectSession.fromProject(
       bytes,
       name,
@@ -165,12 +164,10 @@ Future<ProjectSession?> _openBytes(
   if (unsaved == null || !context.mounted) return session;
   final useCopy = await confirm(
     context,
-    title: 'Continue where you left off?',
-    message:
-        'There are changes to this project that were never saved. '
-        'You can continue with them, or open the project as it was saved.',
-    action: 'Continue with the changes',
-    otherwise: 'Open as saved',
+    title: texts.continueQuestion,
+    message: texts.continueMessage,
+    action: texts.continueWithChanges,
+    otherwise: texts.openAsSaved,
   );
   if (!useCopy || !context.mounted) return session;
   return openUnsaved(context, storage, unsaved);
@@ -196,20 +193,16 @@ Future<T?> _guard<T extends Object>(
     return await action();
   } catch (error) {
     if (context.mounted) {
-      await showMessage(
-        context,
-        'The file can’t be opened',
-        _describe(error, problem),
-      );
+      await showMessage(context, texts.cantOpen, _describe(error, problem));
     }
     return null;
   }
 }
 
 String _describe(Object error, String problem) => switch (error) {
-  NewerFormatException(:final message) => '$message. Please update the app.',
+  NewerFormatException() => texts.newerFormat,
   FileSystemException(:final osError) =>
-    'The file can’t be read. ${osError?.message ?? ''}'.trim(),
+    texts.cantRead(osError?.message ?? '').trim(),
   _ => problem,
 };
 
@@ -222,9 +215,9 @@ Future<bool> save(BuildContext context, ProjectSession session) async {
     if (!storage.ownsProjects) return saveAs(context, session);
     final title = await askForName(
       context,
-      title: 'Save the project',
+      title: texts.saveProject,
       initial: session.project.title,
-      action: 'Save',
+      action: texts.save,
     );
     if (title == null || !context.mounted) return false;
     if (title != session.project.title) session.rename(title);
@@ -258,7 +251,7 @@ Future<bool> saveCopy(BuildContext context, ProjectSession session) =>
     reportSaving(
       context,
       () async => await _saveWithPicker(session) != null,
-      message: 'Copy saved',
+      message: texts.copySaved,
     );
 
 Future<String?> _saveWithPicker(ProjectSession session) async {
@@ -277,7 +270,7 @@ Future<String?> _saveWithPicker(ProjectSession session) async {
 Future<bool> reportSaving(
   BuildContext context,
   Future<bool> Function() save, {
-  String message = 'Saved',
+  String? message,
   SnackBarAction? Function()? action,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
@@ -285,7 +278,7 @@ Future<bool> reportSaving(
     final saved = await save();
     if (saved) {
       messenger.showSnackBar(
-        SnackBar(content: Text(message), action: action?.call()),
+        SnackBar(content: Text(message ?? texts.saved), action: action?.call()),
       );
     }
     return saved;
@@ -293,10 +286,9 @@ Future<bool> reportSaving(
     if (context.mounted) {
       await showMessage(
         context,
-        'The file isn’t saved',
+        texts.notSaved,
         error is FileSystemException
-            ? 'The file can’t be written. Is there enough space, and are you '
-                  'allowed to save there? ${error.osError?.message ?? ''}'
+            ? texts.cantWrite(error.osError?.message ?? '')
             : '$error',
       );
     }

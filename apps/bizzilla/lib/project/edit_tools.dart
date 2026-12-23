@@ -4,18 +4,31 @@ import 'dart:ui' show Offset;
 import 'package:flutter/foundation.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import 'session.dart';
 
 enum EditTool {
-  move('Move', 'Drag to move, and use two fingers or the wheel to zoom'),
-  draw('Draw', 'Drag over squares to colour them'),
-  fill('Fill', 'Tap an area to give all of it the colour'),
-  replace('Replace', 'Tap a colour to replace it in the whole pattern'),
-  detail('Detail', 'Mark squares, then recolour them from the photo');
+  move,
+  draw,
+  fill,
+  replace,
+  detail;
 
-  const EditTool(this.label, this.hint);
-  final String label;
-  final String hint;
+  String get label => switch (this) {
+    move => texts.toolMove,
+    draw => texts.toolDraw,
+    fill => texts.toolFill,
+    replace => texts.replace,
+    detail => texts.toolDetail,
+  };
+
+  String get hint => switch (this) {
+    move => texts.toolMoveHint,
+    draw => texts.toolDrawHint,
+    fill => texts.toolFillHint,
+    replace => texts.toolReplaceHint,
+    detail => texts.toolDetailHint,
+  };
 }
 
 /// The tools of the edit screen, and the pattern they work on.

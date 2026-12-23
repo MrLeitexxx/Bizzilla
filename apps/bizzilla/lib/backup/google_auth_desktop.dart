@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/texts.dart';
 import 'google_auth.dart';
 import 'protected_file.dart';
 
@@ -62,7 +63,7 @@ class GoogleAuthDesktop implements GoogleAuth {
         'prompt': 'select_account consent',
       });
       if (!await _openBrowser(url)) {
-        throw const BackupException('Could not open the browser.');
+        throw BackupException(texts.noBrowser);
       }
       uri = await answer.future.timeout(
         const Duration(minutes: 10),
@@ -84,10 +85,7 @@ class GoogleAuthDesktop implements GoogleAuth {
     });
     final scopes = (tokens['scope'] as String? ?? '').split(' ');
     if (!scopes.contains(driveScope)) {
-      throw const BackupException(
-        'Bizzilla did not get access to Google Drive. Connect again and '
-        'allow it.',
-      );
+      throw BackupException(texts.accessNotGiven);
     }
     await _refreshToken.write(tokens['refresh_token'] as String);
     return (token: _access!.token, email: null);
@@ -104,15 +102,15 @@ class GoogleAuthDesktop implements GoogleAuth {
       return;
     }
     final title = uri.queryParameters.containsKey('code')
-        ? 'Almost done'
-        : 'Not connected';
+        ? texts.almostDone
+        : texts.notConnected;
     response.headers.contentType = ContentType.html;
     response.write(
-      '<!DOCTYPE html><html lang="en"><meta charset="utf-8">'
+      '<!DOCTYPE html><html lang="${texts.localeName}"><meta charset="utf-8">'
       '<title>Bizzilla</title>'
       '<body style="font-family:system-ui;margin:4rem;color-scheme:light dark">'
       '<h1>$title</h1>'
-      '<p>You can close this page and go back to Bizzilla.</p>',
+      '<p>${texts.closePage}</p>',
     );
     await response.close();
     if (!answer.isCompleted) answer.complete(uri);
@@ -159,8 +157,7 @@ class GoogleAuthDesktop implements GoogleAuth {
         throw const SignedOutException();
       }
       throw BackupException(
-        'Google returned an error (${response.statusCode}) while signing in. '
-        'Try again later.',
+        texts.signInError(response.statusCode),
         mayRetry: response.statusCode >= 500,
       );
     }

@@ -1,8 +1,10 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
 import '../export/pdf_options.dart';
 import '../project/session.dart';
+import '../project/stitched_size.dart' show formatNumber;
 
 /// Asks how the PDF should look. Returns null if the user cancels.
 Future<PdfOptions?> choosePdfOptions(
@@ -15,13 +17,9 @@ Future<PdfOptions?> choosePdfOptions(
   builder: (_) => _PdfDialog(session, chart, colorCount),
 );
 
-const _licences = [
-  ('All rights reserved', 'All rights reserved.'),
-  (
-    'Personal use only',
-    'You may stitch this pattern for yourself or as a gift. '
-        'Please don’t sell or share the pattern.',
-  ),
+List<(String, String)> get _licences => [
+  (texts.allRights, texts.allRightsText),
+  (texts.personalUse, texts.personalUseText),
   ('CC BY 4.0', _by),
   (
     'CC BY-SA 4.0',
@@ -49,7 +47,7 @@ const _licences = [
         '4.0.\nhttps://creativecommons.org/licenses/by-nc-nd/4.0/',
   ),
   (
-    'CC0 1.0 (no rights reserved)',
+    texts.noRights,
     'Dedicated to the public domain under Creative Commons CC0 1.0.\n'
         'https://creativecommons.org/publicdomain/zero/1.0/',
   ),
@@ -141,11 +139,9 @@ class _PdfDialogState extends State<_PdfDialog> {
 
   /// What may keep apps from reading the file.
   List<String> _warnings(PdfLayout layout) => [
-    if (layout.columnsPerPage >= 100)
-      'Pattern Keeper may not read pages with 100 or more stitches across.',
-    if (layout.landscape) 'Pattern Keeper works best with portrait pages.',
-    if (widget.chart.width > 999 || widget.chart.height > 999)
-      'Some apps can’t read patterns with more than 999 stitches on a side.',
+    if (layout.columnsPerPage >= 100) texts.warnWide,
+    if (layout.landscape) texts.warnLandscape,
+    if (widget.chart.width > 999 || widget.chart.height > 999) texts.warnLarge,
   ];
 
   @override
@@ -158,7 +154,7 @@ class _PdfDialogState extends State<_PdfDialog> {
     );
     final theme = Theme.of(context);
     return AlertDialog(
-      title: const Text('Save as PDF'),
+      title: Text(texts.saveAsPdf),
       insetPadding: const EdgeInsets.all(16),
       scrollable: true,
       content: SizedBox(
@@ -168,31 +164,28 @@ class _PdfDialogState extends State<_PdfDialog> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 12,
           children: [
-            const Text(
-              'For printing, and for apps that follow your progress, such as '
-              'Pattern Keeper.',
-            ),
+            Text(texts.pdfIntro),
             TextField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: InputDecoration(labelText: texts.title),
             ),
             TextField(
               controller: _patternBy,
-              decoration: const InputDecoration(labelText: 'Pattern by'),
+              decoration: InputDecoration(labelText: texts.patternByLabel),
             ),
             TextField(
               controller: _photoBy,
-              decoration: const InputDecoration(labelText: 'Photo by'),
+              decoration: InputDecoration(labelText: texts.photoByLabel),
             ),
             TextField(
               controller: _notes,
               minLines: 1,
               maxLines: 5,
               decoration: InputDecoration(
-                labelText: 'Licence or notes',
+                labelText: texts.licenceOrNotes,
                 suffixIcon: PopupMenuButton<String>(
                   icon: const Icon(Icons.playlist_add),
-                  tooltip: 'Insert a licence',
+                  tooltip: texts.insertLicence,
                   onSelected: (text) => _notes.text = text,
                   itemBuilder: (_) => [
                     for (final (name, text) in _licences)
@@ -202,21 +195,21 @@ class _PdfDialogState extends State<_PdfDialog> {
               ),
             ),
             _choice(
-              'Paper',
+              texts.paper,
               PaperSize.values,
               _options.paper,
               (paper) => paper.label,
               (paper) => _set(_options.copyWith(paper: paper)),
             ),
             _choice(
-              'Direction',
+              texts.direction,
               PageDirection.values,
               _options.direction,
               (direction) => direction.label,
               (direction) => _set(_options.copyWith(direction: direction)),
             ),
             _choice(
-              'Chart',
+              texts.chart,
               ChartColoring.values,
               _options.coloring,
               (coloring) => coloring.label,
@@ -224,9 +217,10 @@ class _PdfDialogState extends State<_PdfDialog> {
             ),
             const SizedBox(height: 4),
             _number(
-              'Stitches across a page: ${layout.columnsPerPage} '
-              '(symbols of ${layout.squareInMillimetres.toStringAsFixed(1)} '
-              'mm)',
+              texts.acrossPage(
+                layout.columnsPerPage,
+                formatNumber(layout.squareInMillimetres),
+              ),
               _options.across,
               PdfOptions.minAcross,
               PdfOptions.maxAcross,
@@ -234,7 +228,7 @@ class _PdfDialogState extends State<_PdfDialog> {
               (value) => _set(_options.copyWith(across: value)),
             ),
             _number(
-              'Thick line after every ${_options.boldEvery} stitches',
+              texts.thickLines(_options.boldEvery),
               _options.boldEvery,
               PdfOptions.minBold,
               PdfOptions.maxBold,
@@ -243,14 +237,14 @@ class _PdfDialogState extends State<_PdfDialog> {
             ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Include the photo'),
+              title: Text(texts.includePhoto),
               value: _options.includePhoto,
               onChanged: (value) =>
                   _set(_options.copyWith(includePhoto: value)),
             ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Include a map of the pages'),
+              title: Text(texts.includeMap),
               value: _options.includeMap,
               onChanged: (value) => _set(_options.copyWith(includeMap: value)),
             ),
@@ -266,12 +260,15 @@ class _PdfDialogState extends State<_PdfDialog> {
         ),
       ),
       actions: [
-        Text('${layout.pageCount} pages', style: theme.textTheme.titleSmall),
+        Text(
+          texts.pageCount(layout.pageCount),
+          style: theme.textTheme.titleSmall,
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(texts.cancel),
         ),
-        FilledButton(onPressed: _accept, child: const Text('Save…')),
+        FilledButton(onPressed: _accept, child: Text(texts.saveMenu)),
       ],
     );
   }

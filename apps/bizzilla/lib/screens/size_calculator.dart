@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
+import '../l10n/texts.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
 import '../widgets/fabric_picker.dart';
@@ -95,7 +96,7 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Size calculator'),
+      title: Text(texts.sizeCalculator),
       scrollable: true,
       content: SizedBox(
         width: 360,
@@ -108,8 +109,8 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
             Row(
               spacing: 12,
               children: [
-                _lengthField(_width, 'Width', _photoWidth),
-                _lengthField(_height, 'Height', _photoHeight),
+                _lengthField(_width, texts.width, _photoWidth),
+                _lengthField(_height, texts.height, _photoHeight),
               ],
             ),
             Slider(
@@ -119,16 +120,14 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
               divisions: maxSquareSize - 1,
               label: '$_squareSize px',
               semanticFormatterCallback: (value) =>
-                  '${value.round()} pixels per stitch',
+                  texts.pixelsPerStitchSpoken(value.round()),
               onChanged: (value) => setState(() {
                 _squareSize = value.round();
                 _showLengths();
               }),
             ),
             Text(
-              '$_squareSize px per stitch\n'
-              '$_size stitches\n'
-              '${_fabric.describe(_size)} when finished',
+              texts.sizeResult(_squareSize, '$_size', _fabric.describe(_size)),
             ),
           ],
         ),
@@ -136,11 +135,11 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(texts.cancel),
         ),
         FilledButton(
           onPressed: _fabricIsValid ? _accept : null,
-          child: const Text('Use this size'),
+          child: Text(texts.useThisSize),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
 import '../backup/backup.dart';
 import '../backup/drive.dart';
 import '../backup/google_auth.dart' show BackupException;
@@ -79,7 +80,9 @@ class _BackupScreenState extends State<BackupScreen> {
     try {
       if (await _backup.connect()) await _load();
     } on BackupException catch (error) {
-      if (mounted) await showMessage(context, 'Not connected', error.message);
+      if (mounted) {
+        await showMessage(context, texts.notConnected, error.message);
+      }
     } finally {
       if (mounted) setState(() => _connecting = false);
     }
@@ -88,11 +91,9 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _disconnect() async {
     final sure = await confirm(
       context,
-      title: 'Disconnect Google Drive?',
-      message:
-          'New changes will no longer be backed up. The backups you have stay '
-          'in your Google Drive.',
-      action: 'Disconnect',
+      title: texts.disconnectQuestion,
+      message: texts.disconnectMessage,
+      action: texts.disconnect,
     );
     if (!sure) return;
     await _backup.disconnect();
@@ -100,27 +101,31 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Backup')),
-    body: SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (_backup.problem case final problem?) _notice(problem),
-                ...(_backup.isConnected ? _connected() : _notConnected()),
-              ],
+  Widget build(BuildContext context) {
+    // Another language needs other texts.
+    Localizations.localeOf(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(texts.backup)),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_backup.problem case final problem?) _notice(problem),
+                  ...(_backup.isConnected ? _connected() : _notConnected()),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _notice(String text) {
     final colors = Theme.of(context).colorScheme;
@@ -135,30 +140,19 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   List<Widget> _notConnected() => [
-    Text(
-      'Keep a copy of your projects in your own Google Drive',
-      style: Theme.of(context).textTheme.headlineSmall,
-    ),
+    Text(texts.backupTitle, style: Theme.of(context).textTheme.headlineSmall),
     const SizedBox(height: 16),
-    const Text(
-      'Each time you save a project, Bizzilla also saves it in a folder named '
-      'Bizzilla in your Google Drive. You can open it again on this or '
-      'another device.\n\n'
-      'Bizzilla can only see files that it made itself, and nobody else gets '
-      'your projects.\n\n'
-      'A project holds your original photo, which may include where and when '
-      'it was taken. Keep that in mind if you share the folder.',
-    ),
+    Text(texts.backupIntro),
     const SizedBox(height: 24),
     if (_connecting) ...[
       const LinearProgressIndicator(),
       const SizedBox(height: 16),
-      const Text('Choose your Google account and allow access to continue.'),
+      Text(texts.allowAccess),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: TextButton(
           onPressed: _backup.cancelConnecting,
-          child: const Text('Cancel'),
+          child: Text(texts.cancel),
         ),
       ),
     ] else
@@ -166,7 +160,7 @@ class _BackupScreenState extends State<BackupScreen> {
         alignment: AlignmentDirectional.centerStart,
         child: FilledButton.icon(
           icon: const Icon(Icons.cloud_outlined),
-          label: const Text('Connect Google Drive'),
+          label: Text(texts.connectDrive),
           onPressed: _connect,
         ),
       ),
@@ -174,10 +168,9 @@ class _BackupScreenState extends State<BackupScreen> {
 
   String get _status {
     final waiting = _backup.waitingCount;
-    if (_backup.isRunning) return 'Backing up…';
-    if (waiting == 1) return '1 project is waiting for its backup';
-    if (waiting > 1) return '$waiting projects are waiting for their backup';
-    return 'New saves are backed up by themselves';
+    if (_backup.isRunning) return texts.backingUp;
+    if (waiting > 0) return texts.waitingCount(waiting);
+    return texts.backedUp;
   }
 
   List<Widget> _connected() {
@@ -200,12 +193,12 @@ class _BackupScreenState extends State<BackupScreen> {
         children: [
           FilledButton.icon(
             icon: const Icon(Icons.cloud_upload_outlined),
-            label: const Text('Back up now'),
+            label: Text(texts.backUpNow),
             onPressed: _backup.isRunning
                 ? null
                 : () => unawaited(_backup.backUpAll()),
           ),
-          TextButton(onPressed: _disconnect, child: const Text('Disconnect')),
+          TextButton(onPressed: _disconnect, child: Text(texts.disconnect)),
         ],
       ),
       const SizedBox(height: 24),
@@ -213,13 +206,13 @@ class _BackupScreenState extends State<BackupScreen> {
         children: [
           Expanded(
             child: Text(
-              'Your backups',
+              texts.yourBackups,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
+            tooltip: texts.refresh,
             onPressed: _loading ? null : _load,
           ),
         ],
@@ -228,9 +221,9 @@ class _BackupScreenState extends State<BackupScreen> {
       if (_listProblem case final problem?)
         _notice(problem)
       else if (_backups != null && byProject.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
-          child: Text('There are none yet.'),
+          child: Text(texts.noBackups),
         ),
       for (final versions in byProject.values)
         ExpansionTile(
@@ -238,7 +231,7 @@ class _BackupScreenState extends State<BackupScreen> {
           tilePadding: EdgeInsets.zero,
           leading: const Icon(Icons.grid_on),
           title: Text(versions.first.title),
-          subtitle: Text('Last backup ${_when(versions.first.time)}'),
+          subtitle: Text(texts.lastBackup(_when(versions.first.time))),
           children: [
             for (final version in versions)
               ListTile(
@@ -248,7 +241,7 @@ class _BackupScreenState extends State<BackupScreen> {
                 ),
                 trailing: TextButton(
                   onPressed: () => Navigator.pop(context, version),
-                  child: const Text('Open a copy'),
+                  child: Text(texts.openCopy),
                 ),
               ),
           ],

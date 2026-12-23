@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
+import '../l10n/texts.dart';
 import '../project/storage.dart';
 
 enum PaperSize {
@@ -15,21 +16,27 @@ enum PaperSize {
 }
 
 enum PageDirection {
-  portrait('Portrait'),
-  landscape('Landscape'),
-  automatic('Fewest pages');
+  portrait,
+  landscape,
+  automatic;
 
-  const PageDirection(this.label);
-  final String label;
+  String get label => switch (this) {
+    portrait => texts.portrait,
+    landscape => texts.landscape,
+    automatic => texts.fewestPages,
+  };
 }
 
 enum ChartColoring {
-  none('Symbols only'),
-  border('Coloured edges'),
-  behind('Colours behind the symbols');
+  none,
+  border,
+  behind;
 
-  const ChartColoring(this.label);
-  final String label;
+  String get label => switch (this) {
+    none => texts.symbolsOnly,
+    border => texts.coloredEdges,
+    behind => texts.colorsBehind,
+  };
 }
 
 /// What the user wants in the PDF.

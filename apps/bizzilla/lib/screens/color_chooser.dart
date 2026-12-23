@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../photo.dart';
 import '../project/files.dart';
 import '../project/session.dart';
@@ -12,15 +13,21 @@ import '../widgets/photo_view.dart';
 
 /// Where to choose a colour from.
 enum ColorSource {
-  square('This square in the photo'),
-  pattern('This pattern'),
-  dmc('DMC threads'),
-  anchor('Anchor threads'),
-  picture('A picture'),
-  free('Any colour');
+  square,
+  pattern,
+  dmc,
+  anchor,
+  picture,
+  free;
 
-  const ColorSource(this.label);
-  final String label;
+  String get label => switch (this) {
+    square => texts.fromSquare,
+    pattern => texts.fromPattern,
+    dmc => texts.fromDmc,
+    anchor => texts.fromAnchor,
+    picture => texts.fromPicture,
+    free => texts.fromFree,
+  };
 }
 
 /// Lets the user choose a colour for the pattern that is being edited, within
@@ -135,7 +142,7 @@ class _ColorChooserState extends State<_ColorChooser> {
             DropdownButtonFormField<ColorSource>(
               initialValue: _source,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Choose from'),
+              decoration: InputDecoration(labelText: texts.chooseFrom),
               items: [
                 for (final source in _sources)
                   DropdownMenuItem(value: source, child: Text(source.label)),
@@ -162,7 +169,7 @@ class _ColorChooserState extends State<_ColorChooser> {
               spacing: 8,
               children: [
                 Tooltip(
-                  message: 'Now',
+                  message: texts.now,
                   child: ColorSwatchBox(widget.current.color, size: 32),
                 ),
                 const Icon(Icons.arrow_forward, size: 16),
@@ -176,11 +183,11 @@ class _ColorChooserState extends State<_ColorChooser> {
                 ),
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
+                  child: Text(texts.cancel),
                 ),
                 FilledButton(
                   onPressed: () => _accept(_selected),
-                  child: const Text('Use'),
+                  child: Text(texts.use),
                 ),
               ],
             ),
@@ -213,15 +220,15 @@ class _ColorChooserState extends State<_ColorChooser> {
             Expanded(
               child: TextField(
                 key: ValueKey(list.brand),
-                decoration: const InputDecoration(
-                  labelText: 'Number or name',
+                decoration: InputDecoration(
+                  labelText: texts.numberOrName,
                   prefixIcon: Icon(Icons.search),
                 ),
                 onChanged: (text) => setState(() => _search = text),
               ),
             ),
             FilterChip(
-              label: const Text('By number'),
+              label: Text(texts.byNumber),
               selected: _byNumber,
               onSelected: (value) => setState(() => _byNumber = value),
             ),
@@ -234,7 +241,7 @@ class _ColorChooserState extends State<_ColorChooser> {
   }
 
   Widget _grid(List<StitchColor> colors) {
-    if (colors.isEmpty) return const Center(child: Text('Nothing found.'));
+    if (colors.isEmpty) return Center(child: Text(texts.nothingFound));
     final scheme = Theme.of(context).colorScheme;
     return GridView.builder(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
@@ -252,6 +259,7 @@ class _ColorChooserState extends State<_ColorChooser> {
             selected: selected,
             label: describeColor(color),
             excludeSemantics: true,
+            onTap: () => _select(color),
             child: InkWell(
               onTap: () => _select(color),
               child: Container(
@@ -292,7 +300,7 @@ class _ColorChooserState extends State<_ColorChooser> {
           picture: _picture,
           photoSize: Size(_photo.width.toDouble(), _photo.height.toDouble()),
           position: _position,
-          label: 'Picture to choose a colour from',
+          label: texts.pictureToChoose,
           actions: PhotoActions(
             onTap: (point) => _select(
               StitchColor(
@@ -304,10 +312,10 @@ class _ColorChooserState extends State<_ColorChooser> {
       ),
       Row(
         children: [
-          const Expanded(child: Text('Tap the colour you want.')),
+          Expanded(child: Text(texts.tapTheColor)),
           TextButton(
             onPressed: _openPicture,
-            child: const Text('Another picture…'),
+            child: Text(texts.anotherPicture),
           ),
         ],
       ),
@@ -376,13 +384,13 @@ class _FreeColorState extends State<_FreeColor> {
   Widget build(BuildContext context) => SingleChildScrollView(
     child: Column(
       children: [
-        _slider('Hue', _color.hue, 360, _color.withHue),
-        _slider('Saturation', _color.saturation, 1, _color.withSaturation),
-        _slider('Brightness', _color.value, 1, _color.withValue),
+        _slider(texts.hue, _color.hue, 360, _color.withHue),
+        _slider(texts.saturation, _color.saturation, 1, _color.withSaturation),
+        _slider(texts.brightness, _color.value, 1, _color.withValue),
         const SizedBox(height: 8),
         TextField(
           controller: _hex,
-          decoration: const InputDecoration(labelText: 'Colour number'),
+          decoration: InputDecoration(labelText: texts.colorNumber),
           onChanged: _setHex,
         ),
       ],

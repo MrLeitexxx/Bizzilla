@@ -4,6 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/texts.dart';
+
 /// Which part of the photo is shown, and how large. Views that share one move
 /// together, whatever their own size.
 class ViewPosition extends ChangeNotifier {
@@ -19,6 +21,12 @@ class ViewPosition extends ChangeNotifier {
   void zoom(double factor) => _set(scale * factor, _center);
 
   void actualSize() => _set(1, _center);
+
+  /// Shows the whole width of the photo.
+  void fitWidth() => _set(_viewSize.width / _photoSize.width, null);
+
+  /// Shows the whole height of the photo.
+  void fitHeight() => _set(_viewSize.height / _photoSize.height, null);
 
   double get scale => _scale ?? _fitted;
 
@@ -46,6 +54,7 @@ class ViewPosition extends ChangeNotifier {
   /// The scale of the view that was drawn last, for zooming from "fit".
   double _fitted = 1;
   Size _viewSize = Size.zero;
+  Size _photoSize = const Size(1, 1);
 
   void _set(double? scale, Offset? center) {
     _scale = scale?.clamp(_fitted / 4, max<double>(60, _fitted * 4.0));
@@ -262,7 +271,8 @@ class _PhotoViewState extends State<PhotoView> {
       _size = constraints.biggest;
       _position
         .._fitted = _fit
-        .._viewSize = _size;
+        .._viewSize = _size
+        .._photoSize = widget.photoSize;
       return Semantics(
         image: true,
         label: widget.label,
@@ -352,6 +362,26 @@ bool isLowScreen(BuildContext context) =>
     MediaQuery.sizeOf(context).height < 500 &&
     MediaQuery.orientationOf(context) == Orientation.landscape;
 
+/// Controls below a picture. With large text on a small screen they scroll, so
+/// that some of the picture stays visible.
+class ControlsBelow extends StatelessWidget {
+  const ControlsBelow({
+    super.key,
+    required this.available,
+    required this.child,
+  });
+
+  /// The height for the picture and the controls together.
+  final double available;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: available * 0.55),
+    child: SingleChildScrollView(child: child),
+  );
+}
+
 /// Buttons for zooming.
 class ZoomButtons extends StatelessWidget {
   const ZoomButtons(this.position, {super.key, this.onlyFit = false});
@@ -369,27 +399,74 @@ class ZoomButtons extends StatelessWidget {
         if (!onlyFit) ...[
           IconButton(
             icon: const Icon(Icons.zoom_out),
-            tooltip: 'Zoom out',
+            tooltip: texts.zoomOut,
             onPressed: () => position.zoom(1 / 1.5),
           ),
           IconButton(
             icon: const Icon(Icons.zoom_in),
-            tooltip: 'Zoom in',
+            tooltip: texts.zoomIn,
             onPressed: () => position.zoom(1.5),
           ),
         ],
         IconButton(
           icon: const Icon(Icons.fit_screen),
-          tooltip: 'Show all',
+          tooltip: texts.showAll,
           onPressed: position.fit,
         ),
         if (!onlyFit)
           IconButton(
             icon: const Icon(Icons.crop_free),
-            tooltip: 'Actual size',
+            tooltip: texts.actualSize,
             onPressed: position.actualSize,
           ),
+        if (!onlyFit)
+          IconButton(
+            icon: const Icon(Icons.swap_horiz),
+            tooltip: texts.zoomWidth,
+            onPressed: position.fitWidth,
+          ),
+        if (!onlyFit)
+          IconButton(
+            icon: const Icon(Icons.swap_vert),
+            tooltip: texts.zoomHeight,
+            onPressed: position.fitHeight,
+          ),
       ],
+    ),
+  );
+}
+
+/// Shows something for as long as it's pressed. Screen readers can't hold a
+/// button, so for them it switches on and off.
+class HoldButton extends StatelessWidget {
+  const HoldButton({
+    super.key,
+    required this.label,
+    required this.isHeld,
+    required this.onChanged,
+  });
+
+  final String label;
+  final bool isHeld;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    toggled: isHeld,
+    label: label,
+    excludeSemantics: true,
+    onTap: () => onChanged(!isHeld),
+    child: Listener(
+      onPointerDown: (_) => onChanged(true),
+      onPointerUp: (_) => onChanged(false),
+      onPointerCancel: (_) => onChanged(false),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
+      ),
     ),
   );
 }

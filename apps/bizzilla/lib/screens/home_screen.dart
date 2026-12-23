@@ -1,24 +1,39 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
 import '../backup/backup.dart';
 import '../backup/drive.dart';
+import '../l10n/texts.dart';
 import '../project/files.dart';
 import '../project/session.dart';
 import '../project/storage.dart';
 import '../saving/autosave.dart';
 import '../widgets/dialogs.dart';
 import 'backup_screen.dart';
+import 'help_screen.dart';
 import 'project_screen.dart';
 
+enum _MenuItem { language, help, about }
+
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.storage, this.backup});
+  const HomeScreen({
+    super.key,
+    required this.storage,
+    this.backup,
+    this.language,
+    required this.onLanguage,
+  });
 
   final Storage storage;
   final Backup? backup;
+
+  /// Such as `it`, or null for the language of the device.
+  final String? language;
+  final ValueChanged<String?> onLanguage;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -70,11 +85,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_storage.ownsProjects) {
       final delete = await confirm(
         context,
-        title: 'Delete “${project.title}”?',
-        message:
-            'This deletes the project from this device. Copies elsewhere, '
-            'such as backups in Google Drive, stay.',
-        action: 'Delete',
+        title: texts.deleteProjectQuestion(project.title),
+        message: texts.deleteProjectMessage,
+        action: texts.delete,
       );
       if (!delete) return;
     }
@@ -84,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!mounted) return;
       await showMessage(
         context,
-        'The project isn’t deleted',
+        texts.notDeleted,
         error.osError?.message ?? error.message,
       );
     }
@@ -94,19 +107,76 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _deleteUnsaved(UnsavedProject copy) async {
     final delete = await confirm(
       context,
-      title: 'Delete the unsaved work?',
+      title: texts.deleteUnsavedQuestion,
       message: copy.savedPath == null
-          ? 'This project was never saved, so all of it will be lost.'
-          : 'The project itself stays as it was last saved.',
-      action: 'Delete',
+          ? texts.deleteUnsavedAll
+          : texts.deleteUnsavedPart,
+      action: texts.delete,
     );
     if (!delete) return;
     await _storage.autosave.discard(copy.id);
     await _refresh();
   }
 
+  void _new() => unawaited(_open(() => openPhoto(context, _storage)));
+  void _openFile() => unawaited(_open(() => openProject(context, _storage)));
+
+  Future<void> _choose(_MenuItem item) async {
+    switch (item) {
+      case _MenuItem.language:
+        await _chooseLanguage();
+      case _MenuItem.help:
+        await showHelp(context, HelpTopic.start);
+      case _MenuItem.about:
+        _showAbout(context);
+    }
+  }
+
+  Future<void> _chooseLanguage() async {
+    // Null means that nothing was chosen.
+    final chosen = await showDialog<(String?,)>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(texts.language),
+        children: [
+          for (final (code, name) in [
+            (null, texts.systemLanguage),
+            // Each in its own language, so that everyone can find theirs.
+            ('en', 'English'),
+            ('it', 'Italiano'),
+          ])
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+              title: Text(name),
+              selected: code == widget.language,
+              trailing: code == widget.language
+                  ? const Icon(Icons.check)
+                  : null,
+              onTap: () => Navigator.pop(context, (code,)),
+            ),
+        ],
+      ),
+    );
+    if (chosen != null) widget.onLanguage(chosen.$1);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Another language needs other texts.
+    Localizations.localeOf(context);
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyN, control: true): _new,
+        const SingleActivator(LogicalKeyboardKey.keyO, control: true):
+            _openFile,
+        const SingleActivator(LogicalKeyboardKey.f1): () =>
+            _choose(_MenuItem.help),
+      },
+      child: Focus(autofocus: true, child: _page(context)),
+    );
+  }
+
+  Widget _page(BuildContext context) {
     final recent = _storage.recentProjects();
     final headings = Theme.of(context).textTheme.titleMedium;
     return Scaffold(
@@ -123,14 +193,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   Backup(isRunning: true) => Icons.cloud_upload_outlined,
                   _ => Icons.cloud_done_outlined,
                 }),
-                tooltip: 'Backup',
+                tooltip: texts.backup,
                 onPressed: _opening ? null : () => _openBackups(backup),
               ),
             ),
-          IconButton(
-            icon: const Icon(Icons.info_outline),
-            tooltip: 'About $appName',
-            onPressed: () => _showAbout(context),
+          PopupMenuButton<_MenuItem>(
+            tooltip: texts.more,
+            onSelected: _choose,
+            itemBuilder: (_) => [
+              PopupMenuItem(value: _MenuItem.help, child: Text(texts.help)),
+              PopupMenuItem(
+                value: _MenuItem.language,
+                child: Text(texts.language),
+              ),
+              PopupMenuItem(
+                value: _MenuItem.about,
+                child: Text(texts.about(appName)),
+              ),
+            ],
           ),
         ],
         bottom: _opening
@@ -148,7 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(24),
               children: [
                 Text(
-                  'Turn your photos into cross stitch patterns',
+                  texts.tagline,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 24),
@@ -158,51 +238,49 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     FilledButton.icon(
                       icon: const Icon(Icons.add_photo_alternate_outlined),
-                      label: const Text('New from a photo'),
-                      onPressed: _opening
-                          ? null
-                          : () => _open(() => openPhoto(context, _storage)),
+                      label: Text(texts.newFromPhoto),
+                      onPressed: _opening ? null : _new,
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.folder_open),
-                      label: const Text('Open a project'),
-                      onPressed: _opening
-                          ? null
-                          : () => _open(() => openProject(context, _storage)),
+                      label: Text(texts.openProject),
+                      onPressed: _opening ? null : _openFile,
                     ),
                   ],
                 ),
                 if (_unsaved.isNotEmpty) ...[
                   const SizedBox(height: 32),
-                  Text('Unsaved work', style: headings),
+                  Text(texts.unsavedWork, style: headings),
                   for (final copy in _unsaved)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: const Icon(Icons.history),
                       title: Text(
                         copy.savedPath == null
-                            ? 'Project that was never saved'
+                            ? texts.neverSaved
                             : titleOf(copy.savedPath!),
                       ),
-                      subtitle: Text('Last changed ${_when(copy.time)}'),
+                      subtitle: Text(texts.lastChanged(_when(copy.time))),
                       onTap: () =>
                           _open(() => openUnsaved(context, _storage, copy)),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete_outline),
-                        tooltip: 'Delete the unsaved work',
+                        tooltip: texts.deleteUnsaved,
                         onPressed: () => _deleteUnsaved(copy),
                       ),
                     ),
                 ],
                 const SizedBox(height: 32),
                 Text(
-                  _storage.ownsProjects ? 'Your projects' : 'Recent projects',
+                  _storage.ownsProjects
+                      ? texts.yourProjects
+                      : texts.recentProjects,
                   style: headings,
                 ),
                 if (recent.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('Projects appear here once you save them.'),
+                    child: Text(texts.noProjects),
                   ),
                 for (final item in recent)
                   ListTile(
@@ -217,8 +295,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             : Icons.close,
                       ),
                       tooltip: _storage.ownsProjects
-                          ? 'Delete ${item.title}'
-                          : 'Remove from this list',
+                          ? texts.deleteNamed(item.title)
+                          : texts.removeFromList,
                       onPressed: _opening ? null : () => _remove(item),
                     ),
                     onTap: () =>
@@ -241,17 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _showAbout(BuildContext context) => showAboutDialog(
     context: context,
     applicationName: appName,
-    applicationLegalese:
-        '© 2026 Leitex and contributors\n'
-        'Free software under the GNU GPL, version 3 or later. '
-        'It comes with no warranty.',
-    children: const [
-      SizedBox(height: 16),
-      Text(
-        'A modern remake of Cstitch by Tom Klein, with contributions by '
-        'Simon Norberg and Michele Marino. $appName is a separate project '
-        'and is not endorsed by them.',
-      ),
-    ],
+    applicationLegalese: texts.legalese,
+    children: [SizedBox(height: 16), Text(texts.credits(appName))],
   );
 }

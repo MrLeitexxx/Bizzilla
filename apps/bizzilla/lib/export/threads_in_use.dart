@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
+
 /// A line of the thread list.
 class ChartThreadInUse {
   const ChartThreadInUse(
@@ -61,7 +63,7 @@ ChartThreadInUse _describe(int cell, ChartColor color, int count) {
       cell,
       color.color,
       '#$hex',
-      'Similar to $near ${near.name}'.trimRight(),
+      texts.similarTo('$near ${near.name}').trimRight(),
       count,
     );
   }

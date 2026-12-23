@@ -1,0 +1,1256 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get redo => 'Redo';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get name => 'Name';
+
+  @override
+  String get width => 'Width';
+
+  @override
+  String get height => 'Height';
+
+  @override
+  String get photo => 'Photo';
+
+  @override
+  String get yourPhoto => 'Your photo';
+
+  @override
+  String get decimalPoint => '.';
+
+  @override
+  String get tagline => 'Turn your photos into cross stitch patterns';
+
+  @override
+  String get newFromPhoto => 'New from a photo';
+
+  @override
+  String get openProject => 'Open a project';
+
+  @override
+  String get unsavedWork => 'Unsaved work';
+
+  @override
+  String get neverSaved => 'Project that was never saved';
+
+  @override
+  String lastChanged(String when) {
+    return 'Last changed $when';
+  }
+
+  @override
+  String get deleteUnsaved => 'Delete the unsaved work';
+
+  @override
+  String get deleteUnsavedQuestion => 'Delete the unsaved work?';
+
+  @override
+  String get deleteUnsavedAll =>
+      'This project was never saved, so all of it will be lost.';
+
+  @override
+  String get deleteUnsavedPart =>
+      'The project itself stays as it was last saved.';
+
+  @override
+  String get yourProjects => 'Your projects';
+
+  @override
+  String get recentProjects => 'Recent projects';
+
+  @override
+  String get noProjects => 'Projects appear here once you save them.';
+
+  @override
+  String deleteNamed(String title) {
+    return 'Delete $title';
+  }
+
+  @override
+  String get removeFromList => 'Remove from this list';
+
+  @override
+  String deleteProjectQuestion(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get deleteProjectMessage =>
+      'This deletes the project from this device. Copies elsewhere, such as backups in Google Drive, stay.';
+
+  @override
+  String get notDeleted => 'The project isn’t deleted';
+
+  @override
+  String about(String app) {
+    return 'About $app';
+  }
+
+  @override
+  String get legalese =>
+      '© 2026 Leitex and contributors\nFree software under the GNU GPL, version 3 or later. It comes with no warranty.';
+
+  @override
+  String credits(String app) {
+    return 'A modern remake of Cstitch by Tom Klein, with contributions by Simon Norberg and Michele Marino. $app is a separate project and is not endorsed by them.';
+  }
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get systemLanguage => 'Same as this device';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get stageColors => 'Colours';
+
+  @override
+  String get stageCompare => 'Compare';
+
+  @override
+  String get stageEdit => 'Edit';
+
+  @override
+  String get stagePattern => 'Pattern';
+
+  @override
+  String get autosaveFailed =>
+      'The automatic copy couldn’t be written. Please save the project yourself.';
+
+  @override
+  String get saveChangesQuestion => 'Save the changes?';
+
+  @override
+  String hasUnsavedChanges(String title) {
+    return '“$title” has changes that aren’t saved.';
+  }
+
+  @override
+  String get dontSave => 'Don’t save';
+
+  @override
+  String get renameProject => 'Rename the project';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get renameMenu => 'Rename…';
+
+  @override
+  String get saveAs => 'Save as…';
+
+  @override
+  String get saveCopy => 'Save a copy…';
+
+  @override
+  String get information => 'Information';
+
+  @override
+  String get savePictureMenu => 'Save this picture…';
+
+  @override
+  String infoFile(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String infoSize(int width, int height) {
+    return 'Photo: $width × $height pixels';
+  }
+
+  @override
+  String infoColors(int count) {
+    return 'Colours in the photo: $count';
+  }
+
+  @override
+  String infoFileSize(String size) {
+    return 'File size: $size';
+  }
+
+  @override
+  String titleNotSaved(String title) {
+    return '$title, not saved';
+  }
+
+  @override
+  String get myPattern => 'My pattern';
+
+  @override
+  String get openingProject => 'Opening the project';
+
+  @override
+  String get thereIsUnsavedWork => 'There is unsaved work';
+
+  @override
+  String get backupHasUnsaved =>
+      'This project has changes on this device that were never saved. Open and save them first, or delete them on the start screen.';
+
+  @override
+  String get gettingBackup => 'Getting the backup';
+
+  @override
+  String get notAPhoto => 'This file isn’t a photo that can be opened.';
+
+  @override
+  String get notAProject =>
+      'This file isn’t a Bizzilla or Cstitch project, or it is damaged.';
+
+  @override
+  String get continueQuestion => 'Continue where you left off?';
+
+  @override
+  String get continueMessage =>
+      'There are changes to this project that were never saved. You can continue with them, or open the project as it was saved.';
+
+  @override
+  String get continueWithChanges => 'Continue with the changes';
+
+  @override
+  String get openAsSaved => 'Open as saved';
+
+  @override
+  String get cantOpen => 'The file can’t be opened';
+
+  @override
+  String get newerFormat =>
+      'This project was made with a newer version. Please update the app.';
+
+  @override
+  String cantRead(String reason) {
+    return 'The file can’t be read. $reason';
+  }
+
+  @override
+  String get saveProject => 'Save the project';
+
+  @override
+  String get copySaved => 'Copy saved';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get notSaved => 'The file isn’t saved';
+
+  @override
+  String cantWrite(String reason) {
+    return 'The file can’t be written. Is there enough space, and are you allowed to save there? $reason';
+  }
+
+  @override
+  String get didntWork => 'That didn’t work';
+
+  @override
+  String get countDmc => 'Number of colours, DMC';
+
+  @override
+  String get countAnchor => 'Number of colours, Anchor';
+
+  @override
+  String get countFree => 'Number of colours, any';
+
+  @override
+  String get allDmc => 'All DMC colours';
+
+  @override
+  String get allAnchor => 'All Anchor colours';
+
+  @override
+  String get colorsToUse => 'Colours to use';
+
+  @override
+  String get numberOfColors => 'Number of colours';
+
+  @override
+  String numberUpTo(String max) {
+    return 'Enter a number up to $max';
+  }
+
+  @override
+  String get classic => 'Classic';
+
+  @override
+  String get natural => 'Natural';
+
+  @override
+  String get classicHint => 'Matches colours the way Cstitch does.';
+
+  @override
+  String get naturalHint => 'Matches colours the way the eye sees them.';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get choosingColors => 'Choosing the colours';
+
+  @override
+  String get pickHint =>
+      'To make sure a colour is used, tap it in the photo. It’s added to the number above.';
+
+  @override
+  String pickedColors(int count) {
+    return 'Colours you picked ($count)';
+  }
+
+  @override
+  String allBrandColors(String brand) {
+    return 'all $brand colours';
+  }
+
+  @override
+  String colorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colours',
+      one: '1 colour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brandColorCount(int count, String brand) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $brand colours',
+      one: '1 $brand colour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stitchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stitches',
+      one: '1 stitch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sizeInStitches(String size) {
+    return '$size stitches';
+  }
+
+  @override
+  String get cantShow => 'This version can’t be shown.';
+
+  @override
+  String get deleteVersionQuestion => 'Delete this version?';
+
+  @override
+  String deleteColorsMessage(String label) {
+    return '“$label” will be deleted. Patterns made from it stay.';
+  }
+
+  @override
+  String deletePatternMessage(String label) {
+    return '“$label” will be deleted, with any changes you made to it.';
+  }
+
+  @override
+  String get hideLeft => 'Hide the left side';
+
+  @override
+  String get showLeft => 'Show the left side';
+
+  @override
+  String get swapSides => 'Swap sides';
+
+  @override
+  String get moveSeparately => 'Move sides separately';
+
+  @override
+  String get moveTogether => 'Move sides together';
+
+  @override
+  String holdToSee(String label) {
+    return 'Hold to see: $label';
+  }
+
+  @override
+  String get chooseComparison => 'Choose what to compare with';
+
+  @override
+  String get showAll => 'Show all';
+
+  @override
+  String get deleteVersion => 'Delete this version';
+
+  @override
+  String get makingPattern => 'Making the pattern';
+
+  @override
+  String get colorsFirst =>
+      'Go to Colours first, to choose the colours to use.';
+
+  @override
+  String patternFrom(String label) {
+    return 'Pattern from $label';
+  }
+
+  @override
+  String stitchesAndSize(String stitches, String size) {
+    return '$stitches stitches, $size';
+  }
+
+  @override
+  String get photoTooSmall => 'The photo is too small for squares of this size';
+
+  @override
+  String get smallerSquares => 'Smaller squares';
+
+  @override
+  String get largerSquares => 'Larger squares';
+
+  @override
+  String pixelsPerStitch(int size) {
+    return '$size px per stitch';
+  }
+
+  @override
+  String pixelsPerStitchSpoken(int size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      size,
+      locale: localeName,
+      other: '$size pixels per stitch',
+      one: '1 pixel per stitch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sizeCalculator => 'Size calculator';
+
+  @override
+  String get median => 'Median';
+
+  @override
+  String get medianHint => 'Use the colour nearest to the whole square';
+
+  @override
+  String get mostCommon => 'Most common';
+
+  @override
+  String get mostCommonHint => 'Use the colour that covers most of the square';
+
+  @override
+  String get makePattern => 'Make pattern';
+
+  @override
+  String get patternFirst => 'Make a pattern under Compare first.';
+
+  @override
+  String sizeResult(int pixels, String stitches, String size) {
+    return '$pixels px per stitch\n$stitches stitches\n$size when finished';
+  }
+
+  @override
+  String get useThisSize => 'Use this size';
+
+  @override
+  String get inches => 'Inches';
+
+  @override
+  String get inch => 'inch';
+
+  @override
+  String get inchSymbol => 'in';
+
+  @override
+  String get fabric => 'Fabric';
+
+  @override
+  String stitchesPer(String count, String unit) {
+    return '$count stitches per $unit';
+  }
+
+  @override
+  String stitchesPerUnit(String unit) {
+    return 'Stitches per $unit';
+  }
+
+  @override
+  String get otherFabric => 'Other…';
+
+  @override
+  String get useThisFabric => 'Use this fabric';
+
+  @override
+  String sizeOnFabric(String size, String count, String unit) {
+    return '$size on fabric with $count stitches per $unit';
+  }
+
+  @override
+  String get toolMove => 'Move';
+
+  @override
+  String get toolMoveHint =>
+      'Drag to move, and use two fingers or the wheel to zoom';
+
+  @override
+  String get toolDraw => 'Draw';
+
+  @override
+  String get toolDrawHint => 'Drag over squares to colour them';
+
+  @override
+  String get toolFill => 'Fill';
+
+  @override
+  String get toolFillHint => 'Tap an area to give all of it the colour';
+
+  @override
+  String get toolReplaceHint =>
+      'Tap a colour to replace it in the whole pattern';
+
+  @override
+  String get toolDetail => 'Detail';
+
+  @override
+  String get toolDetailHint =>
+      'Mark squares, then recolour them from the photo';
+
+  @override
+  String get colorToUse => 'Colour to use';
+
+  @override
+  String replaceNamed(String color) {
+    return 'Replace $color';
+  }
+
+  @override
+  String get gridColor => 'Grid colour';
+
+  @override
+  String get gridColorMenu => 'Grid colour…';
+
+  @override
+  String get alreadyBest => 'These squares already fit the photo best';
+
+  @override
+  String get patternOptions => 'Pattern options';
+
+  @override
+  String get showGrid => 'Show the grid';
+
+  @override
+  String get replaceRareMenu => 'Replace rare colours…';
+
+  @override
+  String get holdForPhoto => 'Hold to see the photo';
+
+  @override
+  String get hidePhoto => 'Hide the photo';
+
+  @override
+  String get showPhoto => 'Show the photo';
+
+  @override
+  String get anyThread => 'Any thread';
+
+  @override
+  String brandOnly(String brand) {
+    return '$brand only';
+  }
+
+  @override
+  String get fewerColors => 'Fewer colours';
+
+  @override
+  String get moreColors => 'More colours';
+
+  @override
+  String get eraseMarks => 'Erase marks';
+
+  @override
+  String get addDetail => 'Add detail';
+
+  @override
+  String get replaceThisColor => 'Replace this colour';
+
+  @override
+  String get black => 'Black';
+
+  @override
+  String get grey => 'Grey';
+
+  @override
+  String get white => 'White';
+
+  @override
+  String get red => 'Red';
+
+  @override
+  String get yellow => 'Yellow';
+
+  @override
+  String get green => 'Green';
+
+  @override
+  String get blue => 'Blue';
+
+  @override
+  String get pink => 'Pink';
+
+  @override
+  String get replaceRare => 'Replace rare colours';
+
+  @override
+  String rareUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colours with $count or fewer stitches',
+      one: 'Colours with only 1 stitch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String replaceSome(int chosen, int total) {
+    return 'Replace $chosen of $total';
+  }
+
+  @override
+  String get nothingToReplace => 'There is nothing to replace.';
+
+  @override
+  String becomes(String stitches, String color) {
+    return '$stitches, becomes $color';
+  }
+
+  @override
+  String get fromSquare => 'This square in the photo';
+
+  @override
+  String get fromPattern => 'This pattern';
+
+  @override
+  String get fromDmc => 'DMC threads';
+
+  @override
+  String get fromAnchor => 'Anchor threads';
+
+  @override
+  String get fromPicture => 'A picture';
+
+  @override
+  String get fromFree => 'Any colour';
+
+  @override
+  String get chooseFrom => 'Choose from';
+
+  @override
+  String get now => 'Now';
+
+  @override
+  String get use => 'Use';
+
+  @override
+  String get numberOrName => 'Number or name';
+
+  @override
+  String get byNumber => 'By number';
+
+  @override
+  String get nothingFound => 'Nothing found.';
+
+  @override
+  String get pictureToChoose => 'Picture to choose a colour from';
+
+  @override
+  String get tapTheColor => 'Tap the colour you want.';
+
+  @override
+  String get anotherPicture => 'Another picture…';
+
+  @override
+  String get hue => 'Hue';
+
+  @override
+  String get saturation => 'Saturation';
+
+  @override
+  String get brightness => 'Brightness';
+
+  @override
+  String get colorNumber => 'Colour number';
+
+  @override
+  String get viewSymbols => 'Symbols';
+
+  @override
+  String get viewBoth => 'Both';
+
+  @override
+  String get tooManyColors => 'Too many colours';
+
+  @override
+  String tooManyColorsMessage(int count) {
+    return 'There are $count symbols, and this pattern has more colours than that. Use “Replace rare colours” under Edit first.';
+  }
+
+  @override
+  String get deleteFinishedQuestion => 'Delete this pattern?';
+
+  @override
+  String get deleteFinishedMessage =>
+      'This removes its symbols. The stitches stay under Edit, so you can make a pattern from them again.';
+
+  @override
+  String get exportPattern => 'Export the pattern';
+
+  @override
+  String get pdfDetails => 'To print, or to use in apps such as Pattern Keeper';
+
+  @override
+  String get oxsDetails => 'For other cross stitch programs and apps';
+
+  @override
+  String get onePixel => 'One pixel for each stitch';
+
+  @override
+  String get exportNote =>
+      'These files hold only the finished pattern. Your project keeps the photo, all versions and the undo steps.';
+
+  @override
+  String get showOverview => 'Show the overview';
+
+  @override
+  String get fabricMenu => 'Fabric…';
+
+  @override
+  String get deleteMenu => 'Delete…';
+
+  @override
+  String get outdated =>
+      'The stitches have changed since you made this pattern.';
+
+  @override
+  String get keepBoth => 'Keep both';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get makeThePattern => 'Make the pattern';
+
+  @override
+  String get zoomToSymbols => 'Zoom in to the symbols';
+
+  @override
+  String get threads => 'Threads';
+
+  @override
+  String get exportMenu => 'Export…';
+
+  @override
+  String get onlyUnused => 'Only unused symbols';
+
+  @override
+  String get symbolsSwap => 'A symbol that is in use changes places';
+
+  @override
+  String get unused => 'Unused';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
+  String get zoomIn => 'Zoom in';
+
+  @override
+  String get zoomOut => 'Zoom out';
+
+  @override
+  String get actualSize => 'Actual size';
+
+  @override
+  String get makingPdf => 'Making the PDF';
+
+  @override
+  String get saveAsPdf => 'Save as PDF';
+
+  @override
+  String get pdfIntro =>
+      'For printing, and for apps that follow your progress, such as Pattern Keeper.';
+
+  @override
+  String get title => 'Title';
+
+  @override
+  String get patternByLabel => 'Pattern by';
+
+  @override
+  String get photoByLabel => 'Photo by';
+
+  @override
+  String get licenceOrNotes => 'Licence or notes';
+
+  @override
+  String get insertLicence => 'Insert a licence';
+
+  @override
+  String get paper => 'Paper';
+
+  @override
+  String get direction => 'Direction';
+
+  @override
+  String get chart => 'Chart';
+
+  @override
+  String get portrait => 'Portrait';
+
+  @override
+  String get landscape => 'Landscape';
+
+  @override
+  String get fewestPages => 'Fewest pages';
+
+  @override
+  String get symbolsOnly => 'Symbols only';
+
+  @override
+  String get coloredEdges => 'Coloured edges';
+
+  @override
+  String get colorsBehind => 'Colours behind the symbols';
+
+  @override
+  String acrossPage(int count, String size) {
+    return 'Stitches across a page: $count (symbols of $size mm)';
+  }
+
+  @override
+  String thickLines(int count) {
+    return 'Thick line after every $count stitches';
+  }
+
+  @override
+  String get includePhoto => 'Include the photo';
+
+  @override
+  String get includeMap => 'Include a map of the pages';
+
+  @override
+  String get warnWide =>
+      'Pattern Keeper may not read pages with 100 or more stitches across.';
+
+  @override
+  String get warnLandscape => 'Pattern Keeper works best with portrait pages.';
+
+  @override
+  String get warnLarge =>
+      'Some apps can’t read patterns with more than 999 stitches on a side.';
+
+  @override
+  String pageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveMenu => 'Save…';
+
+  @override
+  String get allRights => 'All rights reserved';
+
+  @override
+  String get allRightsText => 'All rights reserved.';
+
+  @override
+  String get personalUse => 'Personal use only';
+
+  @override
+  String get personalUseText =>
+      'You may stitch this pattern for yourself or as a gift. Please don’t sell or share the pattern.';
+
+  @override
+  String get noRights => 'CC0 1.0 (no rights reserved)';
+
+  @override
+  String pageOf(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String patternBy(String name) {
+    return 'Pattern by $name';
+  }
+
+  @override
+  String photoBy(String name) {
+    return 'Photo by $name';
+  }
+
+  @override
+  String get finishedPicture => 'Finished picture';
+
+  @override
+  String squaresAndStitches(int width, int height, String stitches) {
+    return '$width × $height squares, $stitches';
+  }
+
+  @override
+  String get threadsContinued => 'Threads, continued';
+
+  @override
+  String get pages => 'Pages';
+
+  @override
+  String partOfChart(
+    int firstColumn,
+    int lastColumn,
+    int firstRow,
+    int lastRow,
+  ) {
+    return 'columns $firstColumn–$lastColumn, rows $firstRow–$lastRow';
+  }
+
+  @override
+  String similarTo(String thread) {
+    return 'Similar to $thread';
+  }
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get notConnected => 'Not connected';
+
+  @override
+  String get disconnectQuestion => 'Disconnect Google Drive?';
+
+  @override
+  String get disconnectMessage =>
+      'New changes will no longer be backed up. The backups you have stay in your Google Drive.';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get backupTitle =>
+      'Keep a copy of your projects in your own Google Drive';
+
+  @override
+  String get backupIntro =>
+      'Each time you save a project, Bizzilla also saves it in a folder named Bizzilla in your Google Drive. You can open it again on this or another device.\n\nBizzilla can only see files that it made itself, and nobody else gets your projects.\n\nA project holds your original photo, which may include where and when it was taken. Keep that in mind if you share the folder.';
+
+  @override
+  String get allowAccess =>
+      'Choose your Google account and allow access to continue.';
+
+  @override
+  String get connectDrive => 'Connect Google Drive';
+
+  @override
+  String get backingUp => 'Backing up…';
+
+  @override
+  String waitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count projects are waiting for their backup',
+      one: '1 project is waiting for its backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backedUp => 'New saves are backed up by themselves';
+
+  @override
+  String get backUpNow => 'Back up now';
+
+  @override
+  String get yourBackups => 'Your backups';
+
+  @override
+  String get noBackups => 'There are none yet.';
+
+  @override
+  String lastBackup(String when) {
+    return 'Last backup $when';
+  }
+
+  @override
+  String get openCopy => 'Open a copy';
+
+  @override
+  String get driveSignedOut =>
+      'Google Drive is no longer connected. Connect it again.';
+
+  @override
+  String get backupDamaged =>
+      'This backup is damaged or was changed in Google Drive.';
+
+  @override
+  String get driveNoAddress => 'Google Drive gave no address.';
+
+  @override
+  String get driveIncomplete => 'Google Drive didn’t store the whole file.';
+
+  @override
+  String get driveUnreachable =>
+      'Google Drive can’t be reached. Check your internet connection.';
+
+  @override
+  String get driveFull => 'Your Google Drive is full.';
+
+  @override
+  String get driveApiOff => 'The Google Drive API is turned off for this app.';
+
+  @override
+  String get driveNoAccess =>
+      'Bizzilla has no access to Google Drive. Disconnect, connect again and allow it.';
+
+  @override
+  String get driveFileGone => 'This file is no longer in Google Drive.';
+
+  @override
+  String driveError(int status) {
+    return 'Google returned an error ($status). Try again later.';
+  }
+
+  @override
+  String get addAccount =>
+      'Add a Google account in the settings of your device first.';
+
+  @override
+  String signInFailed(String details) {
+    return 'Could not sign in with Google. Check your internet connection and try again. ($details)';
+  }
+
+  @override
+  String get noBrowser => 'Could not open the browser.';
+
+  @override
+  String get accessNotGiven =>
+      'Bizzilla did not get access to Google Drive. Connect again and allow it.';
+
+  @override
+  String get almostDone => 'Almost done';
+
+  @override
+  String get closePage => 'You can close this page and go back to Bizzilla.';
+
+  @override
+  String signInError(int status) {
+    return 'Google returned an error ($status) while signing in. Try again later.';
+  }
+
+  @override
+  String cantBackUpDamaged(String title) {
+    return '“$title” can’t be read, so it isn’t backed up.';
+  }
+
+  @override
+  String cantBackUpFile(String title, String reason) {
+    return '“$title” can’t be opened, so it isn’t backed up. $reason';
+  }
+
+  @override
+  String get zoomWidth => 'Fit the width';
+
+  @override
+  String get zoomHeight => 'Fit the height';
+
+  @override
+  String infoShown(String label) {
+    return 'On screen: $label';
+  }
+
+  @override
+  String get sharePicture => 'Picture';
+
+  @override
+  String get sharePictureDetails => 'PNG, to look at or share';
+
+  @override
+  String get smallPicture => 'Small picture';
+
+  @override
+  String get helpFor => 'Help for this step';
+
+  @override
+  String get helpStart => 'How it works';
+
+  @override
+  String get helpStartText =>
+      'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can skip this.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nYou can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.';
+
+  @override
+  String get helpColorsText =>
+      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
+
+  @override
+  String get helpCompareText =>
+      'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. The size calculator works it out from your fabric and the size you want.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.';
+
+  @override
+  String get helpEditText =>
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. Replace rare colours, in the options menu, swaps them for similar ones so that you need fewer threads.';
+
+  @override
+  String get helpPatternText =>
+      'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nThe list also shows about how many skeins you need. That’s for full crosses with two strands, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.';
+
+  @override
+  String get helpSaving => 'Saving and backup';
+
+  @override
+  String get helpSavingText =>
+      'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nThe original photo can include where it was taken. Keep that in mind before you share a project. The PDF, OXS and picture files don’t include that information.';
+
+  @override
+  String get helpCstitch => 'Projects from Cstitch';
+
+  @override
+  String get helpCstitchText =>
+      'Open a project also opens .xst files from the original Cstitch, with their versions, changes and symbols. Your old file stays as it is, because Bizzilla saves a new project.\n\nAn .xst file doesn’t store the drawings of its symbols, only their numbers. On some computers Cstitch used other symbols for the same numbers. If you’re already stitching from a printed Cstitch pattern, compare a few symbols first.\n\nCstitch gave the darkest colour a blank square. Bizzilla gives it a symbol, because apps can’t read blank squares.';
+
+  @override
+  String get helpThreads => 'About thread colours';
+
+  @override
+  String get helpThreadsText =>
+      'DMC and Anchor don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC and Anchor have nothing to do with this app and don’t endorse it.';
+
+  @override
+  String get helpKeys => 'Keyboard shortcuts';
+
+  @override
+  String get keyNew => 'New from a photo (start screen)';
+
+  @override
+  String get keyOpen => 'Open a project (start screen)';
+
+  @override
+  String get keyStages => 'Go to a step';
+
+  @override
+  String get keyNext => 'Do the main action of this step';
+
+  @override
+  String get keyZoom => 'Zoom in and out';
+
+  @override
+  String get keyWheel => 'Zoom at the pointer';
+
+  @override
+  String get wheel => 'Mouse wheel';
+
+  @override
+  String get keyVersions => 'Previous or next version';
+
+  @override
+  String get keyTools => 'Choose a tool in Edit';
+
+  @override
+  String get keyEscape => 'Clear the marks or the selection';
+
+  @override
+  String get arrows => 'Up/Down';
+
+  @override
+  String get shift => 'Shift';
+
+  @override
+  String get escape => 'Esc';
+
+  @override
+  String get enter => 'Enter';
+
+  @override
+  String symbolNamed(String name) {
+    return 'Symbol $name';
+  }
+
+  @override
+  String symbolRing(String name) {
+    return 'Symbol $name in a circle';
+  }
+
+  @override
+  String symbolCorners(String name) {
+    return 'Symbol $name with corners';
+  }
+
+  @override
+  String symbolDisc(String name) {
+    return 'Symbol $name on a disc';
+  }
+
+  @override
+  String skeinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count skeins',
+      one: 'about 1 skein',
+    );
+    return '$_temp0';
+  }
+}

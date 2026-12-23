@@ -6,6 +6,7 @@ import 'package:image/image.dart' as image;
 import 'package:pdf/pdf.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import 'pdf_options.dart';
 import 'threads_in_use.dart';
 
@@ -86,7 +87,7 @@ class _PdfWriter {
     _pageNumber++;
     _write(
       [
-        'Page $_pageNumber of ${layout.pageCount}',
+        texts.pageOf(_pageNumber, layout.pageCount),
         details,
       ].where((part) => part.isNotEmpty).join(' · '),
       PdfLayout.margin,
@@ -195,9 +196,9 @@ class _PdfWriter {
     y = _writeLines(
       [
         if (options.patternBy.isNotEmpty)
-          ..._wrap('Pattern by ${options.patternBy}', 12).take(3),
+          ..._wrap(texts.patternBy(options.patternBy), 12).take(3),
         if (options.photoBy.isNotEmpty)
-          ..._wrap('Photo by ${options.photoBy}', 12).take(3),
+          ..._wrap(texts.photoBy(options.photoBy), 12).take(3),
       ],
       y + 6,
       size: 12,
@@ -219,10 +220,14 @@ class _PdfWriter {
 
   void picturePage(String finishedSize) {
     _newPage();
-    _write('Finished picture', PdfLayout.margin, 54, size: 16);
+    _write(texts.finishedPicture, PdfLayout.margin, 54, size: 16);
     final count = chart.cells.where((cell) => cell > 0).length;
     final lines = [
-      '${chart.width} × ${chart.height} squares, $count stitches',
+      texts.squaresAndStitches(
+        chart.width,
+        chart.height,
+        texts.stitchCount(count),
+      ),
       '${_threads.length} colours',
       finishedSize,
     ].expand((line) => _wrap(line, 11)).toList();
@@ -271,7 +276,7 @@ class _PdfWriter {
     for (var page = 0; page < layout.threadPages; page++) {
       _newPage();
       _write(
-        page == 0 ? 'Threads' : 'Threads, continued',
+        page == 0 ? texts.threads : texts.threadsContinued,
         left,
         PdfLayout.margin + 12,
         size: 14,
@@ -321,7 +326,7 @@ class _PdfWriter {
   /// picture has no grid.
   void mapPage() {
     _newPage();
-    _write('Pages', PdfLayout.margin, 54, size: 16);
+    _write(texts.pages, PdfLayout.margin, 54, size: 16);
     const top = 70.0;
     final scale = min(
       _areaWidth / chart.width,
@@ -357,7 +362,7 @@ class _PdfWriter {
       part.left + part.columns,
       part.top + part.rows,
     );
-    _newPage('columns $firstColumn–$lastColumn, rows $firstRow–$lastRow');
+    _newPage(texts.partOfChart(firstColumn, lastColumn, firstRow, lastRow));
     final square = layout.square;
     const left = PdfLayout.margin + PdfLayout.chartLeft;
     const top = PdfLayout.margin + PdfLayout.chartTop;

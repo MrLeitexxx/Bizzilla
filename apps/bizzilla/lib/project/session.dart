@@ -6,6 +6,7 @@ import 'package:bizzilla_format/bizzilla_format.dart' as format show Fabric;
 import 'package:flutter/foundation.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../photo.dart';
 import 'background.dart';
 import 'color_choice.dart';
@@ -28,7 +29,8 @@ class ProjectImage {
     this.finished,
   ]);
 
-  static const photo = ProjectImage._('photo', 'Photo', null, null);
+  static ProjectImage get photo =>
+      ProjectImage._('photo', texts.photo, null, null);
 
   ProjectImage.colors(PhotoColors version)
     : this._(
@@ -42,8 +44,8 @@ class ProjectImage {
     : this._(
         pattern.id,
         '${version.number}.${pattern.number}: '
-        '${pattern.editor.pattern.width} × '
-        '${pattern.editor.pattern.height} stitches',
+        '${texts.sizeInStitches('${pattern.editor.pattern.width} × '
+        '${pattern.editor.pattern.height}')}',
         version,
         pattern,
       );
@@ -56,7 +58,7 @@ class ProjectImage {
         finished.chart.id,
         '${version.number}.${pattern.number}.${finished.number}: '
         '${finished.chart.width} × ${finished.chart.height}, '
-        '${finished.chart.palette.length} colours',
+        '${texts.colorCount(finished.chart.palette.length)}',
         version,
         pattern,
         finished,
@@ -75,9 +77,9 @@ class ProjectImage {
   final FinishedPattern? finished;
 
   static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
-    (null, final brand) => 'all ${brand ?? ''} colours',
-    (_, null) => '${v.colors.length} colours',
-    (_, final brand?) => '${v.colors.length} $brand colours',
+    (null, final brand) => texts.allBrandColors(brand ?? ''),
+    (_, null) => texts.colorCount(v.colors.length),
+    (_, final brand?) => texts.brandColorCount(v.colors.length, brand),
   };
 
   @override
@@ -124,7 +126,7 @@ class ProjectSession extends ChangeNotifier {
     return ProjectSession._(
       Project(
         // Android's photo picker gives a number instead of the file's name.
-        title: int.tryParse(title) == null ? title : 'My pattern',
+        title: int.tryParse(title) == null ? title : texts.myPattern,
         photoFile: file,
         photoName: name,
         photoWidth: photo.width,

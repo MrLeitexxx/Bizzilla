@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show OnProgress;
 
+import '../l10n/texts.dart';
 import '../project/background.dart';
 
 /// Shows [message] with one button.
@@ -13,7 +14,7 @@ Future<void> showMessage(BuildContext context, String title, String message) =>
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
+            child: Text(texts.ok),
           ),
         ],
       ),
@@ -25,7 +26,7 @@ Future<bool> confirm(
   required String title,
   required String message,
   required String action,
-  String otherwise = 'Cancel',
+  String? otherwise,
 }) async =>
     await showDialog<bool>(
       context: context,
@@ -35,7 +36,7 @@ Future<bool> confirm(
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(otherwise),
+            child: Text(otherwise ?? texts.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
@@ -68,13 +69,13 @@ Future<String?> askForName(
         content: TextField(
           controller: text,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: texts.name),
           onSubmitted: (_) => accept(),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(texts.cancel),
           ),
           FilledButton(onPressed: accept, child: Text(action)),
         ],
@@ -109,7 +110,7 @@ Future<T?> withProgress<T extends Object>(
           builder: (context, value, _) => LinearProgressIndicator(value: value),
         ),
         actions: [
-          TextButton(onPressed: canceller.cancel, child: const Text('Cancel')),
+          TextButton(onPressed: canceller.cancel, child: Text(texts.cancel)),
         ],
       ),
     ),
@@ -128,7 +129,7 @@ Future<T?> withProgress<T extends Object>(
   if (failure != null && context.mounted) {
     await showMessage(
       context,
-      'That didn’t work',
+      texts.didntWork,
       describeError?.call(failure) ?? '$failure',
     );
   }

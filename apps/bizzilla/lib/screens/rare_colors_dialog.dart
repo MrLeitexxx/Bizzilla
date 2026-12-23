@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
 import '../widgets/color_names.dart';
 
 /// Suggests replacements for colours that are hardly used. Returns the ones
@@ -38,14 +39,14 @@ class _RareColorsDialogState extends State<_RareColorsDialog> {
         if (!_kept.contains(color)) color: replacement,
     };
     return AlertDialog(
-      title: const Text('Replace rare colours'),
+      title: Text(texts.replaceRare),
       content: SizedBox(
         width: 480,
         height: 420,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Colours with $_threshold or fewer stitches'),
+            Text(texts.rareUpTo(_threshold)),
             Slider(
               value: _threshold.toDouble(),
               min: 1,
@@ -64,7 +65,7 @@ class _RareColorsDialogState extends State<_RareColorsDialog> {
                     : chosen.isEmpty
                     ? false
                     : null,
-                title: Text('Replace ${chosen.length} of ${_rare.length}'),
+                title: Text(texts.replaceSome(chosen.length, _rare.length)),
                 onChanged: (_) => setState(() {
                   if (chosen.length == _rare.length) {
                     _kept.addAll(chosen.keys);
@@ -76,7 +77,7 @@ class _RareColorsDialogState extends State<_RareColorsDialog> {
             const Divider(height: 1),
             Expanded(
               child: _rare.isEmpty
-                  ? const Center(child: Text('There is nothing to replace.'))
+                  ? Center(child: Text(texts.nothingToReplace))
                   : ListView.builder(
                       itemCount: _rare.length,
                       itemBuilder: (_, i) => _row(_rare[i]),
@@ -88,13 +89,13 @@ class _RareColorsDialogState extends State<_RareColorsDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(texts.cancel),
         ),
         FilledButton(
           onPressed: chosen.isEmpty
               ? null
               : () => Navigator.pop(context, chosen),
-          child: const Text('Replace'),
+          child: Text(texts.replace),
         ),
       ],
     );
@@ -114,12 +115,13 @@ class _RareColorsDialogState extends State<_RareColorsDialog> {
     ),
     title: Text(describeColor(rare.color)),
     subtitle: Text(
-      '${stitchCount(rare.count)}, becomes ${describeColor(rare.replacement)}',
+      texts.becomes(
+        texts.stitchCount(rare.count),
+        describeColor(rare.replacement),
+      ),
     ),
     onChanged: (replace) => setState(
       () => replace! ? _kept.remove(rare.color) : _kept.add(rare.color),
     ),
   );
 }
-
-String stitchCount(int count) => count == 1 ? '1 stitch' : '$count stitches';

@@ -2,25 +2,27 @@ import 'package:bizzilla_format/bizzilla_format.dart' show SquareRule;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
+import '../l10n/texts.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
+import '../widgets/stage.dart';
 import 'size_calculator.dart';
 
 /// Stage 2: compare versions side by side, and turn one into a pattern.
 class CompareScreen extends StatefulWidget {
-  const CompareScreen(this.session, {super.key});
+  const CompareScreen(this.session, this.stage, {super.key});
 
   final ProjectSession session;
+  final Stage stage;
 
   @override
   State<CompareScreen> createState() => _CompareScreenState();
 }
 
 class _CompareScreenState extends State<CompareScreen> {
-  final _right = ViewPosition();
   final _ownLeft = ViewPosition();
   bool _linked = true;
   bool _showLeft = true;
@@ -30,11 +32,11 @@ class _CompareScreenState extends State<CompareScreen> {
   double _share = 0.5;
 
   ProjectSession get _session => widget.session;
+  ViewPosition get _right => widget.stage.position;
   ViewPosition get _left => _linked ? _right : _ownLeft;
 
   @override
   void dispose() {
-    _right.dispose();
     _ownLeft.dispose();
     super.dispose();
   }
@@ -42,12 +44,11 @@ class _CompareScreenState extends State<CompareScreen> {
   Future<void> _delete(ProjectImage image) async {
     final delete = await confirm(
       context,
-      title: 'Delete this version?',
+      title: texts.deleteVersionQuestion,
       message: image.pattern == null
-          ? '“${image.label}” will be deleted. Patterns made from it stay.'
-          : '“${image.label}” will be deleted, with any changes you made to '
-                'it.',
-      action: 'Delete',
+          ? texts.deleteColorsMessage(image.label)
+          : texts.deletePatternMessage(image.label),
+      action: texts.delete,
     );
     if (delete) _session.remove(image);
   }
@@ -65,7 +66,15 @@ class _CompareScreenState extends State<CompareScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) {
+    widget.stage
+      ..image = _session.right
+      ..images = _session.images
+      ..onImage = _setRight;
+    return _layout();
+  }
+
+  Widget _layout() => LayoutBuilder(
     builder: (context, constraints) => isLowScreen(context)
         ? Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -74,7 +83,9 @@ class _CompareScreenState extends State<CompareScreen> {
               const VerticalDivider(width: 1),
               SizedBox(
                 width: 260,
-                child: SingleChildScrollView(child: _PatternBar(_session)),
+                child: SingleChildScrollView(
+                  child: _PatternBar(_session, widget.stage),
+                ),
               ),
             ],
           )
@@ -86,7 +97,10 @@ class _CompareScreenState extends State<CompareScreen> {
                     : _oneAtATime(),
               ),
               const Divider(height: 1),
-              _PatternBar(_session),
+              ControlsBelow(
+                available: constraints.maxHeight,
+                child: _PatternBar(_session, widget.stage),
+              ),
             ],
           ),
   );
@@ -125,17 +139,17 @@ class _CompareScreenState extends State<CompareScreen> {
             icon: Icon(
               _showLeft ? Icons.vertical_split : Icons.vertical_split_outlined,
             ),
-            tooltip: _showLeft ? 'Hide the left side' : 'Show the left side',
+            tooltip: _showLeft ? texts.hideLeft : texts.showLeft,
             onPressed: () => setState(() => _showLeft = !_showLeft),
           ),
           IconButton(
             icon: const Icon(Icons.swap_horiz),
-            tooltip: 'Swap sides',
+            tooltip: texts.swapSides,
             onPressed: _swap,
           ),
           IconButton(
             icon: Icon(_linked ? Icons.link : Icons.link_off),
-            tooltip: _linked ? 'Move sides separately' : 'Move sides together',
+            tooltip: _linked ? texts.moveSeparately : texts.moveTogether,
             onPressed: () => setState(() {
               if (_linked) _ownLeft.copy(_right);
               _linked = !_linked;
@@ -168,28 +182,15 @@ class _CompareScreenState extends State<CompareScreen> {
         child: Row(
           children: [
             Expanded(
-              child: Semantics(
-                button: true,
-                child: Listener(
-                  onPointerDown: (_) => setState(() => _holding = true),
-                  onPointerUp: (_) => setState(() => _holding = false),
-                  onPointerCancel: (_) => setState(() => _holding = false),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Text(
-                        'Hold to see: ${_session.left.label}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ),
+              child: HoldButton(
+                label: texts.holdToSee(_session.left.label),
+                isHeld: _holding,
+                onChanged: (held) => setState(() => _holding = held),
               ),
             ),
             PopupMenuButton<ProjectImage>(
               icon: const Icon(Icons.compare_arrows),
-              tooltip: 'Choose what to compare with',
+              tooltip: texts.chooseComparison,
               onSelected: _setLeft,
               itemBuilder: (_) => [
                 for (final image in _session.images)
@@ -198,7 +199,7 @@ class _CompareScreenState extends State<CompareScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.fit_screen),
-              tooltip: 'Show all',
+              tooltip: texts.showAll,
               onPressed: _right.fit,
             ),
           ],
@@ -238,7 +239,7 @@ class _CompareScreenState extends State<CompareScreen> {
             if (selected != ProjectImage.photo)
               IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: 'Delete this version',
+                tooltip: texts.deleteVersion,
                 onPressed: () => _delete(selected),
               ),
           ],
@@ -293,9 +294,10 @@ class _VersionView extends StatelessWidget {
 
 /// Makes a pattern from the version on the right.
 class _PatternBar extends StatelessWidget {
-  const _PatternBar(this.session);
+  const _PatternBar(this.session, this.stage);
 
   final ProjectSession session;
+  final Stage stage;
 
   /// The colours to use: those that are shown, or else the latest.
   ProjectImage? get _source {
@@ -312,7 +314,7 @@ class _PatternBar extends StatelessWidget {
   }
 
   Future<void> _create(BuildContext context, ProjectImage source) =>
-      withProgress(context, 'Making the pattern', (progress, canceller) async {
+      withProgress(context, texts.makingPattern, (progress, canceller) async {
         await session.createPattern(
           source.colors!,
           onProgress: progress,
@@ -333,15 +335,19 @@ class _PatternBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final source = _source;
     if (source == null) {
-      return const Padding(
+      stage.next = null;
+      return Padding(
         padding: EdgeInsets.all(16),
-        child: Text('Go to Colours first, to choose the colours to use.'),
+        child: Text(texts.colorsFirst),
       );
     }
     final size = session.squareSize;
     final photo = session.photo;
     final stitches = StitchedSize.of(photo.width, photo.height, size);
     final fabric = Fabric.load(session.storage);
+    final next = stage.next = stitches.isPossible
+        ? () => _create(context, source)
+        : null;
     void setSize(int value) => session
       ..squareSize = value
       ..refresh();
@@ -357,11 +363,14 @@ class _PatternBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Pattern from ${source.label}'),
+              Text(texts.patternFrom(source.label)),
               Text(
                 stitches.isPossible
-                    ? '$stitches stitches, ${fabric.describe(stitches)}'
-                    : 'The photo is too small for squares of this size',
+                    ? texts.stitchesAndSize(
+                        '$stitches',
+                        fabric.describe(stitches),
+                      )
+                    : texts.photoTooSmall,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -371,36 +380,36 @@ class _PatternBar extends StatelessWidget {
             children: [
               IconButton(
                 icon: const Icon(Icons.remove),
-                tooltip: 'Smaller squares',
+                tooltip: texts.smallerSquares,
                 onPressed: size > 1 ? () => setSize(size - 1) : null,
               ),
-              Flexible(child: Text('$size px per stitch')),
+              Flexible(child: Text(texts.pixelsPerStitch(size))),
               IconButton(
                 icon: const Icon(Icons.add),
-                tooltip: 'Larger squares',
+                tooltip: texts.largerSquares,
                 onPressed: size < maxSquareSize
                     ? () => setSize(size + 1)
                     : null,
               ),
               IconButton(
                 icon: const Icon(Icons.straighten),
-                tooltip: 'Size calculator',
+                tooltip: texts.sizeCalculator,
                 onPressed: () => _calculate(context),
               ),
             ],
           ),
           SegmentedButton<SquareRule>(
             showSelectedIcon: false,
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: SquareRule.median,
-                label: Text('Median'),
-                tooltip: 'Use the colour nearest to the whole square',
+                label: Text(texts.median),
+                tooltip: texts.medianHint,
               ),
               ButtonSegment(
                 value: SquareRule.mostCommon,
-                label: Text('Most common'),
-                tooltip: 'Use the colour that covers most of the square',
+                label: Text(texts.mostCommon),
+                tooltip: texts.mostCommonHint,
               ),
             ],
             selected: {session.squareRule},
@@ -408,12 +417,7 @@ class _PatternBar extends StatelessWidget {
               ..squareRule = selected.single
               ..refresh(),
           ),
-          FilledButton(
-            onPressed: stitches.isPossible
-                ? () => _create(context, source)
-                : null,
-            child: const Text('Make pattern'),
-          ),
+          FilledButton(onPressed: next, child: Text(texts.makePattern)),
         ],
       ),
     );

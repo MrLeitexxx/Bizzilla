@@ -1,0 +1,1260 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get save => 'Salva';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get undo => 'Annulla l’ultima modifica';
+
+  @override
+  String get redo => 'Ripeti la modifica';
+
+  @override
+  String get open => 'Apri';
+
+  @override
+  String get more => 'Altro';
+
+  @override
+  String get clear => 'Svuota';
+
+  @override
+  String get remove => 'Rimuovi';
+
+  @override
+  String get replace => 'Sostituisci';
+
+  @override
+  String get refresh => 'Aggiorna';
+
+  @override
+  String get name => 'Nome';
+
+  @override
+  String get width => 'Larghezza';
+
+  @override
+  String get height => 'Altezza';
+
+  @override
+  String get photo => 'Foto';
+
+  @override
+  String get yourPhoto => 'La tua foto';
+
+  @override
+  String get decimalPoint => ',';
+
+  @override
+  String get tagline => 'Trasforma le tue foto in schemi a punto croce';
+
+  @override
+  String get newFromPhoto => 'Nuovo da una foto';
+
+  @override
+  String get openProject => 'Apri un progetto';
+
+  @override
+  String get unsavedWork => 'Lavoro non salvato';
+
+  @override
+  String get neverSaved => 'Progetto mai salvato';
+
+  @override
+  String lastChanged(String when) {
+    return 'Ultima modifica $when';
+  }
+
+  @override
+  String get deleteUnsaved => 'Elimina il lavoro non salvato';
+
+  @override
+  String get deleteUnsavedQuestion => 'Eliminare il lavoro non salvato?';
+
+  @override
+  String get deleteUnsavedAll =>
+      'Questo progetto non è mai stato salvato, quindi andrà perso del tutto.';
+
+  @override
+  String get deleteUnsavedPart =>
+      'Il progetto resta com’era all’ultimo salvataggio.';
+
+  @override
+  String get yourProjects => 'I tuoi progetti';
+
+  @override
+  String get recentProjects => 'Progetti recenti';
+
+  @override
+  String get noProjects => 'I progetti compaiono qui dopo averli salvati.';
+
+  @override
+  String deleteNamed(String title) {
+    return 'Elimina $title';
+  }
+
+  @override
+  String get removeFromList => 'Togli da questo elenco';
+
+  @override
+  String deleteProjectQuestion(String title) {
+    return 'Eliminare “$title”?';
+  }
+
+  @override
+  String get deleteProjectMessage =>
+      'Il progetto verrà eliminato da questo dispositivo. Le copie altrove, come i backup su Google Drive, restano.';
+
+  @override
+  String get notDeleted => 'Il progetto non è stato eliminato';
+
+  @override
+  String about(String app) {
+    return 'Informazioni su $app';
+  }
+
+  @override
+  String get legalese =>
+      '© 2026 Leitex e collaboratori\nSoftware libero con licenza GNU GPL, versione 3 o successiva. È fornito senza alcuna garanzia.';
+
+  @override
+  String credits(String app) {
+    return 'Una versione moderna di Cstitch di Tom Klein, con contributi di Simon Norberg e Michele Marino. $app è un progetto separato e non è approvato da loro.';
+  }
+
+  @override
+  String get language => 'Lingua';
+
+  @override
+  String get systemLanguage => 'Come questo dispositivo';
+
+  @override
+  String get help => 'Aiuto';
+
+  @override
+  String get stageColors => 'Colori';
+
+  @override
+  String get stageCompare => 'Confronto';
+
+  @override
+  String get stageEdit => 'Modifica';
+
+  @override
+  String get stagePattern => 'Schema';
+
+  @override
+  String get autosaveFailed =>
+      'Non è stato possibile scrivere la copia automatica. Salva il progetto manualmente.';
+
+  @override
+  String get saveChangesQuestion => 'Salvare le modifiche?';
+
+  @override
+  String hasUnsavedChanges(String title) {
+    return '“$title” ha modifiche non salvate.';
+  }
+
+  @override
+  String get dontSave => 'Non salvare';
+
+  @override
+  String get renameProject => 'Rinomina il progetto';
+
+  @override
+  String get rename => 'Rinomina';
+
+  @override
+  String get renameMenu => 'Rinomina…';
+
+  @override
+  String get saveAs => 'Salva con nome…';
+
+  @override
+  String get saveCopy => 'Salva una copia…';
+
+  @override
+  String get information => 'Informazioni';
+
+  @override
+  String get savePictureMenu => 'Salva questa immagine…';
+
+  @override
+  String infoFile(String name) {
+    return 'File: $name';
+  }
+
+  @override
+  String infoSize(int width, int height) {
+    return 'Foto: $width × $height pixel';
+  }
+
+  @override
+  String infoColors(int count) {
+    return 'Colori nella foto: $count';
+  }
+
+  @override
+  String infoFileSize(String size) {
+    return 'Dimensione del file: $size';
+  }
+
+  @override
+  String titleNotSaved(String title) {
+    return '$title, non salvato';
+  }
+
+  @override
+  String get myPattern => 'Il mio schema';
+
+  @override
+  String get openingProject => 'Apertura del progetto';
+
+  @override
+  String get thereIsUnsavedWork => 'C’è del lavoro non salvato';
+
+  @override
+  String get backupHasUnsaved =>
+      'Questo progetto ha modifiche mai salvate su questo dispositivo. Prima aprile e salvale, oppure eliminale nella schermata iniziale.';
+
+  @override
+  String get gettingBackup => 'Scaricamento del backup';
+
+  @override
+  String get notAPhoto => 'Questo file non è una foto che si può aprire.';
+
+  @override
+  String get notAProject =>
+      'Questo file non è un progetto di Bizzilla o Cstitch, oppure è danneggiato.';
+
+  @override
+  String get continueQuestion => 'Continuare da dove eri rimasto?';
+
+  @override
+  String get continueMessage =>
+      'Ci sono modifiche a questo progetto mai salvate. Puoi continuare con quelle, oppure aprire il progetto com’era stato salvato.';
+
+  @override
+  String get continueWithChanges => 'Continua con le modifiche';
+
+  @override
+  String get openAsSaved => 'Apri com’era salvato';
+
+  @override
+  String get cantOpen => 'Impossibile aprire il file';
+
+  @override
+  String get newerFormat =>
+      'Questo progetto è stato creato con una versione più recente. Aggiorna l’app.';
+
+  @override
+  String cantRead(String reason) {
+    return 'Impossibile leggere il file. $reason';
+  }
+
+  @override
+  String get saveProject => 'Salva il progetto';
+
+  @override
+  String get copySaved => 'Copia salvata';
+
+  @override
+  String get saved => 'Salvato';
+
+  @override
+  String get notSaved => 'Il file non è stato salvato';
+
+  @override
+  String cantWrite(String reason) {
+    return 'Impossibile scrivere il file. C’è abbastanza spazio, e hai il permesso di salvare lì? $reason';
+  }
+
+  @override
+  String get didntWork => 'Qualcosa è andato storto';
+
+  @override
+  String get countDmc => 'Numero di colori, DMC';
+
+  @override
+  String get countAnchor => 'Numero di colori, Anchor';
+
+  @override
+  String get countFree => 'Numero di colori, qualsiasi';
+
+  @override
+  String get allDmc => 'Tutti i colori DMC';
+
+  @override
+  String get allAnchor => 'Tutti i colori Anchor';
+
+  @override
+  String get colorsToUse => 'Colori da usare';
+
+  @override
+  String get numberOfColors => 'Numero di colori';
+
+  @override
+  String numberUpTo(String max) {
+    return 'Inserisci un numero fino a $max';
+  }
+
+  @override
+  String get classic => 'Classica';
+
+  @override
+  String get natural => 'Naturale';
+
+  @override
+  String get classicHint => 'Abbina i colori come fa Cstitch.';
+
+  @override
+  String get naturalHint => 'Abbina i colori come li vede l’occhio.';
+
+  @override
+  String get create => 'Crea';
+
+  @override
+  String get choosingColors => 'Scelta dei colori';
+
+  @override
+  String get pickHint =>
+      'Per essere sicuro che un colore venga usato, toccalo nella foto. Si aggiunge al numero qui sopra.';
+
+  @override
+  String pickedColors(int count) {
+    return 'Colori scelti da te ($count)';
+  }
+
+  @override
+  String allBrandColors(String brand) {
+    return 'tutti i colori $brand';
+  }
+
+  @override
+  String colorCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colori',
+      one: '1 colore',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String brandColorCount(int count, String brand) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colori $brand',
+      one: '1 colore $brand',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stitchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punti',
+      one: '1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sizeInStitches(String size) {
+    return '$size punti';
+  }
+
+  @override
+  String get cantShow => 'Questa versione non si può mostrare.';
+
+  @override
+  String get deleteVersionQuestion => 'Eliminare questa versione?';
+
+  @override
+  String deleteColorsMessage(String label) {
+    return '“$label” verrà eliminata. Gli schemi creati da questa restano.';
+  }
+
+  @override
+  String deletePatternMessage(String label) {
+    return '“$label” verrà eliminato, con tutte le modifiche che hai fatto.';
+  }
+
+  @override
+  String get hideLeft => 'Nascondi il lato sinistro';
+
+  @override
+  String get showLeft => 'Mostra il lato sinistro';
+
+  @override
+  String get swapSides => 'Scambia i lati';
+
+  @override
+  String get moveSeparately => 'Muovi i lati separatamente';
+
+  @override
+  String get moveTogether => 'Muovi i lati insieme';
+
+  @override
+  String holdToSee(String label) {
+    return 'Tieni premuto per vedere: $label';
+  }
+
+  @override
+  String get chooseComparison => 'Scegli con cosa confrontare';
+
+  @override
+  String get showAll => 'Mostra tutto';
+
+  @override
+  String get deleteVersion => 'Elimina questa versione';
+
+  @override
+  String get makingPattern => 'Creazione dello schema';
+
+  @override
+  String get colorsFirst =>
+      'Prima vai a Colori, per scegliere i colori da usare.';
+
+  @override
+  String patternFrom(String label) {
+    return 'Schema da $label';
+  }
+
+  @override
+  String stitchesAndSize(String stitches, String size) {
+    return '$stitches punti, $size';
+  }
+
+  @override
+  String get photoTooSmall =>
+      'La foto è troppo piccola per quadretti di questa dimensione';
+
+  @override
+  String get smallerSquares => 'Quadretti più piccoli';
+
+  @override
+  String get largerSquares => 'Quadretti più grandi';
+
+  @override
+  String pixelsPerStitch(int size) {
+    return '$size px per punto';
+  }
+
+  @override
+  String pixelsPerStitchSpoken(int size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      size,
+      locale: localeName,
+      other: '$size pixel per punto',
+      one: '1 pixel per punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sizeCalculator => 'Calcolo delle misure';
+
+  @override
+  String get median => 'Mediana';
+
+  @override
+  String get medianHint => 'Usa il colore più vicino a tutto il quadretto';
+
+  @override
+  String get mostCommon => 'Più frequente';
+
+  @override
+  String get mostCommonHint =>
+      'Usa il colore che copre più parte del quadretto';
+
+  @override
+  String get makePattern => 'Crea lo schema';
+
+  @override
+  String get patternFirst => 'Prima crea uno schema in Confronto.';
+
+  @override
+  String sizeResult(int pixels, String stitches, String size) {
+    return '$pixels px per punto\n$stitches punti\n$size a lavoro finito';
+  }
+
+  @override
+  String get useThisSize => 'Usa questa misura';
+
+  @override
+  String get inches => 'Pollici';
+
+  @override
+  String get inch => 'pollice';
+
+  @override
+  String get inchSymbol => 'pollici';
+
+  @override
+  String get fabric => 'Tela';
+
+  @override
+  String stitchesPer(String count, String unit) {
+    return '$count punti per $unit';
+  }
+
+  @override
+  String stitchesPerUnit(String unit) {
+    return 'Punti per $unit';
+  }
+
+  @override
+  String get otherFabric => 'Altro…';
+
+  @override
+  String get useThisFabric => 'Usa questa tela';
+
+  @override
+  String sizeOnFabric(String size, String count, String unit) {
+    return '$size su tela con $count punti per $unit';
+  }
+
+  @override
+  String get toolMove => 'Sposta';
+
+  @override
+  String get toolMoveHint =>
+      'Trascina per spostare; usa due dita o la rotella per lo zoom';
+
+  @override
+  String get toolDraw => 'Disegna';
+
+  @override
+  String get toolDrawHint => 'Trascina sui quadretti per colorarli';
+
+  @override
+  String get toolFill => 'Riempi';
+
+  @override
+  String get toolFillHint => 'Tocca un’area per colorarla tutta';
+
+  @override
+  String get toolReplaceHint =>
+      'Tocca un colore per sostituirlo in tutto lo schema';
+
+  @override
+  String get toolDetail => 'Dettaglio';
+
+  @override
+  String get toolDetailHint => 'Segna dei quadretti, poi ricolorali dalla foto';
+
+  @override
+  String get colorToUse => 'Colore da usare';
+
+  @override
+  String replaceNamed(String color) {
+    return 'Sostituisci $color';
+  }
+
+  @override
+  String get gridColor => 'Colore della griglia';
+
+  @override
+  String get gridColorMenu => 'Colore della griglia…';
+
+  @override
+  String get alreadyBest =>
+      'Questi quadretti corrispondono già al meglio alla foto';
+
+  @override
+  String get patternOptions => 'Opzioni dello schema';
+
+  @override
+  String get showGrid => 'Mostra la griglia';
+
+  @override
+  String get replaceRareMenu => 'Sostituisci i colori rari…';
+
+  @override
+  String get holdForPhoto => 'Tieni premuto per la foto';
+
+  @override
+  String get hidePhoto => 'Nascondi la foto';
+
+  @override
+  String get showPhoto => 'Mostra la foto';
+
+  @override
+  String get anyThread => 'Qualsiasi filo';
+
+  @override
+  String brandOnly(String brand) {
+    return 'Solo $brand';
+  }
+
+  @override
+  String get fewerColors => 'Meno colori';
+
+  @override
+  String get moreColors => 'Più colori';
+
+  @override
+  String get eraseMarks => 'Cancella i segni';
+
+  @override
+  String get addDetail => 'Aggiungi dettaglio';
+
+  @override
+  String get replaceThisColor => 'Sostituisci questo colore';
+
+  @override
+  String get black => 'Nero';
+
+  @override
+  String get grey => 'Grigio';
+
+  @override
+  String get white => 'Bianco';
+
+  @override
+  String get red => 'Rosso';
+
+  @override
+  String get yellow => 'Giallo';
+
+  @override
+  String get green => 'Verde';
+
+  @override
+  String get blue => 'Blu';
+
+  @override
+  String get pink => 'Rosa';
+
+  @override
+  String get replaceRare => 'Sostituisci i colori rari';
+
+  @override
+  String rareUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Colori con $count punti o meno',
+      one: 'Colori con 1 solo punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String replaceSome(int chosen, int total) {
+    return 'Sostituisci $chosen di $total';
+  }
+
+  @override
+  String get nothingToReplace => 'Non c’è niente da sostituire.';
+
+  @override
+  String becomes(String stitches, String color) {
+    return '$stitches, diventa $color';
+  }
+
+  @override
+  String get fromSquare => 'Questo quadretto nella foto';
+
+  @override
+  String get fromPattern => 'Questo schema';
+
+  @override
+  String get fromDmc => 'Fili DMC';
+
+  @override
+  String get fromAnchor => 'Fili Anchor';
+
+  @override
+  String get fromPicture => 'Un’immagine';
+
+  @override
+  String get fromFree => 'Qualsiasi colore';
+
+  @override
+  String get chooseFrom => 'Scegli da';
+
+  @override
+  String get now => 'Adesso';
+
+  @override
+  String get use => 'Usa';
+
+  @override
+  String get numberOrName => 'Numero o nome';
+
+  @override
+  String get byNumber => 'Per numero';
+
+  @override
+  String get nothingFound => 'Nessun risultato.';
+
+  @override
+  String get pictureToChoose => 'Immagine da cui scegliere un colore';
+
+  @override
+  String get tapTheColor => 'Tocca il colore che vuoi.';
+
+  @override
+  String get anotherPicture => 'Un’altra immagine…';
+
+  @override
+  String get hue => 'Tonalità';
+
+  @override
+  String get saturation => 'Saturazione';
+
+  @override
+  String get brightness => 'Luminosità';
+
+  @override
+  String get colorNumber => 'Codice del colore';
+
+  @override
+  String get viewSymbols => 'Simboli';
+
+  @override
+  String get viewBoth => 'Entrambi';
+
+  @override
+  String get tooManyColors => 'Troppi colori';
+
+  @override
+  String tooManyColorsMessage(int count) {
+    return 'Ci sono $count simboli, e questo schema ha più colori. Prima usa “Sostituisci i colori rari” in Modifica.';
+  }
+
+  @override
+  String get deleteFinishedQuestion => 'Eliminare questo schema?';
+
+  @override
+  String get deleteFinishedMessage =>
+      'I simboli verranno eliminati. I punti restano in Modifica, quindi puoi creare di nuovo uno schema.';
+
+  @override
+  String get exportPattern => 'Esporta lo schema';
+
+  @override
+  String get pdfDetails => 'Da stampare, o da usare in app come Pattern Keeper';
+
+  @override
+  String get oxsDetails => 'Per altri programmi e app di punto croce';
+
+  @override
+  String get onePixel => 'Un pixel per ogni punto';
+
+  @override
+  String get exportNote =>
+      'Questi file contengono solo lo schema finito. Il progetto conserva la foto, tutte le versioni e le modifiche annullabili.';
+
+  @override
+  String get showOverview => 'Mostra la panoramica';
+
+  @override
+  String get fabricMenu => 'Tela…';
+
+  @override
+  String get deleteMenu => 'Elimina…';
+
+  @override
+  String get outdated =>
+      'I punti sono cambiati da quando hai creato questo schema.';
+
+  @override
+  String get keepBoth => 'Tieni entrambi';
+
+  @override
+  String get update => 'Aggiorna schema';
+
+  @override
+  String get makeThePattern => 'Crea lo schema finito';
+
+  @override
+  String get zoomToSymbols => 'Ingrandisci fino ai simboli';
+
+  @override
+  String get threads => 'Fili';
+
+  @override
+  String get exportMenu => 'Esporta…';
+
+  @override
+  String get onlyUnused => 'Solo simboli non usati';
+
+  @override
+  String get symbolsSwap => 'Un simbolo già usato viene scambiato';
+
+  @override
+  String get unused => 'Non usato';
+
+  @override
+  String get overview => 'Panoramica';
+
+  @override
+  String get zoomIn => 'Ingrandisci';
+
+  @override
+  String get zoomOut => 'Rimpicciolisci';
+
+  @override
+  String get actualSize => 'Dimensioni reali';
+
+  @override
+  String get makingPdf => 'Creazione del PDF';
+
+  @override
+  String get saveAsPdf => 'Salva come PDF';
+
+  @override
+  String get pdfIntro =>
+      'Per la stampa, e per le app che seguono i tuoi progressi, come Pattern Keeper.';
+
+  @override
+  String get title => 'Titolo';
+
+  @override
+  String get patternByLabel => 'Schema di';
+
+  @override
+  String get photoByLabel => 'Foto di';
+
+  @override
+  String get licenceOrNotes => 'Licenza o note';
+
+  @override
+  String get insertLicence => 'Inserisci una licenza';
+
+  @override
+  String get paper => 'Carta';
+
+  @override
+  String get direction => 'Orientamento';
+
+  @override
+  String get chart => 'Griglia';
+
+  @override
+  String get portrait => 'Verticale';
+
+  @override
+  String get landscape => 'Orizzontale';
+
+  @override
+  String get fewestPages => 'Meno pagine possibile';
+
+  @override
+  String get symbolsOnly => 'Solo simboli';
+
+  @override
+  String get coloredEdges => 'Bordi colorati';
+
+  @override
+  String get colorsBehind => 'Colori dietro i simboli';
+
+  @override
+  String acrossPage(int count, String size) {
+    return 'Punti per larghezza di pagina: $count (simboli di $size mm)';
+  }
+
+  @override
+  String thickLines(int count) {
+    return 'Linea spessa ogni $count punti';
+  }
+
+  @override
+  String get includePhoto => 'Includi la foto';
+
+  @override
+  String get includeMap => 'Includi una mappa delle pagine';
+
+  @override
+  String get warnWide =>
+      'Pattern Keeper potrebbe non leggere pagine larghe 100 o più punti.';
+
+  @override
+  String get warnLandscape =>
+      'Pattern Keeper funziona meglio con pagine verticali.';
+
+  @override
+  String get warnLarge =>
+      'Alcune app non leggono schemi con più di 999 punti per lato.';
+
+  @override
+  String pageCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pagine',
+      one: '1 pagina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveMenu => 'Salva…';
+
+  @override
+  String get allRights => 'Tutti i diritti riservati';
+
+  @override
+  String get allRightsText => 'Tutti i diritti riservati.';
+
+  @override
+  String get personalUse => 'Solo uso personale';
+
+  @override
+  String get personalUseText =>
+      'Puoi ricamare questo schema per te o come regalo. Ti preghiamo di non venderlo né condividerlo.';
+
+  @override
+  String get noRights => 'CC0 1.0 (nessun diritto riservato)';
+
+  @override
+  String pageOf(int page, int total) {
+    return 'Pagina $page di $total';
+  }
+
+  @override
+  String patternBy(String name) {
+    return 'Schema di $name';
+  }
+
+  @override
+  String photoBy(String name) {
+    return 'Foto di $name';
+  }
+
+  @override
+  String get finishedPicture => 'Immagine finita';
+
+  @override
+  String squaresAndStitches(int width, int height, String stitches) {
+    return '$width × $height quadretti, $stitches';
+  }
+
+  @override
+  String get threadsContinued => 'Fili, continua';
+
+  @override
+  String get pages => 'Pagine';
+
+  @override
+  String partOfChart(
+    int firstColumn,
+    int lastColumn,
+    int firstRow,
+    int lastRow,
+  ) {
+    return 'colonne $firstColumn–$lastColumn, righe $firstRow–$lastRow';
+  }
+
+  @override
+  String similarTo(String thread) {
+    return 'Simile a $thread';
+  }
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get notConnected => 'Non connesso';
+
+  @override
+  String get disconnectQuestion => 'Scollegare Google Drive?';
+
+  @override
+  String get disconnectMessage =>
+      'Le nuove modifiche non avranno più un backup. I backup che hai restano nel tuo Google Drive.';
+
+  @override
+  String get disconnect => 'Scollega';
+
+  @override
+  String get backupTitle =>
+      'Conserva una copia dei tuoi progetti nel tuo Google Drive';
+
+  @override
+  String get backupIntro =>
+      'Ogni volta che salvi un progetto, Bizzilla lo salva anche in una cartella chiamata Bizzilla nel tuo Google Drive. Puoi riaprirlo su questo o su un altro dispositivo.\n\nBizzilla vede solo i file che ha creato, e nessun altro riceve i tuoi progetti.\n\nUn progetto contiene la tua foto originale, che può includere dove e quando è stata scattata. Tienilo presente se condividi la cartella.';
+
+  @override
+  String get allowAccess =>
+      'Scegli il tuo account Google e consenti l’accesso per continuare.';
+
+  @override
+  String get connectDrive => 'Collega Google Drive';
+
+  @override
+  String get backingUp => 'Backup in corso…';
+
+  @override
+  String waitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count progetti in attesa di backup',
+      one: '1 progetto in attesa di backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backedUp => 'I nuovi salvataggi hanno un backup automatico';
+
+  @override
+  String get backUpNow => 'Fai il backup ora';
+
+  @override
+  String get yourBackups => 'I tuoi backup';
+
+  @override
+  String get noBackups => 'Non ce ne sono ancora.';
+
+  @override
+  String lastBackup(String when) {
+    return 'Ultimo backup $when';
+  }
+
+  @override
+  String get openCopy => 'Apri una copia';
+
+  @override
+  String get driveSignedOut =>
+      'Google Drive non è più collegato. Collegalo di nuovo.';
+
+  @override
+  String get backupDamaged =>
+      'Questo backup è danneggiato o è stato modificato in Google Drive.';
+
+  @override
+  String get driveNoAddress => 'Google Drive non ha fornito un indirizzo.';
+
+  @override
+  String get driveIncomplete => 'Google Drive non ha salvato tutto il file.';
+
+  @override
+  String get driveUnreachable =>
+      'Google Drive non è raggiungibile. Controlla la connessione a Internet.';
+
+  @override
+  String get driveFull => 'Il tuo Google Drive è pieno.';
+
+  @override
+  String get driveApiOff =>
+      'L’API di Google Drive è disattivata per questa app.';
+
+  @override
+  String get driveNoAccess =>
+      'Bizzilla non ha accesso a Google Drive. Scollega, collega di nuovo e consenti l’accesso.';
+
+  @override
+  String get driveFileGone => 'Questo file non è più in Google Drive.';
+
+  @override
+  String driveError(int status) {
+    return 'Google ha restituito un errore ($status). Riprova più tardi.';
+  }
+
+  @override
+  String get addAccount =>
+      'Prima aggiungi un account Google nelle impostazioni del dispositivo.';
+
+  @override
+  String signInFailed(String details) {
+    return 'Accesso a Google non riuscito. Controlla la connessione a Internet e riprova. ($details)';
+  }
+
+  @override
+  String get noBrowser => 'Impossibile aprire il browser.';
+
+  @override
+  String get accessNotGiven =>
+      'Bizzilla non ha ottenuto l’accesso a Google Drive. Collega di nuovo e consenti l’accesso.';
+
+  @override
+  String get almostDone => 'Quasi fatto';
+
+  @override
+  String get closePage => 'Puoi chiudere questa pagina e tornare a Bizzilla.';
+
+  @override
+  String signInError(int status) {
+    return 'Google ha restituito un errore ($status) durante l’accesso. Riprova più tardi.';
+  }
+
+  @override
+  String cantBackUpDamaged(String title) {
+    return '“$title” non è leggibile, quindi non ha un backup.';
+  }
+
+  @override
+  String cantBackUpFile(String title, String reason) {
+    return 'Impossibile aprire “$title”, quindi non ha un backup. $reason';
+  }
+
+  @override
+  String get zoomWidth => 'Adatta alla larghezza';
+
+  @override
+  String get zoomHeight => 'Adatta all’altezza';
+
+  @override
+  String infoShown(String label) {
+    return 'Sullo schermo: $label';
+  }
+
+  @override
+  String get sharePicture => 'Immagine';
+
+  @override
+  String get sharePictureDetails => 'PNG, da guardare o condividere';
+
+  @override
+  String get smallPicture => 'Immagine piccola';
+
+  @override
+  String get helpFor => 'Aiuto per questo passaggio';
+
+  @override
+  String get helpStart => 'Come funziona';
+
+  @override
+  String get helpStartText =>
+      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi saltarlo.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nPuoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.';
+
+  @override
+  String get helpColorsText =>
+      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro. Puoi scegliere fili DMC, fili Anchor, o colori qualsiasi.\n• Tutti i colori DMC o Anchor: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
+
+  @override
+  String get helpCompareText =>
+      'Scegli una versione dall’elenco sopra l’immagine. Su uno schermo largo ne vedi due affiancate; sul telefono tieni premuto il pulsante sotto l’immagine per vedere l’altra.\n\nPoi scegli quanti pixel della foto diventano un punto. Quadretti più grandi danno uno schema più piccolo e con meno dettaglio. Il calcolo delle misure lo trova dalla tua tela e dalla misura che vuoi.\n\n• Mediana dà a ogni punto il colore più vicino a tutto il suo quadretto. Di solito è la scelta migliore.\n• Più frequente gli dà il colore che copre più parte del quadretto.\n\nPremi Crea lo schema per continuare.';
+
+  @override
+  String get helpEditText =>
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Sostituisci i colori rari, nel menu delle opzioni, li cambia con colori simili, così ti servono meno fili.';
+
+  @override
+  String get helpPatternText =>
+      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti interi con due capi, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
+
+  @override
+  String get helpSaving => 'Salvataggio e backup';
+
+  @override
+  String get helpSavingText =>
+      'Un progetto contiene tutto: la foto originale, tutte le versioni e ogni modifica che puoi annullare. Salvalo spesso.\n\nBizzilla tiene anche una copia automatica mentre lavori. Se l’app si chiude all’improvviso, trovi quella copia nella schermata iniziale, sotto Lavoro non salvato.\n\nPuoi fare il backup dei tuoi progetti nel tuo Google Drive, dal pulsante con la nuvola nella schermata iniziale. È facoltativo. Tutto il resto funziona senza Internet.\n\nLa foto originale può includere il luogo in cui è stata scattata. Tienilo presente prima di condividere un progetto. I file PDF, OXS e immagine non includono queste informazioni.';
+
+  @override
+  String get helpCstitch => 'Progetti di Cstitch';
+
+  @override
+  String get helpCstitchText =>
+      'Apri un progetto apre anche i file .xst del Cstitch originale, con le loro versioni, modifiche e simboli. Il vecchio file resta com’è, perché Bizzilla salva un nuovo progetto.\n\nUn file .xst non contiene i disegni dei simboli, solo i loro numeri. Su alcuni computer Cstitch usava altri simboli per gli stessi numeri. Se stai già ricamando da uno schema stampato con Cstitch, prima confronta alcuni simboli.\n\nCstitch lasciava vuoto il quadretto del colore più scuro. Bizzilla gli dà un simbolo, perché le app non leggono i quadretti vuoti.';
+
+  @override
+  String get helpThreads => 'I colori dei fili';
+
+  @override
+  String get helpThreadsText =>
+      'DMC e Anchor non pubblicano i colori esatti dei loro fili per lo schermo. I colori in questa app sono vicini, ma non esatti, e ogni schermo li mostra in modo diverso. Confronta i fili veri prima di comprarne molti.\n\nDMC e Anchor non hanno alcun rapporto con questa app e non la approvano.';
+
+  @override
+  String get helpKeys => 'Scorciatoie da tastiera';
+
+  @override
+  String get keyNew => 'Nuovo da una foto (schermata iniziale)';
+
+  @override
+  String get keyOpen => 'Apri un progetto (schermata iniziale)';
+
+  @override
+  String get keyStages => 'Vai a un passaggio';
+
+  @override
+  String get keyNext => 'Esegui l’azione principale del passaggio';
+
+  @override
+  String get keyZoom => 'Ingrandisci e rimpicciolisci';
+
+  @override
+  String get keyWheel => 'Zoom sul puntatore';
+
+  @override
+  String get wheel => 'Rotella del mouse';
+
+  @override
+  String get keyVersions => 'Versione precedente o successiva';
+
+  @override
+  String get keyTools => 'Scegli uno strumento in Modifica';
+
+  @override
+  String get keyEscape => 'Togli i segni o la selezione';
+
+  @override
+  String get arrows => 'Su/Giù';
+
+  @override
+  String get shift => 'Maiusc';
+
+  @override
+  String get escape => 'Esc';
+
+  @override
+  String get enter => 'Invio';
+
+  @override
+  String symbolNamed(String name) {
+    return 'Simbolo $name';
+  }
+
+  @override
+  String symbolRing(String name) {
+    return 'Simbolo $name in un cerchio';
+  }
+
+  @override
+  String symbolCorners(String name) {
+    return 'Simbolo $name con angoli';
+  }
+
+  @override
+  String symbolDisc(String name) {
+    return 'Simbolo $name su un disco';
+  }
+
+  @override
+  String skeinCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'circa $count matassine',
+      one: 'circa 1 matassina',
+    );
+    return '$_temp0';
+  }
+}

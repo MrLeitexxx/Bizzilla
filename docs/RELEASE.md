@@ -21,6 +21,9 @@ The script needs `config/google.json` ([GOOGLE_SETUP.md](GOOGLE_SETUP.md)), the 
 
 The Android build needs `apps/bizzilla/android/key.properties` and the key it refers to. Git ignores both.
 
+Fingerprint (SHA-1), which is not secret:
+`59:75:44:D8:3F:8B:CA:4D:99:EF:29:50:97:11:AC:15:07:1E:2B:4F`
+
 **Keep a copy of both files somewhere safe, such as a password manager.** Without them, nobody can update the installed app: people would have to uninstall it, which deletes their projects. Never publish them.
 
 ## Before the first release
@@ -28,9 +31,11 @@ The Android build needs `apps/bizzilla/android/key.properties` and the key it re
 - [x] The app has its own icon (`python branding/render.py` makes all sizes).
 - [x] Name check on 23 December 2026: a web search found no app or trademark called Bizzilla. Two US trademarks for "Bizilla", for business software, have lapsed. This is not legal advice.
 - [x] Contact address in the privacy policy.
-- [ ] Make the release key, and back it up.
+- [x] Make the release key.
+- [ ] Back up the two key files.
 - [ ] Register its fingerprint with Google ([GOOGLE_SETUP.md](GOOGLE_SETUP.md#for-the-first-release)). Without it, backup fails in the released Android app.
-- [ ] Put the code in [Bizzilla](https://github.com/MrLeitexxx/Bizzilla).
+- [x] Put the code in [Bizzilla](https://github.com/MrLeitexxx/Bizzilla).
+- [ ] Make that repository public before sharing the app. The licence requires that users can get the source.
 - [ ] Put the contents of `website/` in [Bizzilla-site](https://github.com/MrLeitexxx/Bizzilla-site), and turn on GitHub Pages there (**Settings → Pages → Deploy from a branch → main**). The address becomes https://mrleitexxx.github.io/Bizzilla-site/
 - [x] About links to the website, privacy policy and source code. The licence requires that people can get the source.
 - [ ] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.

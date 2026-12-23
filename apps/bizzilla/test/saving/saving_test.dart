@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -121,5 +122,18 @@ void main() {
         throwsFormatException,
       );
     });
+  });
+
+  test('waits while another program reads the file', () async {
+    final folder = Directory.systemTemp.createTempSync('bizzilla_test');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/settings.json')..writeAsStringSync('old');
+    final reader = file.openSync();
+    unawaited(
+      Future<void>.delayed(const Duration(milliseconds: 300), reader.closeSync),
+    );
+    await writeSafely(file.path, Uint8List.fromList('new'.codeUnits));
+    expect(file.readAsStringSync(), 'new');
+    expect(folder.listSync(), hasLength(1));
   });
 }

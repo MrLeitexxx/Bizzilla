@@ -12,7 +12,7 @@ Future<void> writeSafely(String path, Uint8List bytes) async {
     if (!_same(await temporary.readAsBytes(), bytes)) {
       throw FileSystemException('The file was not written correctly', path);
     }
-    await temporary.rename(path);
+    await _replace(temporary, path);
   } catch (_) {
     try {
       await temporary.delete();
@@ -20,6 +20,20 @@ Future<void> writeSafely(String path, Uint8List bytes) async {
       // It may not exist, and the first error matters more.
     }
     rethrow;
+  }
+}
+
+/// Windows refuses to replace a file while another program reads it, such as a
+/// virus scanner. That only takes a moment, so try again for a second.
+Future<void> _replace(File temporary, String path) async {
+  for (var tries = 1; ; tries++) {
+    try {
+      await temporary.rename(path);
+      return;
+    } on FileSystemException {
+      if (tries == 10 || !Platform.isWindows) rethrow;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
   }
 }
 

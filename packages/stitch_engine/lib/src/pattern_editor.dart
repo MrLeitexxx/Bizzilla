@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:typed_data';
 
 import 'choose_colors.dart';
@@ -11,7 +12,7 @@ import 'threads.dart';
 /// One step that can be undone: the squares it touched, and their contents
 /// before and after.
 class StitchEdit {
-  StitchEdit._(this.cells, this.before, this.after);
+  StitchEdit(this.cells, this.before, this.after);
 
   final Int32List cells;
   final Uint16List before;
@@ -24,7 +25,16 @@ class StitchEdit {
 /// nothing to undo either.
 class PatternEditor {
   /// Works on a copy, so [pattern] itself stays as it is.
-  PatternEditor(StitchPattern pattern) : pattern = pattern.copy() {
+  ///
+  /// To continue earlier work, give the steps that led to [pattern] as [done]
+  /// and the ones that were undone as [undone], the next to redo last.
+  PatternEditor(
+    StitchPattern pattern, {
+    List<StitchEdit> done = const [],
+    List<StitchEdit> undone = const [],
+  }) : pattern = pattern.copy(),
+       _done = [...done],
+       _undone = [...undone] {
     for (final cell in this.pattern.cells) {
       _use(cell, 1);
     }
@@ -32,8 +42,14 @@ class PatternEditor {
 
   final StitchPattern pattern;
 
-  final _done = <StitchEdit>[];
-  final _undone = <StitchEdit>[];
+  final List<StitchEdit> _done;
+  final List<StitchEdit> _undone;
+
+  /// Oldest first.
+  late final List<StitchEdit> done = UnmodifiableListView(_done);
+
+  /// The next step to redo is the last one.
+  late final List<StitchEdit> undone = UnmodifiableListView(_undone);
 
   /// How many squares have each cell value.
   final _uses = <int, int>{};
@@ -171,7 +187,7 @@ class PatternEditor {
         if (cells[RangeError.checkValidIndex(cell, cells)] != value) cell,
     ];
     if (changed.isEmpty) return false;
-    final edit = StitchEdit._(
+    final edit = StitchEdit(
       Int32List.fromList(changed),
       Uint16List.fromList([for (final cell in changed) cells[cell]]),
       Uint16List.fromList([for (final cell in changed) values[cell]!]),

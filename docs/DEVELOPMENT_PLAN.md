@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 and 1 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0, 1 and 2 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -191,6 +191,8 @@ Rules that keep this healthy:
 
 ## 5. The save file
 
+The complete description is in [BIZZILLA_FORMAT.md](BIZZILLA_FORMAT.md).
+
 A `.bizzilla` file is a ZIP containing readable JSON and images.
 
 ```
@@ -212,6 +214,7 @@ my-project.bizzilla
   "id": "0c5e…",
   "revision": 7,
   "title": "Fishing boat",
+  "stage": "pattern",
   "width": 6,
   "height": 2,
   "fabric": { "name": "Aida", "countPerInch": 14, "color": "#FFFFFF" },
@@ -341,12 +344,14 @@ Ideas to choose from once the original's features are complete:
 | Google changes its sign-in rules | Backup is separate from the rest of the app; saving a file by hand always works |
 | The name: "Bizilla" (one z) appears in US trademark records for business-sale software. I found no cross stitch app called Bizzilla | Check trademarks and app stores before the first public release. Keep the name in one place in the code so it's easy to change |
 | Test files with copyrighted artwork, such as the Naruto example, become public | `docs/examples/` is excluded from Git; the public repository uses free pictures |
+| A shared project reveals where a photo was taken | The file holds the original photo, which can include its location. Say so before sharing or backing up, and offer to leave that out |
 | The project grows too large | Nothing beyond the section 2 checklist before 1.0, unless listed under "Weaknesses we fix" |
 
 ## 11. Next step
 
-1. Start phase 2, the save file.
-2. Run the speed test on a real phone before phase 3, when the first screens use the engine.
+1. Run the speed test on a real phone.
+2. Open an exported OXS file in a few other programs.
+3. Start phase 3, the first screens. It also connects saving and autosave to them.
 
 ## Sources
 

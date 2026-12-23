@@ -32,7 +32,7 @@ flutter test
 |---|---|
 | `apps/bizzilla` | The app |
 | `packages/stitch_engine` | Colour choice, matching, squaring and editing |
-| `packages/bizzilla_format` | Pattern files. So far it reads Cstitch projects |
+| `packages/bizzilla_format` | Reads and writes [`.bizzilla` files](docs/BIZZILLA_FORMAT.md), reads Cstitch projects and writes OXS |
 | `data/threads` | DMC and Anchor thread lists |
 | `docs` | Plan and [file format research](docs/FILE_FORMATS.md) |
 

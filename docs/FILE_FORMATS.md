@@ -98,6 +98,12 @@ If testing shows that something useful on paper confuses an app, it becomes an o
 
 We must test the result in Pattern Keeper itself, on an Android phone, before calling it compatible.
 
+## Writing OXS files
+
+The OXS description doesn't say whether squares count from 0 or 1. We count from 0: in example files from two different programs, the margins only come out equal that way, and a third file starts at 0.
+
+The export follows the published description, and our tests read it back. It has not been opened in another program yet.
+
 ## Limits to warn about when exporting
 
 - **Colours:** PCStitch 7 stores the colour in one byte, which allows about 254 colours. Your Naruto example uses 294.

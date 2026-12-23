@@ -1,0 +1,128 @@
+import 'package:bizzilla_format/bizzilla_format.dart';
+
+import 'pattern.dart';
+import 'pattern_editor.dart';
+import 'rgb.dart';
+import 'threads.dart';
+
+/// Turns the pattern being edited into a chart and its history, for saving.
+///
+/// If the chart was saved before, give that as [saved]. The new one keeps
+/// everything the editor doesn't change, such as symbols and the title, and
+/// gets a higher revision if the stitches differ.
+(Chart, ChartHistory) chartFromEditor(
+  PatternEditor editor, {
+  Chart? saved,
+  String? id,
+  String title = '',
+}) {
+  final pattern = editor.pattern;
+  final savedColors = {
+    for (final color in saved?.palette.reversed ?? const <ChartColor>[])
+      color.color: color,
+  };
+  final colors = [
+    for (final color in pattern.palette)
+      if (savedColors[color.color.value] case final saved?
+          when _toStitchColor(saved) == color)
+        saved
+      else
+        _toChartColor(color),
+  ];
+
+  // The chart lists only colours in use, so number those again.
+  final numbers = List.filled(pattern.palette.length + 1, 0);
+  for (final cell in pattern.cells) {
+    numbers[cell] = 1;
+  }
+  final used = [
+    for (var i = 1; i < numbers.length; i++)
+      if (numbers[i] > 0) i,
+  ];
+  numbers[0] = 0;
+  for (final (at, i) in used.indexed) {
+    numbers[i] = at + 1;
+  }
+  final cells = pattern.cells.sublist(0);
+  for (var i = 0; i < cells.length; i++) {
+    cells[i] = numbers[cells[i]];
+  }
+
+  var chart = Chart(
+    id: saved?.id ?? id ?? newId(),
+    title: saved?.title ?? title,
+    stage: saved?.stage ?? ChartStage.draft,
+    width: pattern.width,
+    height: pattern.height,
+    fabric: saved?.fabric ?? const Fabric(),
+    palette: [for (final i in used) colors[i - 1]],
+    cells: cells,
+    partStitches: saved?.partStitches ?? const [],
+    backstitches: saved?.backstitches ?? const [],
+    ornaments: saved?.ornaments ?? const [],
+    extra: saved?.extra ?? const {},
+  );
+  if (saved != null) chart = chart.revisedFrom(saved);
+
+  List<HistoryEdit> convert(List<StitchEdit> edits) => [
+    for (final e in edits) HistoryEdit(e.cells, e.before, e.after),
+  ];
+  return (
+    chart,
+    ChartHistory(
+      chartRevision: chart.revision,
+      palette: colors,
+      chartColors: used,
+      done: convert(editor.done),
+      undone: convert(editor.undone),
+    ),
+  );
+}
+
+/// Opens a saved chart for editing, with its undo steps if there are any.
+PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
+  if (history == null) {
+    return PatternEditor(
+      StitchPattern(chart.width, chart.height, [
+        ...chart.palette.map(_toStitchColor),
+      ], chart.cells),
+    );
+  }
+  final cells = chart.cells.sublist(0);
+  for (var i = 0; i < cells.length; i++) {
+    if (cells[i] > 0) cells[i] = history.chartColors[cells[i] - 1];
+  }
+  List<StitchEdit> convert(List<HistoryEdit> edits) => [
+    for (final e in edits) StitchEdit(e.cells, e.before, e.after),
+  ];
+  return PatternEditor(
+    StitchPattern(chart.width, chart.height, [
+      ...history.palette.map(_toStitchColor),
+    ], cells),
+    done: convert(history.done),
+    undone: convert(history.undone),
+  );
+}
+
+ChartColor _toChartColor(StitchColor color) => ChartColor(
+  color: color.color.value,
+  threads: [
+    if (color.thread case final thread?)
+      ChartThread(
+        brand: thread.brand.label,
+        code: thread.code,
+        name: thread.name,
+      ),
+  ],
+);
+
+/// The brand is null for a blend, and for brands that aren't in the app yet.
+/// [chartFromEditor] keeps those from the saved chart.
+StitchColor _toStitchColor(ChartColor color) => StitchColor(
+  Rgb.fromValue(color.color),
+  color.threads.length == 1
+      ? ThreadBrand.values
+            .where((brand) => brand.label == color.threads.single.brand)
+            .firstOrNull
+      : null,
+);

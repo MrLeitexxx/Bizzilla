@@ -1,6 +1,7 @@
 /// Turns photos into stitch grids and edits them.
 library;
 
+export 'src/chart_convert.dart';
 export 'src/choose_colors.dart';
 export 'src/cstitch_import.dart';
 export 'src/match_colors.dart' show MatchedImage, matchColors;

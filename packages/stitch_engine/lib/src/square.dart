@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
+
 import 'match_colors.dart';
 import 'pattern.dart';
 import 'rgb.dart';
@@ -40,6 +42,9 @@ StitchPattern squareImage(
   final height = photo.height ~/ squareSize;
   if (width == 0 || height == 0) {
     throw ArgumentError('The picture is smaller than one square');
+  }
+  if (width * height > maxChartSquares) {
+    throw ArgumentError('The pattern would be too large to save');
   }
   final squarer = _Squarer(photo, matched, squareSize);
   final palette = <StitchColor>[];

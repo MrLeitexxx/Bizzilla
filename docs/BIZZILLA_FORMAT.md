@@ -1,0 +1,137 @@
+# The `.bizzilla` file format
+
+Version 1.0. For developers whose apps read or write Bizzilla projects.
+
+If you use Dart, the `bizzilla_format` package does all of this for you. Its `BizzillaFile.decodeCharts` reads just the charts.
+
+## Reading a pattern
+
+A `.bizzilla` file is an ordinary ZIP file. To show a pattern for stitching:
+
+1. Open `manifest.json`. Check that `format` is `"bizzilla"` and `version.major` is 1.
+2. Choose a chart from `charts`. Prefer those with the stage `pattern`; the ones with `draft` are still being edited and may lack symbols.
+3. Open the chart's `file`.
+
+You don't need any other part of the file.
+
+## Contents
+
+| File | Contents | Needed to stitch |
+|---|---|---|
+| `manifest.json` | What kind of file this is, and a list of charts | Yes |
+| `charts/<id>.json` | One finished grid of stitches each | Yes |
+| `preview.png` | Small picture of the project. Optional | No |
+| `project.json` | How the charts were made from the photo | No |
+| `history/<id>.json` | Undo and redo steps of a chart. Optional | No |
+| `source/original.*` | The original photo, unchanged | No |
+
+**Privacy:** the original photo may contain the place and time it was taken. Tell users before they share a complete project.
+
+All JSON is UTF-8. Colours are written as `"#RRGGBB"`. IDs contain only letters, digits, `-` and `_`, and at most 64 of them.
+
+## manifest.json
+
+```json
+{
+  "format": "bizzilla",
+  "version": { "major": 1, "minor": 0 },
+  "id": "5d2c…",
+  "title": "Fishing boat",
+  "charts": [
+    { "id": "0c5e…", "file": "charts/0c5e….json", "title": "Fishing boat",
+      "stage": "pattern", "width": 6, "height": 2 }
+  ]
+}
+```
+
+The project's `id` never changes.
+
+## Charts
+
+```json
+{
+  "id": "0c5e…",
+  "revision": 7,
+  "title": "Fishing boat",
+  "stage": "pattern",
+  "width": 6,
+  "height": 2,
+  "fabric": { "name": "Aida", "countPerInch": 14, "color": "#FFFFFF" },
+  "palette": [
+    { "index": 1,
+      "threads": [{ "brand": "DMC", "code": "310", "name": "Black", "strands": 2 }],
+      "color": "#000000",
+      "symbol": { "id": "triangle", "path": "M0 10 L5 0 L10 10 Z" } },
+    { "index": 2,
+      "threads": [{ "brand": "DMC", "code": "307", "name": "Lemon", "strands": 2 }],
+      "color": "#FDED54" }
+  ],
+  "fullStitches": [
+    [[4, 1], [2, 2]],
+    [[1, 0], [5, 2]]
+  ],
+  "partStitches": [],
+  "backstitches": [],
+  "ornaments": []
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `revision` | Goes up by 1 each time a changed chart is saved. Use `id` and `revision` together to tell whether a chart has changed |
+| `stage` | `draft` or `pattern` |
+| `width`, `height` | In stitches. At most 33,554,432 stitches in total |
+| `palette` | The colours in use. `index` counts 1, 2, 3… without gaps |
+| `threads` | One thread, several for a blend, or none for a colour that isn't a known thread |
+| `code` | Text, not a number: DMC has `B5200` and `Ecru` |
+| `symbol` | May be missing. `path` is SVG path data in a square of 10 by 10 |
+| `fullStitches` | One list per row, from the top. Each pair is `[how many, which colour]`, from the left. Colour 0 is bare fabric. Every row adds up to `width` |
+| `partStitches`, `backstitches`, `ornaments` | Reserved. Always empty in version 1.0. If you find something here, tell the user that the chart has stitches you can't show |
+
+In the example, the first row has four black stitches and two lemon ones. The second starts with one square of bare fabric.
+
+## project.json
+
+Lists the versions made along the way. Each colour version can lead to several square versions, and each of those to several patterns.
+
+| Field | Meaning |
+|---|---|
+| `photo` | `file` in the ZIP, and the photo's original `name` |
+| `colorVersions` | See below |
+| `brand` | `DMC`, `Anchor`, or null for free colours |
+| `count` | Number of colours asked for, or null for all threads of the brand |
+| `picked` | Colours the user chose |
+| `colors` | All colours the photo was matched with. If two are equally near, the first wins, so the order matters |
+| `hidden` | True if the user removed this version, but others depend on it |
+| `squareVersions` | The square versions made from this colour version |
+| `squareSize` | Width of one stitch, in pixels of the photo |
+| `rule` | `median` or `mostCommon` |
+| `chart` | ID of the chart that holds the user's edits |
+| `patterns` | IDs of charts made from that one |
+
+## history/&lt;id&gt;.json
+
+| Field | Meaning |
+|---|---|
+| `chartRevision` | The chart revision these steps belong to. **Ignore the whole history if the chart has another one** |
+| `palette` | Every colour used at any time, including those no longer in the chart |
+| `chartColors` | For each colour of the chart, its position in this palette, counted from 1 |
+| `done` | Steps that can be undone, oldest first |
+| `undone` | Steps that can be redone. The next one is last |
+
+A step is `{ "type": "stitches", "runs": [[start, count, before, after]] }`. Squares are numbered along the rows from 0. `before` and `after` are positions in this palette, counted from 1, or 0 for bare fabric. If you meet another `type`, ignore the whole history.
+
+## Writing files
+
+- **Keep what you don't know.** Write unknown fields and files back unchanged. This is how newer versions stay compatible.
+- **Raise `revision`** if you change a chart, and leave out its history unless you update that too.
+- **Don't store stitching progress here.** Keep it in your own file, with the chart's `id` and `revision`.
+- **Save safely:** write a new file next to the old one, then swap them.
+
+## Versions
+
+A higher `minor` only adds fields, files or step types, so older apps still work. A higher `major` means older apps can't read the file correctly: show a message and stop.
+
+## Damaged and hostile files
+
+Check everything you read, including sizes before you reserve memory. Bizzilla refuses files with wrong checksums, stitches outside the chart, unknown colours, unsafe IDs, or more than 1 GB of contents.

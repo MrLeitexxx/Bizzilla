@@ -264,4 +264,22 @@ void main() {
     // Cstitch hadn't counted them.
     expect(await differs(0), false);
   });
+
+  test('a photo without a real name becomes “My pattern”', () async {
+    final photo = await testPhoto(8, 6);
+    for (final (name, title) in [
+      ('Cat.jpg', 'Cat'),
+      ('Facade.jpg', 'Facade'),
+      ('IMG_20261223.jpg', 'IMG_20261223'),
+      ('1000012345.jpg', 'My pattern'),
+      ('0d9a7f3e-1b2c-4d5e-8f90-a1b2c3d4e5f6.jpg', 'My pattern'),
+    ]) {
+      final session = await ProjectSession.fromPhoto(
+        photo,
+        name,
+        temporaryStorage(),
+      );
+      expect(session.project.title, title);
+    }
+  });
 }

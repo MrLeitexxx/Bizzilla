@@ -126,8 +126,11 @@ class ProjectSession extends ChangeNotifier {
     final title = titleOf(name);
     return ProjectSession._(
       Project(
-        // Android's photo picker gives a number instead of the file's name.
-        title: int.tryParse(title) == null ? title : texts.myPattern,
+        // Android's photo picker gives a number, and phones and messaging
+        // apps may use a long code, instead of a name that means something.
+        title: RegExp(r'^(\d+|[0-9a-fA-F-]{16,})$').hasMatch(title)
+            ? texts.myPattern
+            : title,
         photoFile: withoutLocation(file),
         photoName: name,
         photoWidth: photo.width,

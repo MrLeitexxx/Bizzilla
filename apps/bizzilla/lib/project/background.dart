@@ -14,6 +14,11 @@ class Canceller {
   void cancel() {
     if (!_done.isCompleted) _done.complete();
   }
+
+  /// Waits for [work], or throws [Cancelled]. The work itself goes on, but
+  /// nothing happens with its result.
+  Future<T> stops<T>(Future<T> work) =>
+      Future.any([work, _done.future.then((_) => throw const Cancelled())]);
 }
 
 /// Runs [work] without blocking the screen. [work] must not refer to anything

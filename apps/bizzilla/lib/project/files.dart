@@ -6,6 +6,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show RgbImage;
 
+import '../backup/backup.dart';
+import '../backup/drive.dart';
+import '../backup/google_auth.dart' show BackupException;
 import '../photo.dart';
 import '../saving/autosave.dart';
 import '../saving/safe_file.dart';
@@ -85,6 +88,45 @@ Future<ProjectSession?> openUnsaved(
     describeError: (error) => _describe(error, _notAProject),
   );
 });
+
+/// Opens a backup from Google Drive as a copy. It isn't saved on this device
+/// until the user does so, and then as a new file.
+Future<ProjectSession?> openBackup(
+  BuildContext context,
+  Storage storage,
+  Backup backup,
+  DriveBackup chosen,
+) async {
+  // The copy's automatic saves would replace the unsaved work.
+  final unsaved = await storage.autosave.find();
+  if (!context.mounted) return null;
+  if (unsaved.any((copy) => copy.id == chosen.projectId)) {
+    await showMessage(
+      context,
+      'There is unsaved work',
+      'This project has changes on this device that were never saved. Open '
+          'and save them first, or delete them on the start screen.',
+    );
+    return null;
+  }
+  return withProgress(
+    context,
+    'Getting the backup',
+    (progress, canceller) async {
+      final bytes = await canceller.stops(backup.download(chosen));
+      return ProjectSession.fromProject(
+        bytes,
+        chosen.title,
+        storage,
+        hasChanges: true,
+        canceller: canceller,
+      );
+    },
+    describeError: (error) => error is BackupException
+        ? error.message
+        : _describe(error, _notAProject),
+  );
+}
 
 const _notAPhoto = 'This file isn’t a photo that can be opened.';
 const _notAProject =

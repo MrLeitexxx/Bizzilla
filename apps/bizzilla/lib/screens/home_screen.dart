@@ -1,19 +1,24 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app.dart';
+import '../backup/backup.dart';
+import '../backup/drive.dart';
 import '../project/files.dart';
 import '../project/session.dart';
 import '../project/storage.dart';
 import '../saving/autosave.dart';
 import '../widgets/dialogs.dart';
+import 'backup_screen.dart';
 import 'project_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.storage});
+  const HomeScreen({super.key, required this.storage, this.backup});
 
   final Storage storage;
+  final Backup? backup;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -52,6 +57,40 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  Future<void> _openBackups(Backup backup) async {
+    final chosen = await Navigator.push(
+      context,
+      MaterialPageRoute<DriveBackup>(builder: (_) => BackupScreen(backup)),
+    );
+    if (chosen == null || !mounted) return;
+    await _open(() => openBackup(context, _storage, backup, chosen));
+  }
+
+  Future<void> _remove(RecentProject project) async {
+    if (_storage.ownsProjects) {
+      final delete = await confirm(
+        context,
+        title: 'Delete “${project.title}”?',
+        message:
+            'This deletes the project from this device. Copies elsewhere, '
+            'such as backups in Google Drive, stay.',
+        action: 'Delete',
+      );
+      if (!delete) return;
+    }
+    try {
+      await _storage.remove(project.path);
+    } on FileSystemException catch (error) {
+      if (!mounted) return;
+      await showMessage(
+        context,
+        'The project isn’t deleted',
+        error.osError?.message ?? error.message,
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
   Future<void> _deleteUnsaved(UnsavedProject copy) async {
     final delete = await confirm(
       context,
@@ -74,6 +113,20 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text(appName),
         actions: [
+          if (widget.backup case final backup?)
+            ListenableBuilder(
+              listenable: backup,
+              builder: (context, _) => IconButton(
+                icon: Icon(switch (backup) {
+                  Backup(problem: _?) => Icons.sync_problem,
+                  Backup(isConnected: false) => Icons.cloud_off_outlined,
+                  Backup(isRunning: true) => Icons.cloud_upload_outlined,
+                  _ => Icons.cloud_done_outlined,
+                }),
+                tooltip: 'Backup',
+                onPressed: _opening ? null : () => _openBackups(backup),
+              ),
+            ),
           IconButton(
             icon: const Icon(Icons.info_outline),
             tooltip: 'About $appName',
@@ -157,6 +210,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     leading: const Icon(Icons.grid_on),
                     title: Text(item.title),
                     subtitle: _storage.ownsProjects ? null : Text(item.path),
+                    trailing: IconButton(
+                      icon: Icon(
+                        _storage.ownsProjects
+                            ? Icons.delete_outline
+                            : Icons.close,
+                      ),
+                      tooltip: _storage.ownsProjects
+                          ? 'Delete ${item.title}'
+                          : 'Remove from this list',
+                      onPressed: _opening ? null : () => _remove(item),
+                    ),
                     onTap: () =>
                         _open(() => openRecent(context, _storage, item.path)),
                   ),

@@ -11,15 +11,22 @@ resolution: workspace
 dependencies:
   bizzilla_format:
     path: ../../packages/bizzilla_format
+  crypto: ^3.0.8
+  ffi: ^2.2.0
   file_picker: ^13.6.3
   flutter:
     sdk: flutter
+  google_sign_in: ^7.2.0
+  google_sign_in_platform_interface: ^3.1.0
+  http: ^1.7.0
   image: ^4.14.0
   material_ui: ^1.1.0
   path_provider: ^2.1.7
   pdf: ^3.14.0
   stitch_engine:
     path: ../../packages/stitch_engine
+  url_launcher: ^6.3.3
+  win32: ^6.4.0
 
 dev_dependencies:
   flutter_test:

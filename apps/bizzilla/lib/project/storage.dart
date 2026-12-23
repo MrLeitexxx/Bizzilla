@@ -38,6 +38,9 @@ class Storage {
 
   /// Called if an automatic copy can't be written.
   void Function(Object error)? onAutosaveError;
+
+  /// Called after a project is saved.
+  void Function(String path, String title)? onSaved;
   Map<String, Object?> _settings = {};
 
   File get _file => File('${folder.path}/settings.json');
@@ -48,11 +51,14 @@ class Storage {
   };
 
   Future<void> _writing = Future.value();
+  Future<void>? _nextWrite;
 
   Future<void> set(String key, Object? value) {
     _settings[key] = value;
-    // One after another, since they all write the same file.
-    return _writing = _writing.then((_) async {
+    // One after another, since they all write the same file. A write that
+    // hasn't started yet takes later changes with it.
+    return _nextWrite ??= _writing = _writing.then((_) async {
+      _nextWrite = null;
       try {
         await folder.create(recursive: true);
         await writeSafely(_file.path, utf8.encode(jsonEncode(_settings)));
@@ -82,13 +88,28 @@ class Storage {
   }
 
   Future<void> addRecent(String path, String title) {
-    final others = recentProjects().where((item) => item.path != path);
+    final others = recentProjects().where((item) => !_same(item.path, path));
     return set('recent', [
       {'path': path, 'title': title},
       for (final item in others.take(ownsProjects ? 1000 : 9))
         {'path': item.path, 'title': item.title},
     ]);
   }
+
+  /// Takes a project off the list of recent ones. If the app keeps the
+  /// projects itself, that deletes it.
+  Future<void> remove(String path) async {
+    final others = recentProjects()
+        .where((item) => !_same(item.path, path))
+        .toList();
+    if (ownsProjects) await File(path).delete();
+    await set('recent', [
+      for (final item in others) {'path': item.path, 'title': item.title},
+    ]);
+  }
+
+  /// Windows allows both kinds of slash.
+  static bool _same(String a, String b) => File(a).uri == File(b).uri;
 
   Directory get _projects => Directory('${folder.path}/projects');
 

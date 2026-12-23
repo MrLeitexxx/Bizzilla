@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show OnProgress, RgbImage;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../export/pattern_pdf.dart';
 import '../export/pdf_options.dart';
@@ -112,13 +113,5 @@ Future<bool> _save(
 /// Offers to open the file, where that is possible.
 SnackBarAction? _openAction(Uri file) =>
     Platform.isWindows && file.isScheme('file')
-    ? SnackBarAction(
-        label: 'Open',
-        onPressed: () => unawaited(
-          Process.start('rundll32', [
-            'url.dll,FileProtocolHandler',
-            file.toFilePath(),
-          ]),
-        ),
-      )
+    ? SnackBarAction(label: 'Open', onPressed: () => unawaited(launchUrl(file)))
     : null;

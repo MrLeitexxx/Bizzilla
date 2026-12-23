@@ -37,6 +37,20 @@ void main() {
     await expectLater(runInBackground(_failing()), throwsFormatException);
   });
 
+  test('settings changed at the same time are all kept', () async {
+    final storage = temporaryStorage();
+    await Future.wait([
+      for (var i = 0; i < 50; i++) storage.set('$i', i),
+      Future.microtask(() => storage.set('late', true)),
+    ]);
+    final read = Storage(storage.folder);
+    expect(
+      [for (var i = 0; i < 50; i++) read.get<int>('$i')],
+      [for (var i = 0; i < 50; i++) i],
+    );
+    expect(read.get<bool>('late'), isTrue);
+  });
+
   test('large photos are reduced', () {
     expect(workingSize(4000, 3000), (width: 4000, height: 3000));
     final (:width, :height) = workingSize(8000, 6000);

@@ -268,6 +268,7 @@ class ProjectSession extends ChangeNotifier {
       _scheduleCopy();
     }
     await storage.addRecent(path, project.title);
+    storage.onSaved?.call(path, project.title);
     notifyListeners();
   }
 

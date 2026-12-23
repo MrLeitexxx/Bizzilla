@@ -16,6 +16,8 @@ cd apps/bizzilla
 flutter run
 ```
 
+Backing up to Google Drive needs [values from Google](docs/GOOGLE_SETUP.md). Without them, the app hides it.
+
 Before sending a change, run these from the main folder:
 
 ```

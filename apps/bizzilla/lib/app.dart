@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'backup/backup.dart';
 import 'project/storage.dart';
 import 'screens/home_screen.dart';
 
@@ -7,9 +8,12 @@ import 'screens/home_screen.dart';
 const appName = 'Bizzilla';
 
 class BizzillaApp extends StatelessWidget {
-  const BizzillaApp({super.key, required this.storage});
+  const BizzillaApp({super.key, required this.storage, this.backup});
 
   final Storage storage;
+
+  /// Null if this build has no Google Drive backup.
+  final Backup? backup;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -17,7 +21,7 @@ class BizzillaApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: _theme(Brightness.light),
     darkTheme: _theme(Brightness.dark),
-    home: HomeScreen(storage: storage),
+    home: HomeScreen(storage: storage, backup: backup),
   );
 
   ThemeData _theme(Brightness brightness) {

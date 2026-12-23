@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 to 5 are done for Windows and Android, except two tests by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed), and opening a PDF in Pattern Keeper. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 to 5 are done for Windows and Android, and phase 6 is built but not yet tried with a real Google account. Still to test by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed), opening a PDF in Pattern Keeper, and backing up to Google Drive. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -163,7 +163,7 @@ All are free, open source and GPL-compatible. I checked platforms, licences and 
 | File checksums | `crypto` | BSD-3 |
 | Google sign-in | `google_sign_in` on Android; browser sign-in with `url_launcher` on Windows and Linux | BSD-3 |
 | Google Drive transfer | `http` | BSD-3 |
-| Store sign-in securely | `flutter_secure_storage` | BSD-3 |
+| Store sign-in securely | `win32` with Windows' own encryption. Android keeps it itself | BSD-3 |
 
 Projects are ordinary files, so there's no database. Symbols will come from an open font such as Noto Sans Symbols 2 (SIL Open Font License).
 
@@ -276,7 +276,7 @@ The tracker is a separate project, but these choices are made now because they'r
 - **Same approach as foilfolio.** You already have a working design for Android and Windows, which we can adapt. Linux uses the same browser sign-in as Windows.
 - **Limited access:** Bizzilla asks only for `drive.file`, which covers files it created itself. It can't see the rest of the user's Drive.
 - **Visible folder:** backups go in a `Bizzilla` folder the user can see and manage.
-- **What happens:** changed projects upload after saving, or when the connection returns. Backups are separate files, and the last few versions are kept.
+- **What happens:** changed projects upload after saving, or when the connection returns. Backups are separate files. The last 10 of each project from each device are kept, and older ones go to Drive's bin.
 - **Restore:** choose a project and version. It opens as a copy and never overwrites silently.
 - **Two devices:** if both changed a project, both copies are kept. This is backup, not live syncing.
 - **Privacy:** projects contain the original photo, and the app says so before backup is turned on.
@@ -352,7 +352,8 @@ Ideas to choose from once the original's features are complete:
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
 3. Open an exported PDF in Pattern Keeper.
-4. Phase 6, Google Drive backup.
+4. Register Bizzilla with Google (see [GOOGLE_SETUP.md](GOOGLE_SETUP.md)), then back up on one device and restore on another.
+5. Phase 7, completeness.
 
 ## Sources
 

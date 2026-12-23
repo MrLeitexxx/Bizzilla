@@ -19,7 +19,7 @@ Storage temporaryStorage({bool ownsProjects = false}) {
       try {
         folder.deleteSync(recursive: true);
       } on FileSystemException {
-        if (tries == 20) rethrow;
+        if (tries == 200) rethrow;
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     }

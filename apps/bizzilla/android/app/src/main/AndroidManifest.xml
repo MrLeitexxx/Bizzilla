@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only for backing up to Google Drive, if the user turns that on. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Bizzilla"
         android:name="${applicationName}"

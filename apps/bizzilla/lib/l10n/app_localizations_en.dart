@@ -1253,4 +1253,11 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get photoDiffersTitle => 'Please check the colours';
+
+  @override
+  String get photoDiffers =>
+      'This device reads the photo slightly differently from the one where Cstitch made the project. A few stitches may have another colour than before.';
 }

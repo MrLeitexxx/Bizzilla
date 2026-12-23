@@ -344,5 +344,7 @@
   "symbolRing": "Simbolo {name} in un cerchio",
   "symbolCorners": "Simbolo {name} con angoli",
   "symbolDisc": "Simbolo {name} su un disco",
-  "skeinCount": "{count, plural, =1{circa 1 matassina} other{circa {count} matassine}}"
+  "skeinCount": "{count, plural, =1{circa 1 matassina} other{circa {count} matassine}}",
+  "photoDiffersTitle": "Controlla i colori",
+  "photoDiffers": "Questo dispositivo legge la foto in modo leggermente diverso da quello in cui Cstitch ha creato il progetto. Alcuni punti possono avere un colore diverso da prima."
 }

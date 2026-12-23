@@ -2169,6 +2169,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{about 1 skein} other{about {count} skeins}}'**
   String skeinCount(int count);
+
+  /// No description provided for @photoDiffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the colours'**
+  String get photoDiffersTitle;
+
+  /// No description provided for @photoDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'This device reads the photo slightly differently from the one where Cstitch made the project. A few stitches may have another colour than before.'**
+  String get photoDiffers;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -235,5 +236,32 @@ void main() {
     expect(skeinsFor(2100, 14), 2);
     // Finer fabric needs less.
     expect(skeinsFor(2600, 18), 1);
+  });
+
+  test('notices when a Cstitch photo is read differently', () async {
+    final photo = await testPhoto(8, 6);
+    Future<bool> differs(int count) async {
+      final xml =
+          '<cstitch version="0.9.8.84"><color_count>$count</color_count>'
+          '</cstitch>';
+      final length = ByteData(4)..setUint32(0, photo.length);
+      final session = await ProjectSession.fromProject(
+        Uint8List.fromList([
+          ...utf8.encode('$xml\n'),
+          ...length.buffer.asUint8List(),
+          ...photo,
+        ]),
+        'old.xst',
+        temporaryStorage(),
+      );
+      await session.storage.autosave.discard(session.project.id);
+      return session.photoDiffers;
+    }
+
+    // Every pixel of the test photo has its own colour.
+    expect(await differs(48), false);
+    expect(await differs(47), true);
+    // Cstitch hadn't counted them.
+    expect(await differs(0), false);
   });
 }

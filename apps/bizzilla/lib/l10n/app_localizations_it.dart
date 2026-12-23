@@ -1257,4 +1257,11 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get photoDiffersTitle => 'Controlla i colori';
+
+  @override
+  String get photoDiffers =>
+      'Questo dispositivo legge la foto in modo leggermente diverso da quello in cui Cstitch ha creato il progetto. Alcuni punti possono avere un colore diverso da prima.';
 }

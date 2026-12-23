@@ -152,6 +152,9 @@ Future<ProjectSession?> _openBytes(
     describeError: (error) => _describe(error, _notAProject),
   );
   if (session == null) return null;
+  if (session.photoDiffers && context.mounted) {
+    await showMessage(context, texts.photoDiffersTitle, texts.photoDiffers);
+  }
   if (session.savedPath case final path?) {
     await storage.addRecent(path, session.project.title);
   }

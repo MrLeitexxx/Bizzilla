@@ -177,13 +177,14 @@ class ProjectSession extends ChangeNotifier {
       onProgress: onProgress,
       canceller: canceller,
     );
+    final count = old.photoColorCount;
     return ProjectSession._(
       project,
       photo,
       await _pictureOf(photo),
       storage,
       hasChanges: true,
-    );
+    ).._photoDiffers = count > 0 && count != photo.countColors();
   }
 
   final Project project;
@@ -195,6 +196,11 @@ class ProjectSession extends ChangeNotifier {
   String? savedPath;
   bool hasChanges;
   int _changes = 0;
+
+  /// Whether this device read other colours in the photo of a Cstitch project
+  /// than Cstitch did.
+  bool get photoDiffers => _photoDiffers;
+  bool _photoDiffers = false;
 
   final choice = ColorChoice();
 

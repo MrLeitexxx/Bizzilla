@@ -811,5 +811,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "photoDiffersTitle": "Please check the colours",
+  "photoDiffers": "This device reads the photo slightly differently from the one where Cstitch made the project. A few stitches may have another colour than before."
 }

@@ -58,6 +58,9 @@ class Fabric {
 
   static const maxCount = 99.5;
 
+  /// How files store it.
+  double get countPerInch => unit == LengthUnit.cm ? count * 2.54 : count;
+
   final LengthUnit unit;
 
   /// Stitches per [unit].
@@ -87,3 +90,8 @@ String formatNumber(double value) {
   final text = value.toStringAsFixed(1);
   return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
 }
+
+/// Reads what the user typed. Many countries write a comma for the decimal
+/// point.
+double? parseNumber(String text) =>
+    double.tryParse(text.trim().replaceAll(',', '.'));

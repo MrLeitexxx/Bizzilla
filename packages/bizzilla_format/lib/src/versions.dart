@@ -95,7 +95,7 @@ class SquareVersion {
     required this.squareSize,
     this.rule = SquareRule.median,
     required this.chartId,
-    this.patternIds = const [],
+    this.patterns = const [],
     this.extra = const {},
   });
 
@@ -108,7 +108,7 @@ class SquareVersion {
       squareSize: o.integer('squareSize', min: 1),
       rule: o.name('rule', SquareRule.values),
       chartId: checkId(o.map['chart']),
-      patternIds: o.list('patterns', checkId),
+      patterns: o.list('patterns', PatternVersion.fromJson),
       extra: o.without(const {
         'id', 'number', 'hidden', 'squareSize', 'rule', 'chart', 'patterns', //
       }),
@@ -129,7 +129,7 @@ class SquareVersion {
   final String chartId;
 
   /// Charts made from that one, with symbols.
-  final List<String> patternIds;
+  final List<PatternVersion> patterns;
   final Map<String, Object?> extra;
 
   Map<String, Object?> toJson() => {
@@ -140,6 +140,35 @@ class SquareVersion {
     'squareSize': squareSize,
     'rule': rule.name,
     'chart': chartId,
-    'patterns': patternIds,
+    'patterns': [for (final p in patterns) p.toJson()],
+  };
+}
+
+/// A chart with symbols, made from a [SquareVersion] and ready to stitch.
+class PatternVersion {
+  PatternVersion({
+    required this.number,
+    required this.chartId,
+    this.extra = const {},
+  });
+
+  factory PatternVersion.fromJson(Object? json) {
+    final o = JsonObject.from(json);
+    return PatternVersion(
+      number: o.integer('number'),
+      chartId: checkId(o.map['chart']),
+      extra: o.without(const {'number', 'chart'}),
+    );
+  }
+
+  /// For telling versions apart on screen.
+  final int number;
+  final String chartId;
+  final Map<String, Object?> extra;
+
+  Map<String, Object?> toJson() => {
+    ...extra,
+    'number': number,
+    'chart': chartId,
   };
 }

@@ -1,0 +1,137 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../project/stitched_size.dart';
+
+/// Lets the user choose how many stitches fit on their fabric.
+class FabricPicker extends StatefulWidget {
+  const FabricPicker(this.initial, {super.key, required this.onChanged});
+
+  final Fabric initial;
+
+  /// Null means that what the user typed can't be used.
+  final void Function(Fabric? fabric) onChanged;
+
+  @override
+  State<FabricPicker> createState() => _FabricPickerState();
+}
+
+class _FabricPickerState extends State<FabricPicker> {
+  late Fabric _fabric = widget.initial;
+  late bool _custom = !_fabric.unit.counts.contains(_fabric.count);
+  late final _count = TextEditingController(text: formatNumber(_fabric.count));
+  bool _isValid = true;
+
+  @override
+  void dispose() {
+    _count.dispose();
+    super.dispose();
+  }
+
+  void _set(Fabric fabric) {
+    setState(() {
+      _fabric = fabric;
+      _isValid = true;
+    });
+    widget.onChanged(fabric);
+  }
+
+  void _setUnit(LengthUnit unit) {
+    if (unit == _fabric.unit) return;
+    _custom = false;
+    _set(Fabric(unit, unit.usualCount));
+  }
+
+  void _setCustomCount(String text) {
+    final count = parseNumber(text);
+    if (count != null && count > 0 && count <= Fabric.maxCount) {
+      return _set(Fabric(_fabric.unit, count));
+    }
+    setState(() => _isValid = false);
+    widget.onChanged(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = _fabric.unit;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        SegmentedButton<LengthUnit>(
+          segments: const [
+            ButtonSegment(value: LengthUnit.cm, label: Text('cm')),
+            ButtonSegment(value: LengthUnit.inch, label: Text('Inches')),
+          ],
+          selected: {unit},
+          onSelectionChanged: (selected) => _setUnit(selected.single),
+        ),
+        DropdownButtonFormField<double?>(
+          // A new unit has other fabrics.
+          key: ValueKey(unit),
+          initialValue: _custom ? null : _fabric.count,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Fabric'),
+          items: [
+            for (final count in unit.counts)
+              DropdownMenuItem(
+                value: count,
+                child: Text('${formatNumber(count)} stitches per ${unit.name}'),
+              ),
+            const DropdownMenuItem(child: Text('Other…')),
+          ],
+          onChanged: (count) {
+            _custom = count == null;
+            _set(Fabric(unit, count ?? _fabric.count));
+            _count.text = formatNumber(_fabric.count);
+          },
+        ),
+        if (_custom)
+          TextField(
+            controller: _count,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Stitches per ${unit.name}',
+              errorText: _isValid
+                  ? null
+                  : 'Enter a number up to ${formatNumber(Fabric.maxCount)}',
+            ),
+            onChanged: _setCustomCount,
+          ),
+      ],
+    );
+  }
+}
+
+/// Asks for the fabric. Returns null if the user cancels.
+Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
+  Fabric? fabric = current;
+  return showDialog<Fabric>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => AlertDialog(
+        title: const Text('Fabric'),
+        scrollable: true,
+        content: SizedBox(
+          width: 360,
+          child: FabricPicker(
+            current,
+            onChanged: (value) => setState(() => fabric = value),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: fabric == null
+                ? null
+                : () => Navigator.pop(context, fabric),
+            child: const Text('Use this fabric'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

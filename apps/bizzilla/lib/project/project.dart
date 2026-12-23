@@ -73,7 +73,15 @@ class Project {
                     file.histories[s.chartId],
                   ),
                   saved: charts[s.chartId],
-                  patternIds: s.patternIds,
+                  patterns: [
+                    for (final p in s.patterns)
+                      FinishedPattern(
+                        number: p.number,
+                        chart: charts[p.chartId]!,
+                        saved: charts[p.chartId],
+                        extra: p.extra,
+                      ),
+                  ],
                   extra: s.extra,
                 ),
             ],
@@ -86,7 +94,6 @@ class Project {
   BizzillaFile toFile() {
     final charts = <Chart>[];
     final histories = <String, ChartHistory>{};
-    final kept = <String>{};
     for (final pattern in versions.expand((v) => v.patterns)) {
       final (chart, history) = chartFromEditor(
         pattern.editor,
@@ -96,13 +103,10 @@ class Project {
       );
       charts.add(chart);
       histories[chart.id] = history;
-      kept.addAll(pattern.patternIds);
-    }
-    for (final chart in _opened?.charts ?? const <Chart>[]) {
-      if (!kept.contains(chart.id)) continue;
-      charts.add(chart);
-      if (_opened!.histories[chart.id] case final history?) {
-        histories[chart.id] = history;
+      for (final finished in pattern.patterns) {
+        final named = finished.chart.copyWith(title: title);
+        final saved = finished.saved;
+        charts.add(saved == null ? named : named.revisedFrom(saved));
       }
     }
     return BizzillaFile(
@@ -136,7 +140,14 @@ class Project {
                   squareSize: p.squareSize,
                   rule: p.rule,
                   chartId: p.saved?.id ?? p.id,
-                  patternIds: p.patternIds,
+                  patterns: [
+                    for (final f in p.patterns)
+                      PatternVersion(
+                        number: f.number,
+                        chartId: f.chart.id,
+                        extra: f.extra,
+                      ),
+                  ],
                   extra: p.extra,
                 ),
             ],
@@ -154,6 +165,9 @@ class Project {
     final byId = {for (final chart in charts) chart.id: chart};
     for (final pattern in versions.expand((v) => v.patterns)) {
       pattern.saved = byId[pattern.saved?.id ?? pattern.id] ?? pattern.saved;
+      for (final finished in pattern.patterns) {
+        finished.saved = byId[finished.chart.id] ?? finished.saved;
+      }
     }
   }
 
@@ -168,12 +182,21 @@ class Project {
   }
 
   void removePattern(PhotoColors version, SquaredPattern pattern) {
-    if (pattern.patternIds.isEmpty) {
+    if (pattern.patterns.isEmpty) {
       version.patterns.remove(pattern);
     } else {
       pattern.hidden = true;
     }
     if (version.hidden && version.patterns.isEmpty) versions.remove(version);
+  }
+
+  void removeFinished(
+    PhotoColors version,
+    SquaredPattern pattern,
+    FinishedPattern finished,
+  ) {
+    pattern.patterns.remove(finished);
+    if (pattern.hidden) removePattern(version, pattern);
   }
 }
 
@@ -216,6 +239,7 @@ class PhotoColors {
       ThreadBrand.values.where((b) => b.label == brand).firstOrNull;
 }
 
+/// A pattern without symbols, which the user can edit.
 class SquaredPattern {
   SquaredPattern({
     String? id,
@@ -225,9 +249,10 @@ class SquaredPattern {
     required this.rule,
     required this.editor,
     this.saved,
-    this.patternIds = const [],
+    List<FinishedPattern>? patterns,
     this.extra = const {},
-  }) : id = id ?? newId();
+  }) : id = id ?? newId(),
+       patterns = patterns ?? [];
 
   final String id;
   final int number;
@@ -238,7 +263,25 @@ class SquaredPattern {
 
   /// The chart as it was last saved.
   Chart? saved;
-  final List<String> patternIds;
+  final List<FinishedPattern> patterns;
+  final Map<String, Object?> extra;
+}
+
+/// A pattern with symbols, ready to stitch. It stays as it is when the
+/// [SquaredPattern] it was made from changes.
+class FinishedPattern {
+  FinishedPattern({
+    required this.number,
+    required this.chart,
+    this.saved,
+    this.extra = const {},
+  });
+
+  final int number;
+  Chart chart;
+
+  /// The chart as it was last saved.
+  Chart? saved;
   final Map<String, Object?> extra;
 }
 

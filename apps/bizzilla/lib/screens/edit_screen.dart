@@ -7,6 +7,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import '../project/edit_tools.dart';
 import '../project/session.dart';
 import '../widgets/color_names.dart';
+import '../widgets/grid.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import 'color_chooser.dart';
@@ -376,32 +377,8 @@ class _EditScreenState extends State<EditScreen> {
         ..drawLine(square.topRight, square.bottomLeft, line);
     }
 
-    // Lines that are closer together would hide the pattern.
-    if (!_tools.showGrid || visible.isEmpty) return;
-    final grid = Paint()
-      ..color = colorOnScreen(_tools.gridColor)
-      ..isAntiAlias = false;
-    for (final (step, thickness) in [
-      if (scale >= 8) (1, 1.0),
-      if (scale >= 1.5) (10, 2.0),
-    ]) {
-      grid.strokeWidth = thickness / scale;
-      final left = (visible.left / step).ceil() * step;
-      for (var x = left; x <= visible.right; x += step) {
-        canvas.drawLine(
-          Offset(x.toDouble(), visible.top),
-          Offset(x.toDouble(), visible.bottom),
-          grid,
-        );
-      }
-      final top = (visible.top / step).ceil() * step;
-      for (var y = top; y <= visible.bottom; y += step) {
-        canvas.drawLine(
-          Offset(visible.left, y.toDouble()),
-          Offset(visible.right, y.toDouble()),
-          grid,
-        );
-      }
+    if (_tools.showGrid) {
+      paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
   }
 

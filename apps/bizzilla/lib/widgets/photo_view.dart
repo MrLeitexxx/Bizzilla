@@ -16,15 +16,36 @@ class ViewPosition extends ChangeNotifier {
   void fit() => _set(null, null);
 
   /// Changes the size by [factor] around the middle.
-  void zoom(double factor) => _set((_scale ?? _fitted) * factor, _center);
+  void zoom(double factor) => _set(scale * factor, _center);
 
   void actualSize() => _set(1, _center);
+
+  double get scale => _scale ?? _fitted;
+
+  /// Shows a pixel of the photo as [scale] pixels on screen.
+  void zoomTo(double scale) => _set(scale, _center);
+
+  /// Puts [point] in the middle, without changing the size.
+  void moveTo(Offset point) => _set(scale, point);
+
+  /// The part of a photo of [photoSize] that is shown, or null if that is all
+  /// of it.
+  Rect? visiblePart(Size photoSize) {
+    if (_viewSize.isEmpty || scale <= _fitted * 1.001) return null;
+    final photo = Offset.zero & photoSize;
+    return Rect.fromCenter(
+      center: _center ?? photo.center,
+      width: _viewSize.width / scale,
+      height: _viewSize.height / scale,
+    ).intersect(photo);
+  }
 
   /// Shows the same part as [other].
   void copy(ViewPosition other) => _set(other._scale, other._center);
 
   /// The scale of the view that was drawn last, for zooming from "fit".
   double _fitted = 1;
+  Size _viewSize = Size.zero;
 
   void _set(double? scale, Offset? center) {
     _scale = scale?.clamp(_fitted / 4, max<double>(60, _fitted * 4.0));
@@ -239,7 +260,9 @@ class _PhotoViewState extends State<PhotoView> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       _size = constraints.biggest;
-      _position._fitted = _fit;
+      _position
+        .._fitted = _fit
+        .._viewSize = _size;
       return Semantics(
         image: true,
         label: widget.label,

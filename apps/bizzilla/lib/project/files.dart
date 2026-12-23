@@ -188,7 +188,7 @@ Future<bool> save(BuildContext context, ProjectSession session) async {
     if (title != session.project.title) session.rename(title);
   }
   if (!context.mounted) return false;
-  return _saving(context, () async {
+  return reportSaving(context, () async {
     final target = path ??= await storage.newProjectPath(session.project.title);
     final encoded = await session.encode();
     await writeSafely(target, encoded.bytes);
@@ -199,7 +199,7 @@ Future<bool> save(BuildContext context, ProjectSession session) async {
 
 /// Asks where to save the project, and from then on saves it there.
 Future<bool> saveAs(BuildContext context, ProjectSession session) =>
-    _saving(context, () async {
+    reportSaving(context, () async {
       final path = await _saveWithPicker(session);
       if (path == null) return false;
       // The file's name becomes the project's name.
@@ -212,11 +212,12 @@ Future<bool> saveAs(BuildContext context, ProjectSession session) =>
     });
 
 /// Saves a copy somewhere else. The project itself stays where it is.
-Future<bool> saveCopy(BuildContext context, ProjectSession session) => _saving(
-  context,
-  () async => await _saveWithPicker(session) != null,
-  message: 'Copy saved',
-);
+Future<bool> saveCopy(BuildContext context, ProjectSession session) =>
+    reportSaving(
+      context,
+      () async => await _saveWithPicker(session) != null,
+      message: 'Copy saved',
+    );
 
 Future<String?> _saveWithPicker(ProjectSession session) async {
   final uri = await FilePicker.saveFile(
@@ -230,23 +231,27 @@ Future<String?> _saveWithPicker(ProjectSession session) async {
   return uri.isScheme('file') ? uri.toFilePath() : uri.toString();
 }
 
-Future<bool> _saving(
+/// Saves with [save], and tells the user whether that worked.
+Future<bool> reportSaving(
   BuildContext context,
   Future<bool> Function() save, {
   String message = 'Saved',
+  SnackBarAction? Function()? action,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     final saved = await save();
     if (saved) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
+      messenger.showSnackBar(
+        SnackBar(content: Text(message), action: action?.call()),
+      );
     }
     return saved;
   } catch (error) {
     if (context.mounted) {
       await showMessage(
         context,
-        'The project isn’t saved',
+        'The file isn’t saved',
         error is FileSystemException
             ? 'The file can’t be written. Is there enough space, and are you '
                   'allowed to save there? ${error.osError?.message ?? ''}'

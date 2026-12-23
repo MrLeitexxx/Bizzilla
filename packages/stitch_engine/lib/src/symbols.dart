@@ -1,0 +1,137 @@
+import 'package:bizzilla_format/bizzilla_format.dart';
+
+import 'rgb.dart';
+import 'symbol_data.dart';
+
+/// A shape that stands for a colour on a pattern.
+class StitchSymbol {
+  const StitchSymbol._(this.id, this.character, this.path);
+
+  final String id;
+
+  /// How to write it in the app's symbol font, `BizzillaSymbols.ttf`.
+  final String character;
+
+  /// The outline as SVG path data, in a square of 10 by 10.
+  final String path;
+
+  /// All symbols. The ones that are easiest to tell apart come first.
+  static final List<StitchSymbol> all = List.unmodifiable([
+    for (final (id, code, path) in symbolData)
+      StitchSymbol._(id, String.fromCharCode(code), path),
+  ]);
+
+  /// Whether it's a bare character, without a circle or corners around it.
+  bool get isPlain => character.codeUnitAt(0) < 0xe000;
+
+  static final _byId = {for (final symbol in all) symbol.id: symbol};
+
+  /// The symbol of [color], or null if it has none that this app knows.
+  static StitchSymbol? of(ChartColor color) => _byId[color.symbol?.id];
+
+  ChartSymbol get _forChart => ChartSymbol(id: id, path: path);
+}
+
+/// Makes a pattern that is ready to stitch from a [draft], by giving every
+/// colour a symbol. The most used colours get the plain ones, and among those
+/// the darkest get the first.
+///
+/// Colours that are also in [previous] keep their symbols and threads from
+/// there, and the pattern becomes a new state of that one. Otherwise it gets
+/// a new ID.
+Chart makePattern(Chart draft, {Chart? previous, Fabric? fabric}) {
+  if (draft.palette.length > StitchSymbol.all.length) {
+    throw ArgumentError('There are more colours than symbols');
+  }
+  final before = {
+    for (final color in previous?.palette ?? const <ChartColor>[])
+      if (StitchSymbol.of(color) != null) _key(color): color,
+  };
+  final palette = [
+    for (final color in draft.palette) before[_key(color)] ?? color,
+  ];
+  final symbols = _fill(palette, draft.cells);
+  for (final (i, symbol) in symbols.indexed) {
+    if (StitchSymbol.of(palette[i]) == null) {
+      palette[i] = palette[i].withSymbol(symbol._forChart);
+    }
+  }
+  return draft.copyWith(
+    id: previous?.id ?? newId(),
+    revision: previous?.revision ?? 1,
+    stage: ChartStage.pattern,
+    fabric: fabric ?? previous?.fabric,
+    palette: palette,
+  );
+}
+
+/// The symbol of every colour in [chart]. Those without one that this app
+/// knows, such as from a newer version, get one that isn't used yet.
+List<StitchSymbol> symbolsOf(Chart chart) => _fill(chart.palette, chart.cells);
+
+List<StitchSymbol> _fill(List<ChartColor> palette, List<int> cells) {
+  final symbols = [for (final color in palette) StitchSymbol.of(color)];
+  final used = symbols.toSet();
+  final unused = [
+    for (final symbol in StitchSymbol.all)
+      if (!used.contains(symbol)) symbol,
+  ];
+  final counts = List.filled(palette.length + 1, 0);
+  for (final cell in cells) {
+    counts[cell]++;
+  }
+  final missing = [
+    for (final (i, symbol) in symbols.indexed)
+      if (symbol == null) i,
+  ];
+  missing.sort((a, b) {
+    final byCount = counts[b + 1] - counts[a + 1];
+    return byCount != 0 ? byCount : a - b;
+  });
+  final plainCount = unused.where((symbol) => symbol.isPlain).length;
+  int byDarkness(int a, int b) {
+    int intensity(int i) => Rgb.fromValue(palette[i].color).intensity;
+    final difference = intensity(a) - intensity(b);
+    return difference != 0 ? difference : a - b;
+  }
+
+  final order = [
+    ...missing.take(plainCount).toList()..sort(byDarkness),
+    ...missing.skip(plainCount).toList()..sort(byDarkness),
+  ];
+  for (final (at, i) in order.indexed) {
+    // Only files from elsewhere can have too many colours. Those share one.
+    symbols[i] = at < unused.length ? unused[at] : StitchSymbol.all.last;
+  }
+  return symbols.cast();
+}
+
+/// Gives colour number [index] of the palette another [symbol]. If a second
+/// colour has that symbol already, the two change places.
+Chart changeSymbol(Chart pattern, int index, StitchSymbol symbol) {
+  final palette = [...pattern.palette];
+  final old = palette[index].symbol;
+  final other = palette.indexWhere((c) => c.symbol?.id == symbol.id);
+  if (other >= 0 && old != null) {
+    palette[other] = palette[other].withSymbol(old);
+  }
+  palette[index] = palette[index].withSymbol(symbol._forChart);
+  return pattern.copyWith(palette: palette);
+}
+
+/// Whether two charts have the same colour in every square.
+bool sameStitches(Chart a, Chart b) {
+  if (a.width != b.width || a.height != b.height) return false;
+  // Colours can have different numbers in each chart.
+  List<Object?> keys(Chart chart) => [null, ...chart.palette.map(_key)];
+  final (inA, inB) = (keys(a), keys(b));
+  final numbers = [for (final key in inA) inB.indexOf(key)];
+  for (var i = 0; i < a.cells.length; i++) {
+    if (numbers[a.cells[i]] != b.cells[i]) return false;
+  }
+  return true;
+}
+
+/// What makes two colours the same for a stitcher.
+Object _key(ChartColor color) =>
+    (color.color, color.threads.map((t) => '${t.brand} ${t.code}').join('+'));

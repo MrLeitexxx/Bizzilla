@@ -72,7 +72,7 @@ BizzillaFile project() => BizzillaFile(
           squareSize: 4,
           rule: SquareRule.mostCommon,
           chartId: 'c1',
-          patternIds: ['c2'],
+          patterns: [PatternVersion(number: 1, chartId: 'c2')],
           extra: const {'note': 'x'},
         ),
       ],

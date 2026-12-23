@@ -5,6 +5,7 @@ import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
 import '../project/session.dart';
 import '../project/stitched_size.dart';
+import '../widgets/fabric_picker.dart';
 
 /// Works out the square size for the fabric and finished size that the user
 /// wants. Returns null if they cancel.
@@ -23,11 +24,9 @@ class _SizeCalculator extends StatefulWidget {
 class _SizeCalculatorState extends State<_SizeCalculator> {
   late Fabric _fabric = Fabric.load(widget.session.storage);
   late int _squareSize = widget.session.squareSize;
-  late bool _custom = !_fabric.unit.counts.contains(_fabric.count);
-  late final _count = TextEditingController(text: formatNumber(_fabric.count));
   final _width = TextEditingController();
   final _height = TextEditingController();
-  bool _countIsValid = true;
+  bool _fabricIsValid = true;
 
   int get _photoWidth => widget.session.photo.width;
   int get _photoHeight => widget.session.photo.height;
@@ -42,7 +41,6 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
 
   @override
   void dispose() {
-    _count.dispose();
     _width.dispose();
     _height.dispose();
     super.dispose();
@@ -60,39 +58,21 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
     }
   }
 
-  void _setFabric(Fabric fabric) => setState(() {
+  void _setFabric(Fabric? fabric) => setState(() {
+    _fabricIsValid = fabric != null;
+    if (fabric == null) return;
     _fabric = fabric;
-    _countIsValid = true;
     _showLengths();
   });
 
-  void _setUnit(LengthUnit unit) {
-    if (unit == _fabric.unit) return;
-    _custom = false;
-    _setFabric(Fabric(unit, unit.usualCount));
-  }
-
-  void _setCustomCount(String text) {
-    final count = _parse(text);
-    if (count == null || count <= 0 || count > Fabric.maxCount) {
-      setState(() => _countIsValid = false);
-    } else {
-      _setFabric(Fabric(_fabric.unit, count));
-    }
-  }
-
   void _setLength(TextEditingController field, int pixels) {
-    final length = _parse(field.text);
+    final length = parseNumber(field.text);
     if (length == null || length <= 0) return;
     setState(() {
       _squareSize = _fabric.squareSizeFor(length, pixels);
       _showLengths(except: field);
     });
   }
-
-  /// Many countries write a comma for the decimal point.
-  double? _parse(String text) =>
-      double.tryParse(text.trim().replaceAll(',', '.'));
 
   void _accept() {
     unawaited(_fabric.save(widget.session.storage));
@@ -114,7 +94,6 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
 
   @override
   Widget build(BuildContext context) {
-    final unit = _fabric.unit;
     return AlertDialog(
       title: const Text('Size calculator'),
       scrollable: true,
@@ -125,51 +104,7 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            SegmentedButton<LengthUnit>(
-              segments: const [
-                ButtonSegment(value: LengthUnit.cm, label: Text('cm')),
-                ButtonSegment(value: LengthUnit.inch, label: Text('Inches')),
-              ],
-              selected: {unit},
-              onSelectionChanged: (selected) => _setUnit(selected.single),
-            ),
-            DropdownButtonFormField<double?>(
-              // A new unit has other fabrics.
-              key: ValueKey(unit),
-              initialValue: _custom ? null : _fabric.count,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Fabric'),
-              items: [
-                for (final count in unit.counts)
-                  DropdownMenuItem(
-                    value: count,
-                    child: Text(
-                      '${formatNumber(count)} stitches per ${unit.name}',
-                    ),
-                  ),
-                const DropdownMenuItem(child: Text('Other…')),
-              ],
-              onChanged: (count) {
-                _custom = count == null;
-                _setFabric(Fabric(unit, count ?? _fabric.count));
-                _count.text = formatNumber(_fabric.count);
-              },
-            ),
-            if (_custom)
-              TextField(
-                controller: _count,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: InputDecoration(
-                  labelText: 'Stitches per ${unit.name}',
-                  errorText: _countIsValid
-                      ? null
-                      : 'Enter a number up to '
-                            '${formatNumber(Fabric.maxCount)}',
-                ),
-                onChanged: _setCustomCount,
-              ),
+            FabricPicker(_fabric, onChanged: _setFabric),
             Row(
               spacing: 12,
               children: [
@@ -204,7 +139,7 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
           child: const Text('Cancel'),
         ),
         FilledButton(
-          onPressed: _countIsValid ? _accept : null,
+          onPressed: _fabricIsValid ? _accept : null,
           child: const Text('Use this size'),
         ),
       ],

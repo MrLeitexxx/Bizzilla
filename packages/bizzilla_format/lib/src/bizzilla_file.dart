@@ -47,7 +47,8 @@ class BizzillaFile {
       throw const FormatException('Two charts have the same ID');
     }
     for (final square in colorVersions.expand((c) => c.squareVersions)) {
-      if (![square.chartId, ...square.patternIds].every(ids.contains)) {
+      if (!ids.contains(square.chartId) ||
+          !square.patterns.every((p) => ids.contains(p.chartId))) {
         throw const FormatException('A version refers to a missing chart');
       }
     }

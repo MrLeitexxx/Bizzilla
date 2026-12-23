@@ -11,6 +11,14 @@ import '../widgets/photo_view.dart' show isLowScreen;
 import 'colors_screen.dart';
 import 'compare_screen.dart';
 import 'edit_screen.dart';
+import 'pattern_screen.dart';
+
+const _stages = [
+  (Icons.palette_outlined, 'Colours'),
+  (Icons.compare, 'Compare'),
+  (Icons.edit_outlined, 'Edit'),
+  (Icons.grid_on, 'Pattern'),
+];
 
 enum _MenuItem { saveAs, saveCopy, rename, information }
 
@@ -162,6 +170,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
             const SingleActivator(LogicalKeyboardKey.keyS, control: true):
                 _save,
             if (_stage == 2) ...editShortcuts(_session),
+            if (_stage == 3) ...patternShortcuts(_session),
           },
           child: Focus(
             autofocus: true,
@@ -212,26 +221,20 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         labelType: NavigationRailLabelType.all,
                         selectedIndex: _stage,
                         onDestinationSelected: _goTo,
-                        destinations: const [
-                          NavigationRailDestination(
-                            icon: Icon(Icons.palette_outlined),
-                            label: Text('Colours'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.compare),
-                            label: Text('Compare'),
-                          ),
-                          NavigationRailDestination(
-                            icon: Icon(Icons.edit_outlined),
-                            label: Text('Edit'),
-                          ),
+                        destinations: [
+                          for (final (icon, label) in _stages)
+                            NavigationRailDestination(
+                              icon: Icon(icon),
+                              label: Text(label),
+                            ),
                         ],
                       ),
                     Expanded(
                       child: switch (_stage) {
                         0 => ColorsScreen(_session, onCreated: () => _goTo(1)),
                         1 => CompareScreen(_session),
-                        _ => EditScreen(_session),
+                        2 => EditScreen(_session),
+                        _ => PatternScreen(_session),
                       },
                     ),
                   ],
@@ -243,19 +246,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       height: 64,
                       selectedIndex: _stage,
                       onDestinationSelected: _goTo,
-                      destinations: const [
-                        NavigationDestination(
-                          icon: Icon(Icons.palette_outlined),
-                          label: 'Colours',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.compare),
-                          label: 'Compare',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.edit_outlined),
-                          label: 'Edit',
-                        ),
+                      destinations: [
+                        for (final (icon, label) in _stages)
+                          NavigationDestination(icon: Icon(icon), label: label),
                       ],
                     ),
             ),

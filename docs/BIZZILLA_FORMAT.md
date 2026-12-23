@@ -109,7 +109,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `squareSize` | Width of one stitch, in pixels of the photo |
 | `rule` | `median` or `mostCommon` |
 | `chart` | ID of the chart that holds the user's edits |
-| `patterns` | IDs of charts made from that one |
+| `patterns` | The patterns with symbols made from that chart, each with its own `number` and the ID of its `chart` |
 
 ## history/&lt;id&gt;.json
 

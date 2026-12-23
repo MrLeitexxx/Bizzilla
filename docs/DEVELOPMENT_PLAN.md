@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 to 4 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 to 5 are done for Windows and Android, except two tests by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed), and opening a PDF in Pattern Keeper. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -151,15 +151,15 @@ All are free, open source and GPL-compatible. I checked platforms, licences and 
 
 | Need | Package | Licence |
 |---|---|---|
-| App state | `flutter_riverpod` | MIT |
+| App state | None: Flutter's own `ChangeNotifier` is enough | – |
 | Read photos | Flutter's built-in decoder, with `image` for writing and pixel work | MIT |
 | Create PDFs | `pdf` | Apache 2.0 |
-| Print and preview | `printing` | Apache 2.0 |
+| Print and preview | None: the PDF opens in the system's own viewer, which prints | – |
 | Project file container | `archive` | MIT |
 | OXS and `.xst` files | `xml` | MIT |
 | Open and save dialogs | `file_picker` | MIT |
 | App folders | `path_provider` | BSD-3 |
-| Settings | `shared_preferences` | BSD-3 |
+| Settings | None: a small JSON file | – |
 | File checksums | `crypto` | BSD-3 |
 | Google sign-in | `google_sign_in` on Android; browser sign-in with `url_launcher` on Windows and Linux | BSD-3 |
 | Google Drive transfer | `http` | BSD-3 |
@@ -351,7 +351,8 @@ Ideas to choose from once the original's features are complete:
 
 1. Run the speed test on a real phone.
 2. Open an exported OXS file in a few other programs.
-3. Phase 5, symbols, the pattern view and the PDF.
+3. Open an exported PDF in Pattern Keeper.
+4. Phase 6, Google Drive backup.
 
 ## Sources
 

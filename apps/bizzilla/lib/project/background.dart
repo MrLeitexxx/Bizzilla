@@ -19,7 +19,7 @@ class Canceller {
 /// Runs [work] without blocking the screen. [work] must not refer to anything
 /// that belongs to the screen, so make it in a top-level function.
 Future<T> runInBackground<T>(
-  T Function(OnProgress onProgress) work, {
+  FutureOr<T> Function(OnProgress onProgress) work, {
   OnProgress? onProgress,
   Canceller? canceller,
 }) async {
@@ -73,11 +73,11 @@ class _Failure {
   final StackTrace stack;
 }
 
-void _run<T>((T Function(OnProgress), SendPort) job) {
+Future<void> _run<T>((FutureOr<T> Function(OnProgress), SendPort) job) async {
   final (work, port) = job;
   Object message;
   try {
-    message = _Result<T>(work(port.send));
+    message = _Result<T>(await work(port.send));
   } catch (error, stack) {
     message = _Failure(error, stack);
   }

@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:bizzilla_format/bizzilla_format.dart';
+import 'package:bizzilla_format/bizzilla_format.dart' hide Fabric;
+import 'package:bizzilla_format/bizzilla_format.dart' as format show Fabric;
 import 'package:flutter/foundation.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
@@ -9,13 +10,23 @@ import '../photo.dart';
 import 'background.dart';
 import 'color_choice.dart';
 import 'edit_tools.dart';
+import 'pattern_tools.dart';
 import 'project.dart';
+import 'stitched_size.dart';
 import 'storage.dart';
 
-/// Something that can be shown on the compare screen: the photo, the photo in
-/// fewer colours, or a pattern.
+typedef ChartFabric = format.Fabric;
+
+/// Something that can be shown: the photo, the photo in fewer colours, a
+/// pattern that can be edited, or a finished one with symbols.
 class ProjectImage {
-  const ProjectImage._(this.id, this.label, this.colors, this.pattern);
+  const ProjectImage._(
+    this.id,
+    this.label,
+    this.colors,
+    this.pattern, [
+    this.finished,
+  ]);
 
   static const photo = ProjectImage._('photo', 'Photo', null, null);
 
@@ -37,6 +48,20 @@ class ProjectImage {
         pattern,
       );
 
+  ProjectImage.finished(
+    PhotoColors version,
+    SquaredPattern pattern,
+    FinishedPattern finished,
+  ) : this._(
+        finished.chart.id,
+        '${version.number}.${pattern.number}.${finished.number}: '
+        '${finished.chart.width} × ${finished.chart.height}, '
+        '${finished.chart.palette.length} colours',
+        version,
+        pattern,
+        finished,
+      );
+
   final String id;
   final String label;
 
@@ -45,6 +70,9 @@ class ProjectImage {
 
   /// Null for anything but a pattern.
   final SquaredPattern? pattern;
+
+  /// Null for anything but a finished pattern.
+  final FinishedPattern? finished;
 
   static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
     (null, final brand) => 'all ${brand ?? ''} colours',
@@ -175,10 +203,12 @@ class ProjectSession extends ChangeNotifier {
   SquareRule squareRule = SquareRule.median;
 
   late final tools = EditTools(this);
+  late final patternTools = PatternTools(this);
 
   @override
   void dispose() {
     tools.dispose();
+    patternTools.dispose();
     super.dispose();
   }
 
@@ -303,6 +333,69 @@ class ProjectSession extends ChangeNotifier {
     _changed();
   }
 
+  /// The stitches of [pattern] as they are now, without symbols.
+  Chart draftOf(SquaredPattern pattern) => chartFromEditor(
+    pattern.editor,
+    saved: pattern.saved,
+    id: pattern.id,
+    title: project.title,
+  ).$1;
+
+  /// Makes a pattern with symbols from [pattern] as it is now. Colours that
+  /// are also in [like] get the same symbols. With [replace], that one is
+  /// updated instead of adding another.
+  FinishedPattern finish(
+    SquaredPattern pattern, {
+    FinishedPattern? like,
+    bool replace = false,
+  }) {
+    final chart = makePattern(
+      draftOf(pattern),
+      previous: like?.chart,
+      fabric: _fabric(like?.chart.fabric),
+    );
+    if (like != null && replace) {
+      like.chart = chart;
+      _pictures.remove(chart.id);
+      _changed();
+      return like;
+    }
+    final finished = FinishedPattern(
+      number: nextNumber(pattern.patterns.map((p) => p.number)),
+      chart: like == null ? chart : chart.copyWith(id: newId(), revision: 1),
+    );
+    pattern.patterns.add(finished);
+    _changed();
+    return finished;
+  }
+
+  /// The fabric that the user chose, with everything else from [old].
+  ChartFabric _fabric(ChartFabric? old) => ChartFabric(
+    name: old?.name ?? const ChartFabric().name,
+    countPerInch: Fabric.load(storage).countPerInch,
+    color: old?.color ?? const ChartFabric().color,
+    extra: old?.extra ?? const {},
+  );
+
+  void setFabric(FinishedPattern finished, Fabric fabric) {
+    unawaited(fabric.save(storage));
+    changeChart(
+      finished,
+      finished.chart.copyWith(fabric: _fabric(finished.chart.fabric)),
+    );
+  }
+
+  void changeChart(FinishedPattern finished, Chart chart) {
+    finished.chart = chart;
+    _changed();
+  }
+
+  void removeFinished(ProjectImage image) {
+    project.removeFinished(image.colors!, image.pattern!, image.finished!);
+    _pictures.remove(image.id);
+    _changed();
+  }
+
   void remove(ProjectImage image) {
     final version = image.colors;
     if (version == null) return;
@@ -359,6 +452,17 @@ class ProjectSession extends ChangeNotifier {
   }
 
   Future<ui.Image> _makePicture(ProjectImage image) async {
+    if (image.finished?.chart case final chart?) {
+      final colors = [
+        Rgb.fromValue(chart.fabric.color),
+        for (final color in chart.palette) Rgb.fromValue(color.color),
+      ];
+      return pictureFromRgba(
+        chart.width,
+        chart.height,
+        toRgba(chart.cells.length, (i) => colors[chart.cells[i]]),
+      );
+    }
     if (image.pattern case final pattern?) {
       final stitches = pattern.editor.pattern;
       return pictureFromRgba(

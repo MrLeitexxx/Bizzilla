@@ -159,15 +159,24 @@ class Chart {
     return same ? now : withRevision(saved.revision + 1);
   }
 
-  Chart withRevision(int revision) => Chart(
-    id: id,
-    revision: revision,
-    title: title,
-    stage: stage,
+  Chart withRevision(int revision) => copyWith(revision: revision);
+
+  Chart copyWith({
+    String? id,
+    int? revision,
+    String? title,
+    ChartStage? stage,
+    Fabric? fabric,
+    List<ChartColor>? palette,
+  }) => Chart(
+    id: id ?? this.id,
+    revision: revision ?? this.revision,
+    title: title ?? this.title,
+    stage: stage ?? this.stage,
     width: width,
     height: height,
-    fabric: fabric,
-    palette: palette,
+    fabric: fabric ?? this.fabric,
+    palette: palette ?? this.palette,
     cells: cells,
     partStitches: partStitches,
     backstitches: backstitches,
@@ -250,6 +259,9 @@ class ChartColor {
   final List<ChartThread> threads;
   final ChartSymbol? symbol;
   final Map<String, Object?> extra;
+
+  ChartColor withSymbol(ChartSymbol symbol) =>
+      ChartColor(color: color, threads: threads, symbol: symbol, extra: extra);
 
   Map<String, Object?> toJson() => {
     ...extra,

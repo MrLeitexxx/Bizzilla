@@ -1,0 +1,77 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      # From the app's folder, or the tests can't find the app's assets.
+      - run: flutter test
+        working-directory: apps/bizzilla
+      - run: dart test packages/stitch_engine packages/bizzilla_format
+
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            os: windows-latest
+            command: flutter build windows --release
+            output: apps/bizzilla/build/windows/x64/runner/Release
+          - target: linux
+            os: ubuntu-latest
+            command: flutter build linux --release
+            output: apps/bizzilla/build/linux/x64/release/bundle
+          - target: android
+            os: ubuntu-latest
+            command: flutter build apk --debug
+            output: apps/bizzilla/build/app/outputs/flutter-apk/app-debug.apk
+    steps:
+      - uses: actions/checkout@v7
+      - if: matrix.target == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - if: matrix.target == 'android'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: ${{ matrix.command }}
+        working-directory: apps/bizzilla
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bizzilla-${{ matrix.target }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+          retention-days: 7

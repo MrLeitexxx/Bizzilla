@@ -1,0 +1,12 @@
+name: stitch_engine
+description: Colour matching, squaring and editing for cross stitch patterns. No screen code.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.3
+
+resolution: workspace
+
+dev_dependencies:
+  test: ^1.25.6

@@ -1,0 +1,12 @@
+name: bizzilla_format
+description: Reads and writes cross stitch pattern files. No screen code.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.3
+
+resolution: workspace
+
+dev_dependencies:
+  test: ^1.25.6

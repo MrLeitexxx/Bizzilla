@@ -1,0 +1,17 @@
+# Local test projects. They contain copyrighted artwork, so they must not be published.
+/docs/examples/
+
+# Tools and builds
+.dart_tool/
+.flutter-plugins-dependencies
+.idea/
+*.iml
+*.log
+build/
+coverage/
+
+# Keys and client IDs
+key.properties
+*.jks
+*.keystore
+/config/google.json

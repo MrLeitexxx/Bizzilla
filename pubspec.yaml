@@ -1,0 +1,14 @@
+# Ties the app and its packages together: one `flutter pub get` covers all.
+name: bizzilla_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+
+workspace:
+  - apps/bizzilla
+  - packages/bizzilla_format
+  - packages/stitch_engine
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

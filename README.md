@@ -1,0 +1,40 @@
+# Bizzilla
+
+Turns photos into cross stitch patterns, on Windows, Android and Linux. Works offline.
+
+*Bizzilla* is Maltese for lace. The app is a modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.
+
+**Status:** early development. There is nothing to use yet. See the [development plan](docs/DEVELOPMENT_PLAN.md).
+
+## Building
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50.3 or later, with the tools for the system you build for.
+
+```
+flutter pub get
+cd apps/bizzilla
+flutter run
+```
+
+Before sending a change, run these from the main folder:
+
+```
+dart format .
+flutter analyze
+dart test packages/stitch_engine packages/bizzilla_format
+cd apps/bizzilla
+flutter test
+```
+
+## Structure
+
+| Folder | Contents |
+|---|---|
+| `apps/bizzilla` | The app |
+| `packages/stitch_engine` | Colour matching, squaring and editing |
+| `packages/bizzilla_format` | Pattern files |
+| `docs` | Plan and [file format research](docs/FILE_FORMATS.md) |
+
+## Licence
+
+GNU General Public License, version 3 or later. See [LICENSE](LICENSE) and [CREDITS.md](CREDITS.md).

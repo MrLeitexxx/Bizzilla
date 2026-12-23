@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 and 1 are done for Windows and Android, except the phase 1 speed test on a phone. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 and 1 are done for Windows and Android, except the phase 1 speed test on a real phone. An emulator passed, but it runs at the PC's speed. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 
@@ -345,8 +345,8 @@ Ideas to choose from once the original's features are complete:
 
 ## 11. Next step
 
-1. Run the speed test on your phone, to finish phase 1.
-2. Start phase 2, the save file.
+1. Start phase 2, the save file.
+2. Run the speed test on a real phone before phase 3, when the first screens use the engine.
 
 ## Sources
 

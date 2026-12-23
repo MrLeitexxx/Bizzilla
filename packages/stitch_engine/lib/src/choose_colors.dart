@@ -72,20 +72,18 @@ List<Rgb> _choose(
     areaCounts[area] = (areaCounts[area] ?? 0) + counts[i];
   }
 
-  // Each number holds a score, then the colour's position. Sorting them is
-  // much faster than sorting objects. The order of equal scores is arbitrary
-  // in Cstitch. Here it's fixed, so a photo always gives the same colours.
-  final sorted = Int64List(colors.length);
+  final scores = Uint32List(colors.length);
   for (var i = 0; i < colors.length; i++) {
-    sorted[i] = -(counts[i] + areaCounts[areas[i]]!) << 24 | i;
+    scores[i] = counts[i] + areaCounts[areas[i]]!;
   }
-  sorted.sort();
+  // The order of equal scores is arbitrary in Cstitch. Here it's fixed, so a
+  // photo always gives the same colours.
+  final order = _highestFirst(scores);
 
-  final middle = -(sorted[sorted.length ~/ 2] >> 24);
+  final middle = scores[order[order.length ~/ 2]];
   final ranked = <({Rgb color, int score})>[];
   final seen = <Rgb>{};
-  for (final entry in sorted) {
-    final at = entry & 0xffffff;
+  for (final at in order) {
     final color = switch (threads) {
       null => Rgb.fromValue(colors[at]),
       _ when threads == ThreadList.dmc => Rgb.fromValue(areas[at]),
@@ -93,7 +91,7 @@ List<Rgb> _choose(
     };
     // Many colours lead to the same thread. Only the best score matters.
     if (threads == null || seen.add(color)) {
-      ranked.add((color: color, score: -(entry >> 24)));
+      ranked.add((color: color, score: scores[at]));
     }
   }
 
@@ -136,4 +134,30 @@ List<Rgb> _choose(
     }
   }
   return chosen;
+}
+
+/// The positions of [scores] from high to low. Equal scores keep their order.
+///
+/// A radix sort: it needs no numbers above 32 bits, which are slow on Android.
+Uint32List _highestFirst(Uint32List scores) {
+  const digits = 1 << 11;
+  var from = Uint32List(scores.length), to = Uint32List(scores.length);
+  for (var i = 0; i < from.length; i++) {
+    from[i] = i;
+  }
+  for (var shift = 0; shift < 32; shift += 11) {
+    int digit(int i) => digits - 1 - (scores[i] >> shift & (digits - 1));
+    final next = Uint32List(digits + 1);
+    for (final i in from) {
+      next[digit(i) + 1]++;
+    }
+    for (var d = 0; d < digits; d++) {
+      next[d + 1] += next[d];
+    }
+    for (final i in from) {
+      to[next[digit(i)]++] = i;
+    }
+    (from, to) = (to, from);
+  }
+  return from;
 }

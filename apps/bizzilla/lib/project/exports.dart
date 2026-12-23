@@ -131,14 +131,11 @@ Future<bool> _save(
       windowsOptions: WindowsOptions(saveExtensions: [extension]),
     );
     return saved != null;
-  }, action: () => _openAction(saved!));
+  }, open: () => _openAction(saved!));
 }
 
 /// Offers to open the file, where that is possible.
-SnackBarAction? _openAction(Uri file) =>
+VoidCallback? _openAction(Uri file) =>
     Platform.isWindows && file.isScheme('file')
-    ? SnackBarAction(
-        label: texts.open,
-        onPressed: () => unawaited(launchUrl(file)),
-      )
+    ? () => unawaited(launchUrl(file))
     : null;

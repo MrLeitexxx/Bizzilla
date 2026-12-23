@@ -257,10 +257,6 @@ class _EditScreenState extends State<EditScreen> {
               value: _chooseGridColor,
               child: Text(texts.gridColorMenu),
             ),
-            PopupMenuItem(
-              value: _replaceRare,
-              child: Text(texts.replaceRareMenu),
-            ),
           ],
         ),
       ],
@@ -424,6 +420,7 @@ class _EditScreenState extends State<EditScreen> {
           _detailControls()
         else
           _colorControls(),
+        if (!wide && _tools.tool != EditTool.detail) _rareButton(),
         if (wide) ...[
           ZoomButtons(_position),
           IconButton(
@@ -446,6 +443,11 @@ class _EditScreenState extends State<EditScreen> {
         ),
       ],
     ),
+  );
+
+  Widget _rareButton() => OutlinedButton(
+    onPressed: _replaceRare,
+    child: Text(texts.replaceRareMenu),
   );
 
   Widget _colorControls() => Wrap(
@@ -540,6 +542,10 @@ class _EditScreenState extends State<EditScreen> {
         Padding(
           padding: const EdgeInsets.all(12),
           child: Text(texts.colorCount(colors.length)),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: _rareButton(),
         ),
         Expanded(
           child: Material(

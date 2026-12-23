@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bizzilla/project/edit_tools.dart';
 import 'package:bizzilla/project/session.dart';
+import 'package:bizzilla/widgets/color_names.dart';
 import 'package:bizzilla/widgets/photo_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -165,7 +166,7 @@ void main() {
     expect(tools.pattern.cells, before);
 
     // The chooser then offers the photo's colours in that square.
-    await tester.tap(find.byType(OutlinedButton));
+    await tester.tap(find.text(describeColor(tools.color)).last);
     await tester.pumpAndSettle();
     expect(find.text('This square in the photo'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
@@ -208,8 +209,6 @@ void main() {
       session.editPattern(tools.image!, (editor) => editor.paint([0, 1], _red));
     });
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.byTooltip('Pattern options'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Replace rare colours…'));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 stitches, becomes'), findsWidgets);

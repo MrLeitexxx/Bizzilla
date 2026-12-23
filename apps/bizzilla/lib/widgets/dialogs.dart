@@ -135,3 +135,53 @@ Future<T?> withProgress<T extends Object>(
   }
   return result;
 }
+
+/// Shows [message] at the bottom for a moment, or until the user presses
+/// anywhere else. With [onOpen] it stays for longer, and has a button for that.
+void showNotice(
+  ScaffoldMessengerState messenger,
+  String message, {
+  VoidCallback? onOpen,
+}) {
+  messenger
+    ..removeCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        duration: Duration(seconds: onOpen == null ? 4 : 10),
+        padding: EdgeInsets.zero,
+        content: TapRegion(
+          onTapOutside: (_) => messenger.hideCurrentSnackBar(),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: messenger.hideCurrentSnackBar,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(message)),
+                    if (onOpen != null)
+                      Builder(
+                        builder: (context) => TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .inversePrimary,
+                          ),
+                          onPressed: () {
+                            messenger.hideCurrentSnackBar();
+                            onOpen();
+                          },
+                          child: Text(texts.open),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+}

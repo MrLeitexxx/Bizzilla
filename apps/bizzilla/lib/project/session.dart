@@ -210,6 +210,23 @@ class ProjectSession extends ChangeNotifier {
   int squareSize = 6;
   SquareRule squareRule = SquareRule.median;
 
+  bool _editSeen = false;
+
+  /// Call when the user goes to the edit step.
+  void openedEdit() => _editSeen = true;
+
+  /// How many of the four steps can be opened. Each needs what the one before
+  /// it makes, and the user passes through Edit once before the pattern.
+  int get openSteps {
+    final all = images;
+    final patterns = [for (final image in all) ?image.pattern];
+    if (patterns.isEmpty) return all.length > 1 ? 2 : 1;
+    final edited = patterns.any(
+      (p) => p.patterns.isNotEmpty || p.editor.canUndo || p.editor.canRedo,
+    );
+    return _editSeen || edited ? 4 : 3;
+  }
+
   late final tools = EditTools(this);
   late final patternTools = PatternTools(this);
 

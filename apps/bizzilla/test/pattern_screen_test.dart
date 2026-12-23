@@ -29,6 +29,9 @@ Future<ProjectSession> _show(
 }) async {
   final session = (await tester.runAsync(_session))!;
   await showProject(tester, session, size: size);
+  // The pattern can only be opened after Edit.
+  await tester.tap(find.text('Edit').last);
+  await waitUntil(tester, () => find.byType(PhotoView).evaluate().isNotEmpty);
   await tester.tap(find.text('Pattern').last);
   await waitUntil(tester, () => find.byType(PhotoView).evaluate().isNotEmpty);
   addTearDown(() => session.storage.autosave.discard(session.project.id));

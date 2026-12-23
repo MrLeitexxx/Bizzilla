@@ -118,11 +118,26 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   void _goTo(int stage) {
-    if (stage == _stage) return;
+    if (stage == _stage || !_isOpen(stage)) return;
+    if (stage == 2) _session.openedEdit();
     setState(() {
       _stage = stage;
       _controls = Stage();
     });
+  }
+
+  /// Whether the user can go to [stage]. The current one stays open, even if
+  /// the user deletes what it needs.
+  bool _isOpen(int stage) => stage < _session.openSteps || stage == _stage;
+
+  /// Says what to do before [stage] can be opened, or null if it can be.
+  String? _toDoFirst(int stage) {
+    if (_isOpen(stage)) return null;
+    return switch (_session.openSteps) {
+      1 => texts.colorsFirst,
+      2 => texts.patternFirst,
+      _ => texts.editFirst,
+    };
   }
 
   void _showHelp() =>
@@ -291,8 +306,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                         selectedIndex: _stage,
                         onDestinationSelected: _goTo,
                         destinations: [
-                          for (final (icon, label) in _stages)
+                          for (final (i, (icon, label)) in _stages.indexed)
                             NavigationRailDestination(
+                              disabled: !_isOpen(i),
                               icon: Icon(icon),
                               label: Text(label),
                             ),
@@ -320,8 +336,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       selectedIndex: _stage,
                       onDestinationSelected: _goTo,
                       destinations: [
-                        for (final (icon, label) in _stages)
-                          NavigationDestination(icon: Icon(icon), label: label),
+                        for (final (i, (icon, label)) in _stages.indexed)
+                          NavigationDestination(
+                            enabled: _isOpen(i),
+                            tooltip: _toDoFirst(i),
+                            icon: Icon(icon),
+                            label: label,
+                          ),
                       ],
                     ),
             ),

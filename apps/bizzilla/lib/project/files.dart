@@ -274,15 +274,13 @@ Future<bool> reportSaving(
   BuildContext context,
   Future<bool> Function() save, {
   String? message,
-  SnackBarAction? Function()? action,
+  VoidCallback? Function()? open,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     final saved = await save();
     if (saved) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(message ?? texts.saved), action: action?.call()),
-      );
+      showNotice(messenger, message ?? texts.saved, onOpen: open?.call());
     }
     return saved;
   } catch (error) {

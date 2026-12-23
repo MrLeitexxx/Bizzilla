@@ -1264,4 +1264,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get editFirst =>
       'Go to Edit first. You can leave the pattern as it is.';
+
+  @override
+  String get website => 'Website';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get sourceCode => 'Source code';
 }

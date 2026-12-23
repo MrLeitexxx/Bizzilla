@@ -347,5 +347,8 @@
   "skeinCount": "{count, plural, =1{circa 1 matassina} other{circa {count} matassine}}",
   "photoDiffersTitle": "Controlla i colori",
   "photoDiffers": "Questo dispositivo legge la foto in modo leggermente diverso da quello in cui Cstitch ha creato il progetto. Alcuni punti possono avere un colore diverso da prima.",
-  "editFirst": "Vai prima a Modifica. Puoi lasciare lo schema com’è."
+  "editFirst": "Vai prima a Modifica. Puoi lasciare lo schema com’è.",
+  "website": "Sito web",
+  "privacyPolicy": "Informativa sulla privacy",
+  "sourceCode": "Codice sorgente"
 }

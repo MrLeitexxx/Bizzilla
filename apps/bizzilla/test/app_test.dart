@@ -18,6 +18,8 @@ void main() {
 
     expect(find.textContaining('Cstitch by Tom Klein'), findsOneWidget);
     expect(find.textContaining('GNU GPL, version 3 or later'), findsOneWidget);
+    expect(find.text('Source code'), findsOneWidget);
+    expect(find.text('Privacy policy'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

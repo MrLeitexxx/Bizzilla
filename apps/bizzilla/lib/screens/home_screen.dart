@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../backup/backup.dart';
@@ -320,6 +321,24 @@ class _HomeScreenState extends State<HomeScreen> {
     context: context,
     applicationName: appName,
     applicationLegalese: texts.legalese,
-    children: [SizedBox(height: 16), Text(texts.credits(appName))],
+    children: [
+      const SizedBox(height: 16),
+      Text(texts.credits(appName)),
+      const SizedBox(height: 8),
+      for (final (label, url) in [
+        (texts.website, websiteUrl),
+        (texts.privacyPolicy, privacyUrl),
+        (texts.sourceCode, sourceUrl),
+      ])
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton(
+            onPressed: () => unawaited(
+              launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+            ),
+            child: Text(label),
+          ),
+        ),
+    ],
   );
 }

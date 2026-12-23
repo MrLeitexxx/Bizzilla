@@ -814,5 +814,8 @@
   },
   "photoDiffersTitle": "Please check the colours",
   "photoDiffers": "This device reads the photo slightly differently from the one where Cstitch made the project. A few stitches may have another colour than before.",
-  "editFirst": "Go to Edit first. You can leave the pattern as it is."
+  "editFirst": "Go to Edit first. You can leave the pattern as it is.",
+  "website": "Website",
+  "privacyPolicy": "Privacy policy",
+  "sourceCode": "Source code"
 }

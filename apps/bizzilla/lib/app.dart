@@ -8,6 +8,10 @@ import 'screens/home_screen.dart';
 /// The app's name. Screens use this, so that it is easy to change.
 const appName = 'Bizzilla';
 
+const websiteUrl = 'https://mrleitexxx.github.io/Bizzilla-site/';
+const privacyUrl = '${websiteUrl}privacy.html';
+const sourceUrl = 'https://github.com/MrLeitexxx/Bizzilla';
+
 class BizzillaApp extends StatefulWidget {
   const BizzillaApp({super.key, required this.storage, this.backup});
 

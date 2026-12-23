@@ -27,12 +27,13 @@ The Android build needs `apps/bizzilla/android/key.properties` and the key it re
 
 - [x] The app has its own icon (`python branding/render.py` makes all sizes).
 - [x] Name check on 23 December 2026: a web search found no app or trademark called Bizzilla. Two US trademarks for "Bizilla", for business software, have lapsed. This is not legal advice.
-- [ ] Contact address: replace `CONTACT_EMAIL` in `website/privacy.html`.
+- [x] Contact address in the privacy policy.
 - [ ] Make the release key, and back it up.
 - [ ] Register its fingerprint with Google ([GOOGLE_SETUP.md](GOOGLE_SETUP.md#for-the-first-release)). Without it, backup fails in the released Android app.
-- [ ] Put the code and website on GitHub. Check first that no picture in the repository is copyrighted.
-- [ ] Add links to the website and the source code to About. The licence requires that people can get the source.
-- [ ] In the Google console, fill in the home page and privacy policy, and publish the app. Until then only test users can sign in.
+- [ ] Put the code in [Bizzilla](https://github.com/MrLeitexxx/Bizzilla).
+- [ ] Put the contents of `website/` in [Bizzilla-site](https://github.com/MrLeitexxx/Bizzilla-site), and turn on GitHub Pages there (**Settings → Pages → Deploy from a branch → main**). The address becomes https://mrleitexxx.github.io/Bizzilla-site/
+- [x] About links to the website, privacy policy and source code. The licence requires that people can get the source.
+- [ ] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.
 - [ ] Try the release versions: a new project from photo to PDF, backup, and restoring on another device.
 - [ ] Open an OXS file in another program, and try a real phone.
 - [ ] A native speaker reads the Italian.

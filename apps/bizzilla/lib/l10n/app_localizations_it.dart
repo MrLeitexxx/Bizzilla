@@ -1268,4 +1268,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get editFirst =>
       'Vai prima a Modifica. Puoi lasciare lo schema com’è.';
+
+  @override
+  String get website => 'Sito web';
+
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
+
+  @override
+  String get sourceCode => 'Codice sorgente';
 }

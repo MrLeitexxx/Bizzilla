@@ -2187,6 +2187,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to Edit first. You can leave the pattern as it is.'**
   String get editFirst;
+
+  /// No description provided for @website.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get website;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
 }
 
 class _AppLocalizationsDelegate

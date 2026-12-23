@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 to 5 are done for Windows and Android, and phase 6 is built but not yet tried with a real Google account. Still to test by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed), opening a PDF in Pattern Keeper, and backing up to Google Drive. Linux is on hold, and its build has not been tried yet.
+Status: approved 23 December 2026. Phases 0 to 6 are done for Windows and Android. Still to test by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed) and opening a PDF in Pattern Keeper. Linux is on hold, and its build has not been tried yet.
 
 ## 1. The plan in brief
 

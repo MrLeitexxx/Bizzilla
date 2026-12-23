@@ -48,7 +48,7 @@ Future<String> _check() async {
       photo,
       version,
       version.squareVersions.singleWhere((s) => s.squareSize == 4),
-    ).pattern;
+    ).editor.pattern;
     final expected = Uint16List.sublistView(symbols);
     final pairs = {
       for (var i = 0; i < expected.length; i++) (expected[i], pattern.cells[i]),

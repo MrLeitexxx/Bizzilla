@@ -136,18 +136,13 @@ class CstitchSquareVersion {
     this.squareSize,
     this.edits,
     this.undoneEdits,
+    this.patterns,
   );
 
   factory CstitchSquareVersion._parse(XmlElement e) {
     final squareSize = _int(e, 'square_dimension');
     if (squareSize < 1) throw FormatException('Bad square size $squareSize');
     final history = e.getElement('history');
-    List<CstitchEdit> edits(String name) => [
-      for (final item
-          in history?.getElement(name)?.findElements('history_item') ??
-              const <XmlElement>[])
-        CstitchEdit._parse(item, squareSize),
-    ];
     return CstitchSquareVersion._(
       _int(e, 'index'),
       _text(e, 'hidden') == 'true',
@@ -157,8 +152,12 @@ class CstitchSquareVersion {
         final other => throw FormatException('Unknown method "$other"'),
       },
       squareSize,
-      edits('backward_history'),
-      edits('forward_history'),
+      _edits(history, 'backward_history', squareSize),
+      _edits(history, 'forward_history', squareSize),
+      [
+        for (final pattern in e.findAllElements('pattern_window_image'))
+          CstitchPattern._parse(pattern, squareSize),
+      ],
     );
   }
 
@@ -174,6 +173,37 @@ class CstitchSquareVersion {
 
   /// Changes that were undone and can be redone, starting with the next.
   final List<CstitchEdit> undoneEdits;
+
+  /// The patterns with symbols that were made from this.
+  final List<CstitchPattern> patterns;
+}
+
+/// A pattern with symbols, ready to stitch.
+class CstitchPattern {
+  CstitchPattern._(this.index, this.edits, this.symbolChanges);
+
+  factory CstitchPattern._parse(XmlElement e, int squareSize) =>
+      CstitchPattern._(
+        _int(e, 'index'),
+        _edits(e.getElement('square_history'), 'backward_history', squareSize),
+        [
+          for (final item in _items(
+            e.getElement('symbol_history'),
+            'backward_history',
+          ))
+            if (_match(_symbolChange, item.innerText.trim()) case final m)
+              (color: _color(m[1]!), to: int.parse(m[2]!)),
+        ],
+      );
+
+  final int index;
+
+  /// The changes to the stitches before this pattern was made, oldest first.
+  final List<CstitchEdit> edits;
+
+  /// The colours that the user gave another symbol, oldest first. Symbols are
+  /// numbers in Cstitch's own list.
+  final List<({int color, int to})> symbolChanges;
 }
 
 /// A thread or free colour. [maker] is `d` for DMC, `a` for Anchor and `v` for
@@ -246,6 +276,7 @@ final _historyPixel = RegExp(
   r'^\{\[\((\d+),(\d+)\)\.\(\d+,\d+,\d+\)\]:(\(\d+,\d+,\d+\)):(?:true|false)\}$',
 );
 final _colorChange = RegExp(r'^\{\([\d,]+\):(\([\d,]+\)):([^:]*)\}$');
+final _symbolChange = RegExp(r'^\[(\([\d,]+\)),\d+,(\d+)\]$');
 final _point = RegExp(r'^\((\d+),(\d+)\)$');
 final _rgb = RegExp(r'^\((\d{1,3}),(\d{1,3}),(\d{1,3})\)$');
 
@@ -260,6 +291,14 @@ int _find(Uint8List bytes, List<int> part) {
   }
   return -1;
 }
+
+Iterable<XmlElement> _items(XmlElement? history, String name) =>
+    history?.getElement(name)?.findElements('history_item') ?? const [];
+
+List<CstitchEdit> _edits(XmlElement? history, String name, int squareSize) => [
+  for (final item in _items(history, name))
+    CstitchEdit._parse(item, squareSize),
+];
 
 String _text(XmlElement e, String name) =>
     e.getElement(name)?.innerText.trim() ?? '';

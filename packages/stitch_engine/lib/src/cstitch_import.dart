@@ -1,20 +1,28 @@
 import 'package:bizzilla_format/bizzilla_format.dart';
 
+import 'chart_convert.dart';
 import 'match_colors.dart';
 import 'pattern.dart';
 import 'pattern_editor.dart';
 import 'rgb.dart';
 import 'rgb_image.dart';
 import 'square.dart';
+import 'symbols.dart';
 import 'threads.dart';
 
-/// Remakes one pattern of a Cstitch project, with its undo history.
+/// A Cstitch pattern before and after adding symbols. [finished] holds one
+/// chart for each of [CstitchSquareVersion.patterns], or null if that has too
+/// many colours.
+typedef RebuiltPattern = ({PatternEditor editor, List<Chart?> finished});
+
+/// Remakes one pattern of a Cstitch project, with its undo history and the
+/// symbols the user chose.
 ///
 /// [photo] is the project's photo. Its colours must be exactly as stored,
 /// without rotation or colour correction. If the number of colours differs
 /// from [CstitchProject.photoColorCount], it was read differently and some
 /// stitches may get another colour.
-PatternEditor rebuildCstitchPattern(
+RebuiltPattern rebuildCstitchPattern(
   CstitchProject project,
   RgbImage photo,
   CstitchColorVersion colorVersion,
@@ -41,7 +49,6 @@ PatternEditor rebuildCstitchPattern(
     onProgress: (p) => onProgress?.call(0.5 + p / 2),
   );
 
-  final editor = PatternEditor(pattern);
   StitchColor colorOf(CstitchColor c) {
     final color = Rgb.fromValue(c.color);
     return StitchColor(color, switch (c.maker) {
@@ -56,7 +63,7 @@ PatternEditor rebuildCstitchPattern(
     });
   }
 
-  bool replay(CstitchEdit edit) {
+  bool replay(PatternEditor editor, CstitchEdit edit) {
     final colors = <int, StitchColor>{};
     for (final change in edit.changes) {
       final color = colorOf(change.to);
@@ -70,12 +77,63 @@ PatternEditor rebuildCstitchPattern(
     return editor.paintEach(colors);
   }
 
-  squareVersion.edits.forEach(replay);
-  final undone = squareVersion.undoneEdits.where(replay).length;
+  final finished = [
+    for (final made in squareVersion.patterns)
+      () {
+        // It stays as it was when it was made, whatever changed since.
+        final editor = PatternEditor(pattern.copy());
+        for (final edit in made.edits) {
+          replay(editor, edit);
+        }
+        final (chart, _) = chartFromEditor(editor);
+        return chart.palette.length > StitchSymbol.all.length
+            ? null
+            : makePattern(_withSymbols(chart, made.symbolChanges));
+      }(),
+  ];
+
+  final editor = PatternEditor(pattern);
+  for (final edit in squareVersion.edits) {
+    replay(editor, edit);
+  }
+  final undone = squareVersion.undoneEdits
+      .where((edit) => replay(editor, edit))
+      .length;
   for (var i = 0; i < undone; i++) {
     editor.undo();
   }
-  return editor;
+  return (editor: editor, finished: finished);
+}
+
+/// Gives the colours of [chart] the symbols that they had in Cstitch: in the
+/// order of its list, starting with the darkest colour, and then as the user
+/// changed them. The list depends on the fonts of the computer it ran on, but
+/// with recent Windows versions it's complete.
+///
+/// Colours whose symbol this app lacks, or that another has, don't get one.
+Chart _withSymbols(Chart chart, List<({int color, int to})> changes) {
+  final order = List.of(chart.palette)
+    ..sort((a, b) {
+      final (x, y) = (Rgb.fromValue(a.color), Rgb.fromValue(b.color));
+      if (x.intensity != y.intensity) return x.intensity - y.intensity;
+      return x.r != y.r ? x.r - y.r : x.g - y.g;
+    });
+  final symbols = {for (final (i, color) in order.indexed) color.color: i};
+  for (final change in changes) {
+    if (symbols.containsKey(change.color)) symbols[change.color] = change.to;
+  }
+  final used = <StitchSymbol>{};
+  return chart.copyWith(
+    palette: [
+      for (final color in chart.palette)
+        switch (StitchSymbol.ofCstitch(symbols[color.color]!)) {
+          final symbol? when used.add(symbol) => color.withSymbol(
+            symbol.forChart,
+          ),
+          _ => color,
+        },
+    ],
+  );
 }
 
 /// The colours that [version] was matched with, in Cstitch's own order.

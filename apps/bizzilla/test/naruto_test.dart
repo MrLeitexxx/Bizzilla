@@ -28,12 +28,13 @@ void main() {
       expect(photo.countColors(), p.photoColorCount);
 
       final colors = p.colorVersions.single;
-      final pattern = rebuildCstitchPattern(
+      final rebuilt = rebuildCstitchPattern(
         p,
         photo,
         colors,
         colors.squareVersions.singleWhere((s) => s.squareSize == 4),
-      ).pattern;
+      );
+      final pattern = rebuilt.editor.pattern;
       expect((pattern.width, pattern.height), (480, 270));
       expect(pattern.stitchCounts(), hasLength(294));
 
@@ -47,6 +48,42 @@ void main() {
       expect(pairs, hasLength(294));
       expect({for (final (symbol, _) in pairs) symbol}, hasLength(294));
       expect({for (final (_, color) in pairs) color}, hasLength(294));
+
+      // Some symbols from each page of the list in that PDF.
+      final finished = rebuilt.finished.single!;
+      expect(sameStitches(chartFromEditor(rebuilt.editor).$1, finished), true);
+      final ids = {
+        for (final color in finished.palette)
+          color.threads.single.code: color.symbol!.id,
+      };
+      expect(ids.values.toSet(), hasLength(294));
+      expect(
+        {
+          for (final code in [
+            '3371', '779', '975', '919', '3834', '221', '777', '367', //
+            '730', '321', '645',
+          ])
+            code: ids[code],
+        },
+        {
+          '3371': '25a1', '779': '2605', '975': '2606', '919': '260d', //
+          '3834': '27c2', '221': '27c8', '777': '2200', '367': '2296',
+          '730': '22a2', '321': '22a3', '645': '22a5',
+        },
+      );
+      final counts = pattern.stitchCounts();
+      String symbolOf(int count) =>
+          ids[counts.entries
+              .singleWhere((e) => e.value == count)
+              .key
+              .thread!
+              .code]!;
+      expect(
+        [
+          for (final n in [4076, 702, 3765, 4123, 2058, 268]) symbolOf(n),
+        ],
+        ['22c9', '0040', '0073', '278a', '25b2-ring', '260d-ring'],
+      );
 
       // Save it, open it again, and export it.
       final (chart, history) = chartFromEditor(PatternEditor(pattern));

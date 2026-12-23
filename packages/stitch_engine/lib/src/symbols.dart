@@ -15,22 +15,41 @@ class StitchSymbol {
   /// The outline as SVG path data, in a square of 10 by 10.
   final String path;
 
-  /// All symbols. The ones that are easiest to tell apart come first.
-  static final List<StitchSymbol> all = List.unmodifiable([
-    for (final (id, code, path) in symbolData)
-      StitchSymbol._(id, String.fromCharCode(code), path),
-  ]);
+  /// The symbols to choose from. The ones that are easiest to tell apart come
+  /// first.
+  static final all = List<StitchSymbol>.unmodifiable(symbolData.map(_read));
+
+  static StitchSymbol _read((String, int, String) data) =>
+      StitchSymbol._(data.$1, String.fromCharCode(data.$2), data.$3);
 
   /// Whether it's a bare character, without a circle or corners around it.
   bool get isPlain => character.codeUnitAt(0) < 0xe000;
 
-  static final _byId = {for (final symbol in all) symbol.id: symbol};
+  static final _byId = {
+    for (final symbol in all.followedBy(cstitchSymbolData.map(_read)))
+      symbol.id: symbol,
+  };
+
+  /// Symbol number [index] of Cstitch. Null if it's a blank square, or one of
+  /// the few that this app lacks.
+  static StitchSymbol? ofCstitch(int index) {
+    final id = cstitchSymbols[index % cstitchSymbols.length];
+    return switch (index ~/ cstitchSymbols.length) {
+      0 => _byId[id],
+      1 => _byId['$id-ring'],
+      2 => _byId['$id-corners'],
+      _ => null,
+    };
+  }
 
   /// The symbol of [color], or null if it has none that this app knows.
   static StitchSymbol? of(ChartColor color) => _byId[color.symbol?.id];
 
-  ChartSymbol get _forChart => ChartSymbol(id: id, path: path);
+  ChartSymbol get forChart => ChartSymbol(id: id, path: path);
 }
+
+/// How many characters Cstitch makes its symbols from.
+final cstitchSymbolCount = cstitchSymbols.length;
 
 /// Makes a pattern that is ready to stitch from a [draft], by giving every
 /// colour a symbol. The most used colours get the plain ones, and among those
@@ -53,7 +72,7 @@ Chart makePattern(Chart draft, {Chart? previous, Fabric? fabric}) {
   final symbols = _fill(palette, draft.cells);
   for (final (i, symbol) in symbols.indexed) {
     if (StitchSymbol.of(palette[i]) == null) {
-      palette[i] = palette[i].withSymbol(symbol._forChart);
+      palette[i] = palette[i].withSymbol(symbol.forChart);
     }
   }
   return draft.copyWith(
@@ -115,7 +134,7 @@ Chart changeSymbol(Chart pattern, int index, StitchSymbol symbol) {
   if (other >= 0 && old != null) {
     palette[other] = palette[other].withSymbol(old);
   }
-  palette[index] = palette[index].withSymbol(symbol._forChart);
+  palette[index] = palette[index].withSymbol(symbol.forChart);
   return pattern.copyWith(palette: palette);
 }
 

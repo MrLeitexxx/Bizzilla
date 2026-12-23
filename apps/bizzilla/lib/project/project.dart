@@ -285,8 +285,7 @@ class FinishedPattern {
   final Map<String, Object?> extra;
 }
 
-/// Remakes a Cstitch project, with every version, edit and undo step. The
-/// symbols chosen in its patterns aren't read yet.
+/// Remakes a Cstitch project, with every version, edit, undo step and symbol.
 Project importCstitch(
   CstitchProject project,
   RgbImage photo, {
@@ -298,8 +297,8 @@ Project importCstitch(
     (sum, v) => sum + v.squareVersions.length,
   );
   var finished = 0;
-  PatternEditor rebuild(CstitchColorVersion v, CstitchSquareVersion s) {
-    final editor = rebuildCstitchPattern(
+  SquaredPattern rebuild(CstitchColorVersion v, CstitchSquareVersion s) {
+    final rebuilt = rebuildCstitchPattern(
       project,
       photo,
       v,
@@ -307,7 +306,18 @@ Project importCstitch(
       onProgress: (p) => onProgress?.call((finished + p) / total),
     );
     finished++;
-    return editor;
+    return SquaredPattern(
+      number: s.index,
+      hidden: s.hidden,
+      squareSize: s.squareSize,
+      rule: s.useMedian ? SquareRule.median : SquareRule.mostCommon,
+      editor: rebuilt.editor,
+      patterns: [
+        for (final (i, chart) in rebuilt.finished.indexed)
+          if (chart != null)
+            FinishedPattern(number: s.patterns[i].index, chart: chart),
+      ],
+    );
   }
 
   return Project(
@@ -332,16 +342,7 @@ Project importCstitch(
             _ => v.colors.length,
           },
           colors: cstitchColors(project, v),
-          patterns: [
-            for (final s in v.squareVersions)
-              SquaredPattern(
-                number: s.index,
-                hidden: s.hidden,
-                squareSize: s.squareSize,
-                rule: s.useMedian ? SquareRule.median : SquareRule.mostCommon,
-                editor: rebuild(v, s),
-              ),
-          ],
+          patterns: [for (final s in v.squareVersions) rebuild(v, s)],
         ),
     ],
   );

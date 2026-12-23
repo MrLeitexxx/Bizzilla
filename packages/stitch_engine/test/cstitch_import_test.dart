@@ -31,12 +31,14 @@ final photo = RgbImage(
   ]),
 );
 
-PatternEditor rebuild(CstitchProject p) => rebuildCstitchPattern(
+RebuiltPattern rebuildAll(CstitchProject p) => rebuildCstitchPattern(
   p,
   photo,
   p.colorVersions.single,
   p.colorVersions.single.squareVersions.single,
 );
+
+PatternEditor rebuild(CstitchProject p) => rebuildAll(p).editor;
 
 List<int> colors(PatternEditor e) => [
   for (var i = 0; i < 2; i++) e.pattern.colorOf(i)!.color.value,
@@ -84,6 +86,53 @@ void main() {
     expect(colors(e), [0xff0000, 0x0000ff]);
     while (e.redo()) {}
     expect(colors(e), [0x070707, 0x060606]);
+  });
+
+  test('rebuilds patterns with the symbols the user chose', () {
+    String edit(String color) =>
+        '<backward_history count="1"><history_item>'
+        '<tool>change all</tool><tool_color>v$color</tool_color>'
+        '<coordinate_list count="1">(0,0)</coordinate_list>'
+        '</history_item></backward_history>';
+    final finished = rebuildAll(
+      project('''
+<history>${edit('(9,9,9)')}</history>
+<pattern_window>
+<pattern_window_image><index>1</index><square_history/></pattern_window_image>
+<pattern_window_image><index>4</index>
+<square_history>${edit('(1,1,1)')}</square_history>
+<symbol_history><backward_history count="2">
+<history_item>[(0,0,255),1,284]</history_item>
+<history_item>[(1,1,1),0,35]</history_item></backward_history>
+<forward_history count="1"><history_item>[(1,1,1),35,40]</history_item>
+</forward_history></symbol_history></pattern_window_image>
+</pattern_window>'''),
+    ).finished;
+    List<(int, String?)> look(Chart chart) =>
+        [for (final c in chart.palette) (c.color, c.symbol?.id)]
+          ..sort((a, b) => a.$1 - b.$1);
+
+    // Red and blue are equally dark, so blue goes first. Its blank square
+    // becomes a symbol that isn't used yet.
+    final [first!, second!] = finished;
+    expect(look(first), [
+      (0x0000ff, StitchSymbol.all.first.id),
+      (0xff0000, '25a1'),
+    ]);
+    expect(look(second), [(0x0000ff, '264b-ring'), (0x010101, '2606')]);
+    expect(first.stage, ChartStage.pattern);
+  });
+
+  test('knows all symbols of Cstitch', () {
+    expect(cstitchSymbolCount, 242);
+    final known = [
+      for (var i = 0; i < 2 * cstitchSymbolCount; i++)
+        StitchSymbol.ofCstitch(i),
+    ];
+    expect(known.first, isNull);
+    expect(known.skip(1), everyElement(isNotNull));
+    expect(known.toSet(), hasLength(484));
+    expect(StitchSymbol.ofCstitch(5000), isNull);
   });
 
   test('refuses edits outside the pattern', () {

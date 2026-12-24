@@ -40,7 +40,9 @@ Fingerprint (SHA-1), which is not secret:
 - [x] About links to the website, privacy policy and source code. The licence requires that people can get the source.
 - [x] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.
 - [ ] Try the release versions: a new project from photo to PDF, backup, and restoring on another device.
-- [ ] Open an OXS file in another program, and try a real phone.
+- [x] Backup and pinch zoom work on a real phone (24 December 2026).
+- [ ] Check the speed with a large photo on a real phone.
+- [ ] Open an OXS file in another program.
 - [ ] A native speaker reads the Italian.
 - [ ] Someone stitches a small pattern from the PDF.
 - [ ] Set the version to 1.0.0.

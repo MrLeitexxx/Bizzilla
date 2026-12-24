@@ -10,7 +10,7 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 | 10 | ☑ Exact finished size | Medium | 1.1 |
 | 11 | ☑ Remove confetti | Small to medium | 1.1 |
 | 12 | ☑ Start from a blank canvas | Medium | 1.2 |
-| 13 | ☐ Select, copy, mirror and text | Large | 1.2 |
+| 13 | ☑ Select, copy, mirror and text | Large | 1.2 |
 | 14 | ☐ Backstitch and part stitches | Very large | 1.3 |
 
 **For every phase**
@@ -61,9 +61,12 @@ A button on the start screen asks for a name, a size, the fabric and the threads
 
 ## Phase 13: select, copy, mirror and text
 
-- Select an area, then move, copy, paste, mirror, turn or clear it.
-- Copy between patterns.
-- Text in simple stitch letters, including Maltese and Italian ones such as ħ, ġ, ż and è.
+A new tool in the Edit step selects a rectangle. Its stitches can be moved, copied, mirrored, turned or taken out. Text is written in simple stitch letters, 7 stitches tall or a multiple of that, including Maltese ones such as ħ, ġ and ż.
+
+- What is moved, pasted or written floats above the pattern until the user presses Place. That is one step to undo. Choosing another tool, going to another step or saving also places it, so that nothing gets lost.
+- Bare squares in a copy leave what is under them as it is.
+- What was copied can be pasted into another project, until the app closes.
+- With an area selected, Remove single stitches changes only that area.
 
 ## Phase 14: backstitch and part stitches
 

@@ -1999,7 +1999,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
@@ -2409,6 +2409,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open a picture'**
   String get openPicture;
+
+  /// No description provided for @toolSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select, copy and text'**
+  String get toolSelect;
+
+  /// No description provided for @toolSelectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to select an area. Drag inside it to move the stitches.'**
+  String get toolSelectHint;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut'**
+  String get cut;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @mirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror left and right'**
+  String get mirror;
+
+  /// No description provided for @flipOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror top and bottom'**
+  String get flipOver;
+
+  /// No description provided for @clearArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Take out the stitches'**
+  String get clearArea;
+
+  /// No description provided for @place.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get place;
+
+  /// No description provided for @placeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag it to the right spot, then press Place.'**
+  String get placeHint;
+
+  /// No description provided for @textMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Text…'**
+  String get textMenu;
+
+  /// No description provided for @addText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text in stitches'**
+  String get addText;
+
+  /// No description provided for @yourText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text'**
+  String get yourText;
+
+  /// No description provided for @letterSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{height, plural, other{Capitals {height} stitches tall}}'**
+  String letterSize(int height);
+
+  /// No description provided for @cantStitch.
+  ///
+  /// In en, this message translates to:
+  /// **'These characters can’t be stitched: {characters}'**
+  String cantStitch(String characters);
+
+  /// No description provided for @onlySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the selected area changes.'**
+  String get onlySelected;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select everything'**
+  String get selectAll;
+
+  /// No description provided for @deleteKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteKey;
+
+  /// No description provided for @keyMovePiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Move what isn’t placed yet'**
+  String get keyMovePiece;
 }
 
 class _AppLocalizationsDelegate

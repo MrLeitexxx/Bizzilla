@@ -1140,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
 
   @override
   String get helpPatternText =>
@@ -1388,4 +1388,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPicture => 'Open a picture';
+
+  @override
+  String get toolSelect => 'Select, copy and text';
+
+  @override
+  String get toolSelectHint =>
+      'Drag to select an area. Drag inside it to move the stitches.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get cut => 'Cut';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get mirror => 'Mirror left and right';
+
+  @override
+  String get flipOver => 'Mirror top and bottom';
+
+  @override
+  String get clearArea => 'Take out the stitches';
+
+  @override
+  String get place => 'Place';
+
+  @override
+  String get placeHint => 'Drag it to the right spot, then press Place.';
+
+  @override
+  String get textMenu => 'Text…';
+
+  @override
+  String get addText => 'Text in stitches';
+
+  @override
+  String get yourText => 'Your text';
+
+  @override
+  String letterSize(int height) {
+    String _temp0 = intl.Intl.pluralLogic(
+      height,
+      locale: localeName,
+      other: 'Capitals $height stitches tall',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cantStitch(String characters) {
+    return 'These characters can’t be stitched: $characters';
+  }
+
+  @override
+  String get onlySelected => 'Only the selected area changes.';
+
+  @override
+  String get selectAll => 'Select everything';
+
+  @override
+  String get deleteKey => 'Delete';
+
+  @override
+  String get keyMovePiece => 'Move what isn’t placed yet';
 }

@@ -48,6 +48,9 @@ class ViewPosition extends ChangeNotifier {
     ).intersect(photo);
   }
 
+  /// The point of the photo in the middle of the view.
+  Offset get center => _center ?? _photoSize.center(Offset.zero);
+
   /// Shows the same part as [other].
   void copy(ViewPosition other) => _set(other._scale, other._center);
 

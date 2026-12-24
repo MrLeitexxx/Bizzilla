@@ -1,8 +1,10 @@
 import 'package:bizzilla/screens/canvas_dialog.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
 import 'package:bizzilla/screens/size_calculator.dart';
+import 'package:bizzilla/screens/text_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stitch_engine/stitch_engine.dart';
 
 import 'helpers.dart';
 
@@ -15,6 +17,7 @@ void main() {
         for (final show in <void Function(BuildContext)>[
           (context) => showSizeCalculator(context, session),
           (context) => chooseCanvas(context, session.storage),
+          (context) => chooseText(context, const StitchColor(Rgb(0, 0, 0))),
           (context) => showConfettiScreen(
             context,
             session.project.versions.single.patterns.single.editor.pattern,

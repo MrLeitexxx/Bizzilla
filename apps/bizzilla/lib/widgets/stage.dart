@@ -12,6 +12,9 @@ class Stage {
   /// The main button, or null if it can't be pressed now.
   VoidCallback? next;
 
+  /// Pastes what was copied. Null where that makes no sense.
+  VoidCallback? paste;
+
   /// The version on screen, or null if there is none.
   ProjectImage? image;
 
@@ -27,6 +30,7 @@ class Stage {
   Map<ShortcutActivator, VoidCallback> get shortcuts => {
     const SingleActivator(LogicalKeyboardKey.enter, control: true): () =>
         next?.call(),
+    const SingleActivator(LogicalKeyboardKey.keyV, control: true): ?paste,
     for (final key in const [
       LogicalKeyboardKey.equal,
       LogicalKeyboardKey.add,

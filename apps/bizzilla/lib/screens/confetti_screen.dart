@@ -13,19 +13,23 @@ import '../widgets/photo_view.dart';
 /// new colours, or null if the user cancels.
 Future<Map<int, StitchColor>?> showConfettiScreen(
   BuildContext context,
-  StitchPattern pattern,
-) => Navigator.push(
+  StitchPattern pattern, {
+  Set<int>? within,
+}) => Navigator.push(
   context,
   MaterialPageRoute<Map<int, StitchColor>>(
     fullscreenDialog: true,
-    builder: (_) => ConfettiScreen(pattern),
+    builder: (_) => ConfettiScreen(pattern, within: within),
   ),
 );
 
 class ConfettiScreen extends StatefulWidget {
-  const ConfettiScreen(this.pattern, {super.key});
+  const ConfettiScreen(this.pattern, {super.key, this.within});
 
   final StitchPattern pattern;
+
+  /// The only squares that may change, or null for all.
+  final Set<int>? within;
 
   @override
   State<ConfettiScreen> createState() => _ConfettiScreenState();
@@ -70,7 +74,7 @@ class _ConfettiScreenState extends State<ConfettiScreen> {
     setState(() => _changes = null);
     try {
       final changes = await runInBackground(
-        _finding(widget.pattern, _largest, _keepDetails),
+        _finding(widget.pattern, _largest, _keepDetails, widget.within),
         canceller: working,
       );
       final after = await pictureOfStitches(widget.pattern, changes);
@@ -173,6 +177,10 @@ class _ConfettiScreenState extends State<ConfettiScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(texts.confettiExplained),
+        if (widget.within != null) ...[
+          const SizedBox(height: 8),
+          Text(texts.onlySelected),
+        ],
         const SizedBox(height: 12),
         Text(texts.confettiUpTo(_largest)),
         Slider(
@@ -218,5 +226,11 @@ Map<int, StitchColor> Function(OnProgress) _finding(
   StitchPattern pattern,
   int largest,
   bool keepDetails,
+  Set<int>? within,
 ) =>
-    (_) => removeConfetti(pattern, largest, keepDetails: keepDetails);
+    (_) => removeConfetti(
+      pattern,
+      largest,
+      keepDetails: keepDetails,
+      within: within,
+    );

@@ -1144,7 +1144,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -1392,4 +1392,71 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get openPicture => 'Apri un’immagine';
+
+  @override
+  String get toolSelect => 'Seleziona, copia e testo';
+
+  @override
+  String get toolSelectHint =>
+      'Trascina per selezionare un’area. Trascina al suo interno per spostare i punti.';
+
+  @override
+  String get copy => 'Copia';
+
+  @override
+  String get cut => 'Taglia';
+
+  @override
+  String get paste => 'Incolla';
+
+  @override
+  String get mirror => 'Specchia in orizzontale';
+
+  @override
+  String get flipOver => 'Specchia in verticale';
+
+  @override
+  String get clearArea => 'Togli i punti';
+
+  @override
+  String get place => 'Posiziona';
+
+  @override
+  String get placeHint => 'Trascina nel punto giusto, poi premi Posiziona.';
+
+  @override
+  String get textMenu => 'Testo…';
+
+  @override
+  String get addText => 'Testo a punti';
+
+  @override
+  String get yourText => 'Il tuo testo';
+
+  @override
+  String letterSize(int height) {
+    String _temp0 = intl.Intl.pluralLogic(
+      height,
+      locale: localeName,
+      other: 'Maiuscole alte $height punti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cantStitch(String characters) {
+    return 'Questi caratteri non si possono ricamare: $characters';
+  }
+
+  @override
+  String get onlySelected => 'Cambia solo l’area selezionata.';
+
+  @override
+  String get selectAll => 'Seleziona tutto';
+
+  @override
+  String get deleteKey => 'Canc';
+
+  @override
+  String get keyMovePiece => 'Sposta ciò che non è ancora posizionato';
 }

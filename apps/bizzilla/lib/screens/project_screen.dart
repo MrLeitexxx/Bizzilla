@@ -84,6 +84,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     Future<bool> Function(BuildContext, ProjectSession) how = save,
   ]) async {
     if (_saving) return false;
+    _putDown();
     setState(() => _saving = true);
     try {
       return await how(context, _session);
@@ -95,6 +96,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   /// Asks what to do with changes that aren't saved.
   Future<bool> _mayClose() async {
     if (_asking) return false;
+    _putDown();
     if (!_session.hasChanges) return true;
     _asking = true;
     try {
@@ -128,9 +130,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
     }
   }
 
+  /// Stitches that the user is still moving belong to the pattern too.
+  void _putDown() => _session.tools.area.place();
+
   void _goTo(int stage) {
     if (stage == _stage || stage < _firstStage || !_isOpen(stage)) return;
     if (stage == 2) _session.openedEdit();
+    _putDown();
     setState(() {
       _stage = stage;
       _controls = Stage();

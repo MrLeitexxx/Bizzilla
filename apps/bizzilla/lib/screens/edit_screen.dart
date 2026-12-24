@@ -6,16 +6,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
+import '../project/area_tool.dart';
 import '../project/edit_tools.dart';
 import '../project/session.dart';
 import '../widgets/color_names.dart';
 import '../widgets/grid.dart';
+import '../widgets/loose_piece.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
 import 'color_chooser.dart';
 import 'confetti_screen.dart';
 import 'rare_colors_dialog.dart';
+import 'text_dialog.dart';
 
 /// Keys for the edit screen.
 Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
@@ -29,16 +32,50 @@ Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
         tools.showGrid = !tools.showGrid,
     const SingleActivator(LogicalKeyboardKey.keyE): () =>
         tools.erasing = !tools.erasing,
-    const SingleActivator(LogicalKeyboardKey.escape): tools.clearMarks,
     for (final (key, tool) in const [
       (LogicalKeyboardKey.digit1, EditTool.move),
       (LogicalKeyboardKey.digit2, EditTool.draw),
       (LogicalKeyboardKey.digit3, EditTool.fill),
       (LogicalKeyboardKey.digit4, EditTool.replace),
       (LogicalKeyboardKey.digit5, EditTool.detail),
+      (LogicalKeyboardKey.digit6, EditTool.select),
     ])
       if (tool != EditTool.detail || !session.project.isBlank)
         SingleActivator(key): () => tools.tool = tool,
+    ..._areaShortcuts(tools),
+  };
+}
+
+/// Selecting works with any tool, and pressing Escape stops everything.
+Map<ShortcutActivator, VoidCallback> _areaShortcuts(EditTools tools) {
+  final area = tools.area;
+  return {
+    const SingleActivator(LogicalKeyboardKey.escape): () => tools
+      ..clearMarks()
+      ..area.cancel(),
+    const SingleActivator(LogicalKeyboardKey.keyA, control: true): () {
+      if (tools.image == null) return;
+      tools.tool = EditTool.select;
+      area.selectAll();
+    },
+    if (tools.tool == EditTool.select) ...{
+      const SingleActivator(LogicalKeyboardKey.keyC, control: true): area.copy,
+      const SingleActivator(LogicalKeyboardKey.keyX, control: true): area.cut,
+      for (final key in const [
+        LogicalKeyboardKey.delete,
+        LogicalKeyboardKey.backspace,
+      ])
+        SingleActivator(key): area.erase,
+    },
+    if (area.piece != null) ...{
+      for (final (key, x, y) in const [
+        (LogicalKeyboardKey.arrowLeft, -1, 0),
+        (LogicalKeyboardKey.arrowRight, 1, 0),
+        (LogicalKeyboardKey.arrowUp, 0, -1),
+        (LogicalKeyboardKey.arrowDown, 0, 1),
+      ])
+        SingleActivator(key): () => area.nudge(x, y),
+    },
   };
 }
 
@@ -64,6 +101,9 @@ class _EditScreenState extends State<EditScreen> {
   ProjectSession get _session => widget.session;
   ViewPosition get _position => widget.stage.position;
   EditTools get _tools => _session.tools;
+  AreaTool get _area => _tools.area;
+
+  final _pieces = PiecePictures();
 
   @override
   void initState() {
@@ -74,6 +114,7 @@ class _EditScreenState extends State<EditScreen> {
   @override
   void dispose() {
     _hovered.dispose();
+    _pieces.dispose();
     super.dispose();
   }
 
@@ -106,8 +147,28 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   Future<void> _removeConfetti() async {
-    final changes = await showConfettiScreen(context, _tools.pattern);
+    final changes = await showConfettiScreen(
+      context,
+      _tools.pattern,
+      within: _area.piece == null ? _area.cells : null,
+    );
     if (changes != null) _tools.paintEach(changes);
+  }
+
+  void _paste() {
+    final piece = copiedPiece;
+    if (piece != null) _hold(piece);
+  }
+
+  Future<void> _addText() async {
+    final piece = await chooseText(context, _tools.color);
+    if (piece != null) _hold(piece);
+  }
+
+  /// Puts [piece] where the user is looking.
+  void _hold(Piece piece) {
+    _tools.tool = EditTool.select;
+    _area.hold(piece, _position.center);
   }
 
   Future<void> _chooseGridColor() async {
@@ -165,7 +226,14 @@ class _EditScreenState extends State<EditScreen> {
             if (other.pattern != null) other,
         ]
         ..onImage = _tools.open
-        ..next = image != null && canAddDetail ? _addDetail : null;
+        ..next = image == null
+            ? null
+            : canAddDetail
+            ? _addDetail
+            : _area.piece != null
+            ? _area.place
+            : null
+        ..paste = _paste;
       if (image == null) {
         return Center(
           child: Padding(
@@ -311,7 +379,7 @@ class _EditScreenState extends State<EditScreen> {
             position: _position,
             label: image.label,
             paintOver: _paintOver,
-            repaint: Listenable.merge([_tools, _tools.dragged]),
+            repaint: Listenable.merge([_tools, _tools.dragged, _pieces]),
             actions: PhotoActions(
               onTap: _tools.tap,
               onDrag: _tools.drags ? _tools.drag : null,
@@ -393,9 +461,11 @@ class _EditScreenState extends State<EditScreen> {
     }
 
     _paintBareFabric(canvas, visible, scale);
+    paintLoosePiece(canvas, _area, _pieces);
     if (_tools.showGrid) {
       paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
+    paintSelection(canvas, _area, scale);
   }
 
   static Color _onFabric(StitchColor? color) =>
@@ -433,6 +503,7 @@ class _EditScreenState extends State<EditScreen> {
           segments: [
             for (final (tool, icon) in const [
               (EditTool.move, Icons.pan_tool_outlined),
+              (EditTool.select, Icons.highlight_alt),
               (EditTool.draw, Icons.edit_outlined),
               (EditTool.fill, Icons.format_color_fill),
               (EditTool.replace, Icons.find_replace),
@@ -449,10 +520,11 @@ class _EditScreenState extends State<EditScreen> {
           selected: {_tools.tool},
           onSelectionChanged: (selected) => _tools.tool = selected.single,
         ),
-        if (_tools.tool == EditTool.detail)
-          _detailControls()
-        else
-          _colorControls(),
+        switch (_tools.tool) {
+          EditTool.detail => _detailControls(),
+          EditTool.select => _areaControls(),
+          _ => _colorControls(),
+        },
         // There is little room on a phone, and this is the first tool.
         if (!wide && _tools.tool == EditTool.move) _tidyButtons(),
         if (wide) ...[
@@ -469,7 +541,11 @@ class _EditScreenState extends State<EditScreen> {
           child: ValueListenableBuilder(
             valueListenable: _hovered,
             builder: (context, hovered, _) => Text(
-              hovered == null ? _tools.tool.hint : describeColor(hovered),
+              hovered != null
+                  ? describeColor(hovered)
+                  : _area.piece != null
+                  ? texts.placeHint
+                  : _tools.tool.hint,
               textAlign: TextAlign.center,
               maxLines: 2,
               style: Theme.of(context).textTheme.bodySmall,
@@ -542,6 +618,68 @@ class _EditScreenState extends State<EditScreen> {
       ),
     ],
   );
+
+  Widget _areaControls() {
+    final hasPiece = _area.piece != null;
+    final hasArea = hasPiece || _area.area != null;
+    IconButton button(IconData icon, String label, VoidCallback? action) =>
+        IconButton(icon: Icon(icon), tooltip: label, onPressed: action);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      children: [
+        button(Icons.copy, texts.copy, hasArea ? _area.copy : null),
+        button(
+          Icons.paste,
+          texts.paste,
+          copiedPiece == null || hasPiece ? null : _paste,
+        ),
+        button(
+          Icons.flip,
+          texts.mirror,
+          hasArea ? () => _area.change((piece) => piece.mirrored()) : null,
+        ),
+        RotatedBox(
+          quarterTurns: 1,
+          child: button(
+            Icons.flip,
+            texts.flipOver,
+            hasArea ? () => _area.change((piece) => piece.flipped()) : null,
+          ),
+        ),
+        button(
+          Icons.rotate_right,
+          texts.turnRight,
+          hasArea ? () => _area.change((piece) => piece.turned()) : null,
+        ),
+        button(
+          Icons.delete_outline,
+          texts.clearArea,
+          hasArea ? _area.erase : null,
+        ),
+        if (hasPiece) ...[
+          TextButton(onPressed: _area.cancel, child: Text(texts.cancel)),
+          FilledButton.icon(
+            icon: const Icon(Icons.check),
+            label: Text(texts.place),
+            onPressed: _area.place,
+          ),
+        ] else ...[
+          OutlinedButton.icon(
+            icon: const Icon(Icons.text_fields),
+            label: Text(texts.textMenu),
+            onPressed: _addText,
+          ),
+          if (_area.area != null)
+            OutlinedButton(
+              onPressed: _removeConfetti,
+              child: Text(texts.removeConfettiMenu),
+            ),
+        ],
+      ],
+    );
+  }
 
   Widget _detailControls() {
     final count = _tools.detailColors;

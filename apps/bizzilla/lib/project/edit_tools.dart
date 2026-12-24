@@ -5,10 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
+import 'area_tool.dart';
 import 'session.dart';
 
 enum EditTool {
   move,
+  select,
   draw,
   fill,
   replace,
@@ -16,6 +18,7 @@ enum EditTool {
 
   String get label => switch (this) {
     move => texts.toolMove,
+    select => texts.toolSelect,
     draw => texts.toolDraw,
     fill => texts.toolFill,
     replace => texts.replace,
@@ -24,6 +27,7 @@ enum EditTool {
 
   String get hint => switch (this) {
     move => texts.toolMoveHint,
+    select => texts.toolSelectHint,
     draw => texts.toolDrawHint,
     fill => texts.toolFillHint,
     replace => texts.toolReplaceHint,
@@ -73,7 +77,11 @@ class EditTools extends ChangeNotifier {
 
   EditTool get tool => _tool;
   set tool(EditTool value) => _update(() {
-    if (value != _tool) _erasing = false;
+    if (value == _tool) return;
+    _erasing = false;
+    area
+      ..place()
+      ..clear();
     _tool = value;
   });
 
@@ -119,11 +127,17 @@ class EditTools extends ChangeNotifier {
     );
   }
 
-  /// Call this for anything that has no setter of its own.
   void _update(void Function() change) {
     change();
     notifyListeners();
   }
+
+  /// For [area], which works on behalf of these tools.
+  void update(void Function() change) => _update(change);
+  bool edit(bool Function(PatternEditor editor) change) => _edit(change);
+
+  /// The area that is selected, and what is moving around above the pattern.
+  late final area = AreaTool(this);
 
   void setDetail(int colors) => _update(() => detailColors = colors);
 
@@ -149,6 +163,7 @@ class EditTools extends ChangeNotifier {
 
   void _open(ProjectImage? image) {
     if (image == _image) return;
+    if (_image != null) area.clear();
     _image = image;
     marked.clear();
     stroke.clear();
@@ -192,6 +207,8 @@ class EditTools extends ChangeNotifier {
     switch (_tool) {
       case EditTool.move:
         break;
+      case EditTool.select:
+        if (area.piece == null) area.clear();
       case EditTool.draw:
         _edit((editor) => editor.paint([cell], ink));
       case EditTool.fill:
@@ -204,13 +221,18 @@ class EditTools extends ChangeNotifier {
   }
 
   /// Whether dragging draws, rather than moves the picture.
-  bool get drags => _tool == EditTool.draw || _tool == EditTool.detail;
+  bool get drags => switch (_tool) {
+    EditTool.select || EditTool.draw || EditTool.detail => true,
+    _ => false,
+  };
 
   /// The marks before the current drag, in case it's cancelled.
   Set<int>? _markedBefore;
 
   void drag(Offset from, Offset to) {
-    if (_tool == EditTool.detail) {
+    if (_tool == EditTool.select) {
+      area.drag(from, to);
+    } else if (_tool == EditTool.detail) {
       _markedBefore ??= {...marked};
       _mark(_between(from, to), remove: erasing);
     } else {
@@ -220,26 +242,17 @@ class EditTools extends ChangeNotifier {
   }
 
   void endDrag() {
+    area.endDrag();
     _markedBefore = null;
     if (stroke.isEmpty) return notifyListeners();
     final cells = [...stroke];
     stroke.clear();
     final color = ink;
-    for (final cell in cells) {
-      settling[cell] = color;
-    }
-    if (_edit((editor) => editor.paint(cells, color))) {
-      _session.pictureOf(_image!).whenComplete(() {
-        // Unless the user drew something else in the meantime.
-        cells.forEach(settling.remove);
-        if (hasListeners) notifyListeners();
-      }).ignore();
-    } else {
-      _update(settling.clear);
-    }
+    paintEach({for (final cell in cells) cell: color});
   }
 
   void cancelDrag() => _update(() {
+    area.cancelDrag();
     stroke.clear();
     if (_markedBefore case final before?) {
       marked
@@ -290,10 +303,27 @@ class EditTools extends ChangeNotifier {
   bool replaceColors(Map<StitchColor, StitchColor?> replacements) =>
       _edit((editor) => editor.replaceColors(replacements));
 
-  void paintEach(Map<int, StitchColor> colors) =>
-      _edit((editor) => editor.paintEach(colors));
+  /// Changes stitches, and shows them until the new picture is ready.
+  void paintEach(Map<int, StitchColor?> colors) {
+    // Drawing very many one by one takes longer than the picture.
+    if (colors.length <= 20000) settling.addAll(colors);
+    if (_edit((editor) => editor.paintEach(colors))) {
+      _session.pictureOf(_image!).whenComplete(() {
+        // Unless the user drew something else in the meantime.
+        colors.keys.forEach(settling.remove);
+        if (hasListeners) notifyListeners();
+      }).ignore();
+    } else {
+      _update(settling.clear);
+    }
+  }
 
-  void undo() => _edit((editor) => editor.undo());
+  /// While stitches are moving, that is what undo stops.
+  void undo() {
+    if (area.piece != null) return area.cancel();
+    _edit((editor) => editor.undo());
+  }
+
   void redo() => _edit((editor) => editor.redo());
 
   bool _edit(bool Function(PatternEditor editor) change) =>

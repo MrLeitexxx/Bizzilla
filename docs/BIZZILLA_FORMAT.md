@@ -97,6 +97,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | Field | Meaning |
 |---|---|
 | `photo` | `file` in the ZIP, and the photo's original `name`. `width` and `height`: the size in pixels at which it is used, if large photos were reduced. `uncorrected`: true to ignore the photo's own rotation and colour profile, as Cstitch does |
+| `blankCanvas` | Since 1.1, and missing if false. True if the project started without a photo. The photo is then plain white, with one pixel for each stitch, and says nothing about the pattern |
 | `colorVersions` | See below |
 | `number` | Tells versions apart on screen |
 | `brand` | `DMC`, `Anchor`, or null for free colours |

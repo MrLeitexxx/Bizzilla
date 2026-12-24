@@ -15,6 +15,7 @@ import '../project/storage.dart';
 import '../saving/autosave.dart';
 import '../widgets/dialogs.dart';
 import 'backup_screen.dart';
+import 'canvas_dialog.dart';
 import 'help_screen.dart';
 import 'project_screen.dart';
 
@@ -119,6 +120,20 @@ class _HomeScreenState extends State<HomeScreen> {
     await _refresh();
   }
 
+  Future<void> _newCanvas() async {
+    if (_opening) return;
+    final canvas = await chooseCanvas(context, _storage);
+    if (canvas == null || !mounted) return;
+    await _open(
+      () => ProjectSession.blank(
+        _storage,
+        title: canvas.title,
+        size: canvas.size,
+        brand: canvas.brand,
+      ),
+    );
+  }
+
   void _new() => unawaited(_open(() => openPhoto(context, _storage)));
   void _openFile() => unawaited(_open(() => openProject(context, _storage)));
 
@@ -168,6 +183,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyN, control: true): _new,
+        const SingleActivator(
+          LogicalKeyboardKey.keyN,
+          control: true,
+          shift: true,
+        ): _newCanvas,
         const SingleActivator(LogicalKeyboardKey.keyO, control: true):
             _openFile,
         const SingleActivator(LogicalKeyboardKey.f1): () =>
@@ -241,6 +261,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(Icons.add_photo_alternate_outlined),
                       label: Text(texts.newFromPhoto),
                       onPressed: _opening ? null : _new,
+                    ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.grid_4x4),
+                      label: Text(texts.blankCanvas),
+                      onPressed: _opening ? null : _newCanvas,
                     ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.folder_open),

@@ -1132,7 +1132,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpStartText =>
-      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.';
+      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.\n\nPuoi anche iniziare senza una foto. Premi Tela vuota nella schermata iniziale, scegli una misura e disegna il tuo schema. Ha solo i passaggi Modifica e Schema.';
 
   @override
   String get helpColorsText =>
@@ -1144,7 +1144,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -1377,4 +1377,19 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get blankCanvas => 'Tela vuota';
+
+  @override
+  String get start => 'Inizia';
+
+  @override
+  String get eraser => 'Gomma';
+
+  @override
+  String get drawFirst => 'Prima disegna qualcosa.';
+
+  @override
+  String get openPicture => 'Apri un’immagine';
 }

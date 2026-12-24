@@ -41,6 +41,7 @@ enum HelpTopic {
 List<(String, String)> get _keys => [
   ('F1', texts.help),
   ('Ctrl+N', texts.keyNew),
+  ('Ctrl+${texts.shift}+N', texts.blankCanvas),
   ('Ctrl+O', texts.keyOpen),
   ('Ctrl+1 – 4', texts.keyStages),
   ('Ctrl+${texts.enter}', texts.keyNext),
@@ -56,6 +57,7 @@ List<(String, String)> get _keys => [
   ('Ctrl+9', texts.zoomHeight),
   ('${texts.shift}+${texts.arrows}', texts.keyVersions),
   ('1 – 5', texts.keyTools),
+  ('E', texts.eraser),
   ('G', texts.showGrid),
   (texts.escape, texts.keyEscape),
 ];

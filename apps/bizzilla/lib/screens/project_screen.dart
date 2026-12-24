@@ -40,7 +40,15 @@ class ProjectScreen extends StatefulWidget {
 
 class _ProjectScreenState extends State<ProjectScreen> {
   late final AppLifecycleListener _lifecycle;
-  late int _stage = _session.project.versions.isEmpty ? 0 : 1;
+  late int _stage = _isBlank
+      ? 2
+      : _session.project.versions.isEmpty
+      ? 0
+      : 1;
+
+  /// Without a photo, there are no colours to choose and nothing to compare.
+  bool get _isBlank => _session.project.isBlank;
+  int get _firstStage => _isBlank ? 2 : 0;
   Stage _controls = Stage();
   bool _saving = false;
   bool _asking = false;
@@ -121,7 +129,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   void _goTo(int stage) {
-    if (stage == _stage || !_isOpen(stage)) return;
+    if (stage == _stage || stage < _firstStage || !_isOpen(stage)) return;
     if (stage == 2) _session.openedEdit();
     setState(() {
       _stage = stage;
@@ -139,7 +147,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return switch (_session.openSteps) {
       1 => texts.colorsFirst,
       2 => texts.patternFirst,
-      _ => texts.editFirst,
+      _ => _isBlank ? texts.drawFirst : texts.editFirst,
     };
   }
 
@@ -212,7 +220,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       LogicalKeyboardKey.digit3,
       LogicalKeyboardKey.digit4,
     ].indexed)
-      SingleActivator(key, control: true): () => _goTo(stage),
+      SingleActivator(key, control: true): () => _goTo(stage + _firstStage),
     ..._controls.shortcuts,
     if (_stage == 2) ...editShortcuts(_session),
     if (_stage == 3) ...patternShortcuts(_session),
@@ -245,14 +253,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
           context,
           texts.information,
           [
-            if (project.photoName.isNotEmpty) texts.infoFile(project.photoName),
-            texts.infoSize(project.photoWidth, project.photoHeight),
-            texts.infoColors(_session.photo.countColors()),
-            texts.infoFileSize(
-              '${(project.photoFile.length / 1024).ceil()} KB',
-            ),
+            if (!_isBlank) ...[
+              if (project.photoName.isNotEmpty)
+                texts.infoFile(project.photoName),
+              texts.infoSize(project.photoWidth, project.photoHeight),
+              texts.infoColors(_session.photo.countColors()),
+              texts.infoFileSize(
+                '${(project.photoFile.length / 1024).ceil()} KB',
+              ),
+            ],
             ..._aboutShown(),
-          ].join('\n'),
+          ].join('\n').trim(),
         );
     }
   }
@@ -354,15 +365,16 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       NavigationRail(
                         scrollable: true,
                         labelType: NavigationRailLabelType.all,
-                        selectedIndex: _stage,
-                        onDestinationSelected: _goTo,
+                        selectedIndex: _stage - _firstStage,
+                        onDestinationSelected: (i) => _goTo(i + _firstStage),
                         destinations: [
                           for (final (i, (icon, label)) in _stages.indexed)
-                            NavigationRailDestination(
-                              disabled: !_isOpen(i),
-                              icon: Icon(icon),
-                              label: Text(label),
-                            ),
+                            if (i >= _firstStage)
+                              NavigationRailDestination(
+                                disabled: !_isOpen(i),
+                                icon: Icon(icon),
+                                label: Text(label),
+                              ),
                         ],
                       ),
                     Expanded(
@@ -386,16 +398,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   ? null
                   : NavigationBar(
                       height: 64,
-                      selectedIndex: _stage,
-                      onDestinationSelected: _goTo,
+                      selectedIndex: _stage - _firstStage,
+                      onDestinationSelected: (i) => _goTo(i + _firstStage),
                       destinations: [
                         for (final (i, (icon, label)) in _stages.indexed)
-                          NavigationDestination(
-                            enabled: _isOpen(i),
-                            tooltip: _toDoFirst(i),
-                            icon: Icon(icon),
-                            label: label,
-                          ),
+                          if (i >= _firstStage)
+                            NavigationDestination(
+                              enabled: _isOpen(i),
+                              tooltip: _toDoFirst(i),
+                              icon: Icon(icon),
+                              label: label,
+                            ),
                       ],
                     ),
             ),

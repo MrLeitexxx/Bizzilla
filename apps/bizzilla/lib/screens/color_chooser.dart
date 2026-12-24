@@ -74,6 +74,7 @@ class _ColorChooserState extends State<_ColorChooser> {
   // The picture to choose from, at first the photo.
   late RgbImage _photo = _session.photo;
   late ui.Image _picture = _session.photoPicture;
+  late bool _hasPicture = !_session.project.isBlank;
   final _position = ViewPosition();
 
   ProjectSession get _session => widget.session;
@@ -122,6 +123,7 @@ class _ColorChooserState extends State<_ColorChooser> {
     setState(() {
       _photo = photo;
       _picture = picture;
+      _hasPicture = true;
     });
     _position.fit();
   }
@@ -293,34 +295,45 @@ class _ColorChooserState extends State<_ColorChooser> {
     );
   }
 
-  Widget _pictureView() => Column(
-    children: [
-      Expanded(
-        child: PhotoView(
-          picture: _picture,
-          photoSize: Size(_photo.width.toDouble(), _photo.height.toDouble()),
-          position: _position,
-          label: texts.pictureToChoose,
-          actions: PhotoActions(
-            onTap: (point) => _select(
-              StitchColor(
-                _photo[point.dy.floor() * _photo.width + point.dx.floor()],
+  Widget _pictureView() => !_hasPicture
+      ? Center(
+          child: OutlinedButton(
+            onPressed: _openPicture,
+            child: Text(texts.openPicture),
+          ),
+        )
+      : Column(
+          children: [
+            Expanded(
+              child: PhotoView(
+                picture: _picture,
+                photoSize: Size(
+                  _photo.width.toDouble(),
+                  _photo.height.toDouble(),
+                ),
+                position: _position,
+                label: texts.pictureToChoose,
+                actions: PhotoActions(
+                  onTap: (point) => _select(
+                    StitchColor(
+                      _photo[point.dy.floor() * _photo.width +
+                          point.dx.floor()],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-      ),
-      Row(
-        children: [
-          Expanded(child: Text(texts.tapTheColor)),
-          TextButton(
-            onPressed: _openPicture,
-            child: Text(texts.anotherPicture),
-          ),
-        ],
-      ),
-    ],
-  );
+            Row(
+              children: [
+                Expanded(child: Text(texts.tapTheColor)),
+                TextButton(
+                  onPressed: _openPicture,
+                  child: Text(texts.anotherPicture),
+                ),
+              ],
+            ),
+          ],
+        );
 }
 
 /// Sliders for hue, saturation and brightness, and a field for the number.

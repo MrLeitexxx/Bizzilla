@@ -128,6 +128,22 @@ void main() {
     expect(e.pattern.cells, end);
   });
 
+  test('stitches can be taken out again', () {
+    final e = PatternEditor(StitchPattern.empty(3, 2));
+    expect(e.pattern.stitchCounts(), isEmpty);
+    expect(e.paint([0, 1], null), isFalse);
+    expect(e.fill(4, red), isTrue);
+    expect(e.pattern.stitchCounts(), {red: 6});
+    expect(e.paint([4], null), isTrue);
+    expect(e.pattern.colorOf(4), isNull);
+    expect(e.replaceColors({red: null}), isTrue);
+    expect(e.pattern.stitchCounts(), isEmpty);
+    e
+      ..undo()
+      ..undo();
+    expect(e.pattern.stitchCounts(), {red: 6});
+  });
+
   group('detail', () {
     // Two stitches of 2 x 2 pixels: all dark red, then all dark blue.
     final photo = RgbImage(

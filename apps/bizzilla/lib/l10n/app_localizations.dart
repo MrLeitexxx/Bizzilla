@@ -1981,7 +1981,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpStartText.
   ///
   /// In en, this message translates to:
-  /// **'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.'**
+  /// **'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.\n\nYou can also start without a photo. Press Blank canvas on the start screen, choose a size, and draw your own pattern. It then has only the steps Edit and Pattern.'**
   String get helpStartText;
 
   /// No description provided for @helpColorsText.
@@ -1999,7 +1999,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
@@ -2379,6 +2379,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 stitch changes} other{{count} stitches change}}'**
   String stitchesChange(int count);
+
+  /// No description provided for @blankCanvas.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank canvas'**
+  String get blankCanvas;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @eraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get eraser;
+
+  /// No description provided for @drawFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw something first.'**
+  String get drawFirst;
+
+  /// No description provided for @openPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a picture'**
+  String get openPicture;
 }
 
 class _AppLocalizationsDelegate

@@ -173,10 +173,11 @@ class _PdfDialogState extends State<_PdfDialog> {
               controller: _patternBy,
               decoration: InputDecoration(labelText: texts.patternByLabel),
             ),
-            TextField(
-              controller: _photoBy,
-              decoration: InputDecoration(labelText: texts.photoByLabel),
-            ),
+            if (!widget.session.project.isBlank)
+              TextField(
+                controller: _photoBy,
+                decoration: InputDecoration(labelText: texts.photoByLabel),
+              ),
             TextField(
               controller: _notes,
               minLines: 1,
@@ -235,13 +236,14 @@ class _PdfDialogState extends State<_PdfDialog> {
               1,
               (value) => _set(_options.copyWith(boldEvery: value)),
             ),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(texts.includePhoto),
-              value: _options.includePhoto,
-              onChanged: (value) =>
-                  _set(_options.copyWith(includePhoto: value)),
-            ),
+            if (!widget.session.project.isBlank)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(texts.includePhoto),
+                value: _options.includePhoto,
+                onChanged: (value) =>
+                    _set(_options.copyWith(includePhoto: value)),
+              ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(texts.includeMap),

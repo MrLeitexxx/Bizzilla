@@ -74,21 +74,22 @@ class PatternEditor {
     return true;
   }
 
-  /// Gives [cells] a new colour, for drawing.
-  bool paint(Iterable<int> cells, StitchColor color) {
+  /// Gives [cells] a new colour, for drawing. Here and below, null stands for
+  /// bare fabric.
+  bool paint(Iterable<int> cells, StitchColor? color) {
     final value = _valueOf(color);
     return _apply({for (final cell in cells) cell: value});
   }
 
   /// Gives each square its own colour.
-  bool paintEach(Map<int, StitchColor> colors) {
+  bool paintEach(Map<int, StitchColor?> colors) {
     final values = {for (final c in colors.values.toSet()) c: _valueOf(c)};
     return _apply(colors.map((cell, color) => MapEntry(cell, values[color]!)));
   }
 
   /// Fills the area around [cell] that has the same colour. Squares that only
   /// touch at a corner aren't connected.
-  bool fill(int cell, StitchColor color) {
+  bool fill(int cell, StitchColor? color) {
     final StitchPattern(:width, :cells) = pattern;
     RangeError.checkValidIndex(cell, cells);
     final old = cells[cell];
@@ -112,7 +113,7 @@ class PatternEditor {
   }
 
   /// Replaces colours everywhere, all in one step.
-  bool replaceColors(Map<StitchColor, StitchColor> replacements) {
+  bool replaceColors(Map<StitchColor, StitchColor?> replacements) {
     final values = <int, int>{
       for (final MapEntry(key: from, value: to) in replacements.entries)
         ?_find(from): _valueOf(to),
@@ -222,7 +223,8 @@ class PatternEditor {
     return null;
   }
 
-  int _valueOf(StitchColor color) {
+  int _valueOf(StitchColor? color) {
+    if (color == null) return 0;
     if (_find(color) case final value?) return value;
     final palette = pattern.palette;
     final unused = palette.indexOf(color);

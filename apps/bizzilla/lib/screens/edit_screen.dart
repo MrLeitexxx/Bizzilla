@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show PointMode;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,8 @@ Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
         tools.redo,
     const SingleActivator(LogicalKeyboardKey.keyG): () =>
         tools.showGrid = !tools.showGrid,
+    const SingleActivator(LogicalKeyboardKey.keyE): () =>
+        tools.erasing = !tools.erasing,
     const SingleActivator(LogicalKeyboardKey.escape): tools.clearMarks,
     for (final (key, tool) in const [
       (LogicalKeyboardKey.digit1, EditTool.move),
@@ -34,7 +37,8 @@ Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
       (LogicalKeyboardKey.digit4, EditTool.replace),
       (LogicalKeyboardKey.digit5, EditTool.detail),
     ])
-      SingleActivator(key): () => tools.tool = tool,
+      if (tool != EditTool.detail || !session.project.isBlank)
+        SingleActivator(key): () => tools.tool = tool,
   };
 }
 
@@ -51,6 +55,7 @@ class EditScreen extends StatefulWidget {
 
 class _EditScreenState extends State<EditScreen> {
   bool _showPhoto = false;
+  bool get _hasPhoto => !_session.project.isBlank;
   bool _holding = false;
 
   /// The colour under the mouse.
@@ -342,15 +347,16 @@ class _EditScreenState extends State<EditScreen> {
           bottom: 8,
           child: ZoomButtons(_position, onlyFit: true),
         ),
-        Positioned(
-          left: 8,
-          bottom: 8,
-          child: HoldButton(
-            label: texts.holdForPhoto,
-            isHeld: _holding,
-            onChanged: (held) => setState(() => _holding = held),
+        if (_hasPhoto)
+          Positioned(
+            left: 8,
+            bottom: 8,
+            child: HoldButton(
+              label: texts.holdForPhoto,
+              isHeld: _holding,
+              onChanged: (held) => setState(() => _holding = held),
+            ),
           ),
-        ),
       ],
     ],
   );
@@ -366,12 +372,9 @@ class _EditScreenState extends State<EditScreen> {
     );
     final paint = Paint()..isAntiAlias = false;
     for (final MapEntry(key: cell, value: color) in _tools.settling.entries) {
-      canvas.drawRect(
-        squareOf(cell),
-        paint..color = colorOnScreen(color.color),
-      );
+      canvas.drawRect(squareOf(cell), paint..color = _onFabric(color));
     }
-    paint.color = colorOnScreen(_tools.color.color);
+    paint.color = _onFabric(_tools.ink);
     for (final cell in _tools.stroke) {
       canvas.drawRect(squareOf(cell), paint);
     }
@@ -389,9 +392,32 @@ class _EditScreenState extends State<EditScreen> {
         ..drawLine(square.topRight, square.bottomLeft, line);
     }
 
+    _paintBareFabric(canvas, visible, scale);
     if (_tools.showGrid) {
       paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
+  }
+
+  static Color _onFabric(StitchColor? color) =>
+      color == null ? Colors.white : colorOnScreen(color.color);
+
+  /// Dots in the squares without a stitch, to tell them from white ones.
+  void _paintBareFabric(Canvas canvas, Rect visible, double scale) {
+    if (scale < 6) return;
+    final StitchPattern(:width, :height, :cells) = _tools.pattern;
+    final right = min(visible.right.ceil(), width);
+    final bottom = min(visible.bottom.ceil(), height);
+    canvas.drawPoints(
+      PointMode.points,
+      [
+        for (var y = max(0, visible.top.floor()); y < bottom; y++)
+          for (var x = max(0, visible.left.floor()); x < right; x++)
+            if (cells[y * width + x] == 0) Offset(x + 0.5, y + 0.5),
+      ],
+      Paint()
+        ..color = const Color(0xffa0a0a0)
+        ..strokeWidth = 0.18,
+    );
   }
 
   Widget _controls(BuildContext context, {required bool wide}) => Padding(
@@ -412,11 +438,13 @@ class _EditScreenState extends State<EditScreen> {
               (EditTool.replace, Icons.find_replace),
               (EditTool.detail, Icons.auto_fix_high),
             ])
-              ButtonSegment(
-                value: tool,
-                icon: Icon(icon, semanticLabel: tool.label),
-                tooltip: tool.label,
-              ),
+              // Detail comes from the photo.
+              if (_hasPhoto || tool != EditTool.detail)
+                ButtonSegment(
+                  value: tool,
+                  icon: Icon(icon, semanticLabel: tool.label),
+                  tooltip: tool.label,
+                ),
           ],
           selected: {_tools.tool},
           onSelectionChanged: (selected) => _tools.tool = selected.single,
@@ -425,14 +453,16 @@ class _EditScreenState extends State<EditScreen> {
           _detailControls()
         else
           _colorControls(),
-        if (!wide && _tools.tool != EditTool.detail) _tidyButtons(),
+        // There is little room on a phone, and this is the first tool.
+        if (!wide && _tools.tool == EditTool.move) _tidyButtons(),
         if (wide) ...[
           ZoomButtons(_position),
-          IconButton(
-            icon: Icon(_showPhoto ? Icons.photo : Icons.photo_outlined),
-            tooltip: _showPhoto ? texts.hidePhoto : texts.showPhoto,
-            onPressed: () => setState(() => _showPhoto = !_showPhoto),
-          ),
+          if (_hasPhoto)
+            IconButton(
+              icon: Icon(_showPhoto ? Icons.photo : Icons.photo_outlined),
+              tooltip: _showPhoto ? texts.hidePhoto : texts.showPhoto,
+              onPressed: () => setState(() => _showPhoto = !_showPhoto),
+            ),
         ],
         SizedBox(
           width: 340,
@@ -483,6 +513,12 @@ class _EditScreenState extends State<EditScreen> {
           onPressed: _chooseColor,
         ),
       ),
+      if (_tools.tool != EditTool.move)
+        FilterChip(
+          label: Text(texts.eraser),
+          selected: _tools.erasing,
+          onSelected: (value) => _tools.erasing = value,
+        ),
       IntrinsicWidth(
         child: DropdownButton<ThreadBrand?>(
           value: _tools.restriction,
@@ -518,22 +554,18 @@ class _EditScreenState extends State<EditScreen> {
         IconButton(
           icon: const Icon(Icons.remove),
           tooltip: texts.fewerColors,
-          onPressed: count > 1
-              ? () => _tools.setDetail(colors: count - 1)
-              : null,
+          onPressed: count > 1 ? () => _tools.setDetail(count - 1) : null,
         ),
         Text(texts.colorCount(count)),
         IconButton(
           icon: const Icon(Icons.add),
           tooltip: texts.moreColors,
-          onPressed: count < 99
-              ? () => _tools.setDetail(colors: count + 1)
-              : null,
+          onPressed: count < 99 ? () => _tools.setDetail(count + 1) : null,
         ),
         FilterChip(
           label: Text(texts.eraseMarks),
           selected: _tools.erasing,
-          onSelected: (value) => _tools.setDetail(erasing: value),
+          onSelected: (value) => _tools.erasing = value,
         ),
         TextButton(
           onPressed: hasMarks ? _tools.clearMarks : null,

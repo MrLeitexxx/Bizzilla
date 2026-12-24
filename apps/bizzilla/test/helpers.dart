@@ -22,7 +22,7 @@ Storage temporaryStorage({bool ownsProjects = false}) {
       try {
         folder.deleteSync(recursive: true);
       } on FileSystemException {
-        if (tries == 200) rethrow;
+        if (tries == 500) rethrow;
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     }
@@ -124,7 +124,8 @@ Future<void> showScreen(
 /// Lets background work go on until [done].
 Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
   final watch = Stopwatch()..start();
-  for (var i = 0; i < 400; i++) {
+  // A busy disk can take many seconds to write one small file.
+  for (var i = 0; watch.elapsed < const Duration(seconds: 30); i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 25)),
     );

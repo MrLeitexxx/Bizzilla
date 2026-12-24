@@ -44,6 +44,10 @@ class StitchPattern {
     }
   }
 
+  /// Bare fabric.
+  StitchPattern.empty(int width, int height)
+    : this(width, height, [], Uint16List(width * height));
+
   final int width;
   final int height;
 
@@ -75,6 +79,8 @@ class StitchPattern {
         if (counts[i] > 0) palette[i - 1]: counts[i],
     };
   }
+
+  bool get hasStitches => cells.any((cell) => cell != 0);
 
   StitchPattern copy() =>
       StitchPattern(width, height, [...palette], Uint16List.fromList(cells));

@@ -1,3 +1,4 @@
+import 'package:bizzilla/screens/canvas_dialog.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
 import 'package:bizzilla/screens/size_calculator.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ void main() {
       for (final (language, scale) in [('en', 1.0), ('en', 2.0), ('it', 2.0)]) {
         for (final show in <void Function(BuildContext)>[
           (context) => showSizeCalculator(context, session),
+          (context) => chooseCanvas(context, session.storage),
           (context) => showConfettiScreen(
             context,
             session.project.versions.single.patterns.single.editor.pattern,

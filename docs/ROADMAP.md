@@ -9,7 +9,7 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 | 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
 | 10 | ☑ Exact finished size | Medium | 1.1 |
 | 11 | ☑ Remove confetti | Small to medium | 1.1 |
-| 12 | ☐ Start from a blank canvas | Medium | 1.2 |
+| 12 | ☑ Start from a blank canvas | Medium | 1.2 |
 | 13 | ☐ Select, copy, mirror and text | Large | 1.2 |
 | 14 | ☐ Backstitch and part stitches | Very large | 1.3 |
 
@@ -54,10 +54,10 @@ A button in the Edit step finds single stitches, or groups of up to 10, that hav
 
 ## Phase 12: start from a blank canvas
 
-Choose a size and threads, and start in the Edit step.
+A button on the start screen asks for a name, a size, the fabric and the threads, and opens an empty pattern in the Edit step. Colours and Compare don't appear, and neither does anything else that needs a photo.
 
-- The format and most of the app expect a photo. To decide: store a plain picture as the photo, which 1.0 can open, or make the photo optional in the format.
-- Colours and Compare have no use without a photo, so the steps must adapt.
+- The project holds a plain white picture with one pixel for each stitch as its photo, so 1.0 opens it like any other. The field `blankCanvas` tells later versions to leave out the photo. Version 1.0 keeps that field.
+- An eraser, for Draw, Fill and Replace, leaves bare fabric. Bare squares have a dot in the Edit step, to tell them from white stitches.
 
 ## Phase 13: select, copy, mirror and text
 

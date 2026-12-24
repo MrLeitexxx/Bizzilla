@@ -150,6 +150,52 @@ class ProjectSession extends ChangeNotifier {
     );
   }
 
+  /// The most stitches along a side of a canvas that starts empty.
+  static const maxCanvasSide = 2000;
+
+  /// Starts a project without a photo, with an empty pattern to draw on.
+  static Future<ProjectSession> blank(
+    Storage storage, {
+    required String title,
+    required StitchedSize size,
+    ThreadBrand? brand,
+  }) async {
+    final StitchedSize(:width, :height) = size;
+    // The format needs a photo, and so does version 1.0. This one is plain.
+    final canvas = await pictureOfStitches(StitchPattern.empty(width, height));
+    final data = await canvas.toByteData(format: ui.ImageByteFormat.png);
+    final file = data!.buffer.asUint8List();
+    final photo = await decodePhoto(file);
+    return ProjectSession._(
+      Project(
+        title: title,
+        photoFile: file,
+        photoWidth: width,
+        photoHeight: height,
+        isBlank: true,
+        versions: [
+          PhotoColors(
+            number: 1,
+            brand: brand?.label,
+            count: 1,
+            colors: const [Rgb(255, 255, 255)],
+            patterns: [
+              SquaredPattern(
+                number: 1,
+                squareSize: 1,
+                rule: SquareRule.median,
+                editor: PatternEditor(StitchPattern.empty(width, height)),
+              ),
+            ],
+          ),
+        ],
+      ),
+      photo,
+      canvas,
+      storage,
+    );
+  }
+
   /// Opens a `.bizzilla` or Cstitch project. [savedPath] is null if it can't be
   /// saved where it came from. Throws a [FormatException] if it's damaged.
   static Future<ProjectSession> fromProject(
@@ -267,6 +313,17 @@ class ProjectSession extends ChangeNotifier {
   /// it makes, and the user passes through Edit once before the pattern.
   int get openSteps {
     final all = images;
+    if (project.isBlank) {
+      // There is nothing to give symbols to until something is stitched.
+      return all.any(
+            (image) =>
+                image.pattern != null &&
+                (image.pattern!.patterns.isNotEmpty ||
+                    image.pattern!.editor.pattern.hasStitches),
+          )
+          ? 4
+          : 3;
+    }
     final patterns = [for (final image in all) ?image.pattern];
     if (patterns.isEmpty) return all.length > 1 ? 2 : 1;
     final edited = patterns.any(

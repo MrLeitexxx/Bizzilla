@@ -40,7 +40,7 @@ Future<bool> savePdf(
         chart,
         options,
         fonts,
-        options.includePhoto ? session.photo : null,
+        options.includePhoto && !session.project.isBlank ? session.photo : null,
         finishedSize,
         texts,
       ),

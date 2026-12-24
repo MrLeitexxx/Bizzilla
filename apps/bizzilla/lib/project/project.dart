@@ -16,6 +16,7 @@ class Project {
     required this.photoWidth,
     required this.photoHeight,
     this.photoUncorrected = false,
+    this.isBlank = false,
     List<PhotoColors>? versions,
   }) : id = id ?? newId(),
        versions = versions ?? [];
@@ -30,7 +31,14 @@ class Project {
   /// The size at which the photo is used, which may be less than its own.
   final int photoWidth, photoHeight;
   final bool photoUncorrected;
+
+  /// Whether it started without a photo. The photo is then plain, with a pixel
+  /// for each stitch.
+  final bool isBlank;
   final List<PhotoColors> versions;
+
+  /// Version 1.0 doesn't know this field, and keeps it.
+  static const _blank = 'blankCanvas';
 
   /// Parts of the file that this version of the app doesn't use.
   BizzillaFile? _opened;
@@ -50,6 +58,7 @@ class Project {
       photoWidth: file.photoSize?.width ?? photoWidth,
       photoHeight: file.photoSize?.height ?? photoHeight,
       photoUncorrected: file.photoUncorrected,
+      isBlank: file.projectExtra[_blank] == true,
       versions: [
         for (final v in file.colorVersions)
           PhotoColors(
@@ -158,7 +167,7 @@ class Project {
           ),
       ],
       manifestExtra: _opened?.manifestExtra ?? const {},
-      projectExtra: _opened?.projectExtra ?? const {},
+      projectExtra: {...?_opened?.projectExtra, if (isBlank) _blank: true},
       otherFiles: _opened?.otherFiles ?? const {},
     );
   }

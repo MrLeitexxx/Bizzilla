@@ -49,9 +49,14 @@ class EditTools extends ChangeNotifier {
   Rgb _gridColor;
   int detailColors = 8;
 
-  /// Whether drawing with the detail tool removes marks. For touch screens,
-  /// which have no right button.
-  bool erasing = false;
+  /// Whether the tools take stitches out instead of adding them. For the detail
+  /// tool, that's marks.
+  bool get erasing => _erasing;
+  set erasing(bool value) => _update(() => _erasing = value);
+  bool _erasing = false;
+
+  /// What to draw, fill and replace with. Null is bare fabric.
+  StitchColor? get ink => _erasing ? null : _color;
 
   /// The squares marked for detail.
   final marked = <int>{};
@@ -64,10 +69,13 @@ class EditTools extends ChangeNotifier {
   final dragged = ValueNotifier(0);
 
   /// Squares that have changed but aren't in the picture yet.
-  final settling = <int, StitchColor>{};
+  final settling = <int, StitchColor?>{};
 
   EditTool get tool => _tool;
-  set tool(EditTool value) => _update(() => _tool = value);
+  set tool(EditTool value) => _update(() {
+    if (value != _tool) _erasing = false;
+    _tool = value;
+  });
 
   bool get showGrid => _showGrid;
   set showGrid(bool value) {
@@ -84,6 +92,7 @@ class EditTools extends ChangeNotifier {
   /// The colour to draw, fill and replace with.
   StitchColor get color => _color;
   set color(StitchColor value) => _update(() {
+    if (_tool != EditTool.detail) _erasing = false;
     _color = restrict(value);
     _pickedCell = null;
   });
@@ -116,10 +125,7 @@ class EditTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setDetail({int? colors, bool? erasing}) => _update(() {
-    detailColors = colors ?? detailColors;
-    this.erasing = erasing ?? this.erasing;
-  });
+  void setDetail(int colors) => _update(() => detailColors = colors);
 
   /// The pattern to edit: the last one that was, unless the user has looked at
   /// another since. Null if there are none.
@@ -152,9 +158,11 @@ class EditTools extends ChangeNotifier {
     final brand = image.colors!.threadBrand;
     _restriction = brand;
     final counts = editor.pattern.stitchCounts().entries;
-    if (counts.isNotEmpty) {
-      _color = restrict(counts.reduce((a, b) => b.value > a.value ? b : a).key);
-    }
+    _color = restrict(
+      counts.isEmpty
+          ? _color
+          : counts.reduce((a, b) => b.value > a.value ? b : a).key,
+    );
   }
 
   PatternEditor get editor => _image!.pattern!.editor;
@@ -185,11 +193,11 @@ class EditTools extends ChangeNotifier {
       case EditTool.move:
         break;
       case EditTool.draw:
-        _edit((editor) => editor.paint([cell], _color));
+        _edit((editor) => editor.paint([cell], ink));
       case EditTool.fill:
-        _edit((editor) => editor.fill(cell, _color));
+        _edit((editor) => editor.fill(cell, ink));
       case EditTool.replace:
-        if (pattern.colorOf(cell) case final old?) replaceColor(old, _color);
+        if (pattern.colorOf(cell) case final old?) replaceColor(old, ink);
       case EditTool.detail:
         mark([cell], remove: erasing);
     }
@@ -216,7 +224,7 @@ class EditTools extends ChangeNotifier {
     if (stroke.isEmpty) return notifyListeners();
     final cells = [...stroke];
     stroke.clear();
-    final color = _color;
+    final color = ink;
     for (final cell in cells) {
       settling[cell] = color;
     }
@@ -276,10 +284,10 @@ class EditTools extends ChangeNotifier {
     return changed;
   }
 
-  bool replaceColor(StitchColor from, StitchColor to) =>
+  bool replaceColor(StitchColor from, StitchColor? to) =>
       replaceColors({from: to});
 
-  bool replaceColors(Map<StitchColor, StitchColor> replacements) =>
+  bool replaceColors(Map<StitchColor, StitchColor?> replacements) =>
       _edit((editor) => editor.replaceColors(replacements));
 
   void paintEach(Map<int, StitchColor> colors) =>

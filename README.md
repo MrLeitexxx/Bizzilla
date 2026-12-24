@@ -1,12 +1,14 @@
 # Bizzilla
 
-Turns photos into cross stitch patterns, on Windows, Android and Linux. Works offline.
+Turns photos into cross stitch patterns, on Windows and Android. Works offline.
 
 *Bizzilla* is Maltese for lace. The app is a modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.
 
 [Website](https://mrleitexxx.github.io/Bizzilla-site/) · [Help](https://mrleitexxx.github.io/Bizzilla-site/help.html) · [Privacy policy](https://mrleitexxx.github.io/Bizzilla-site/privacy.html)
 
-**Status:** in testing, before the first release. You can turn a photo into a pattern, edit it, and save it as a PDF to print or to use in other apps. It also opens projects from Cstitch. See the [development plan](docs/DEVELOPMENT_PLAN.md).
+[**Download**](https://github.com/MrLeitexxx/Bizzilla/releases/latest)
+
+You can turn a photo into a pattern, edit it, and save it as a PDF to print or to use in other apps. It also opens projects from Cstitch. The code also builds on Linux, but the app is not tested or released there yet. See the [development plan](docs/DEVELOPMENT_PLAN.md).
 
 ## Building
 

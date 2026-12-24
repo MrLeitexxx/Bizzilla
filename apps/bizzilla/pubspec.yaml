@@ -1,7 +1,7 @@
 name: bizzilla
 description: "Turns photos into cross stitch patterns"
 publish_to: none
-version: 0.9.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.14.3

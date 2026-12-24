@@ -38,7 +38,7 @@ Fingerprint (SHA-1), which is not secret:
 - [ ] Make that repository public before sharing the app. The licence requires that users can get the source.
 - [x] Put the contents of `website/` in [Bizzilla-site](https://github.com/MrLeitexxx/Bizzilla-site), and turn on GitHub Pages there (**Settings → Pages → Deploy from a branch → main**). The address becomes https://mrleitexxx.github.io/Bizzilla-site/
 - [x] About links to the website, privacy policy and source code. The licence requires that people can get the source.
-- [ ] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.
+- [x] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.
 - [ ] Try the release versions: a new project from photo to PDF, backup, and restoring on another device.
 - [ ] Open an OXS file in another program, and try a real phone.
 - [ ] A native speaker reads the Italian.

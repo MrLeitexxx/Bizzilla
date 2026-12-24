@@ -5,9 +5,11 @@ import 'package:bizzilla/project/edit_tools.dart';
 import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/project/stitch_kind.dart';
 import 'package:bizzilla/project/stitched_size.dart';
+import 'package:bizzilla/screens/edit_screen.dart';
 import 'package:bizzilla/widgets/photo_view.dart';
-import 'package:flutter/widgets.dart';
+import 'package:bizzilla/widgets/stage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import 'helpers.dart';
@@ -93,6 +95,43 @@ void main() {
       expect(tools.pattern.backstitches, hasLength(3));
       expect(tester.takeException(), isNull);
       await stopSaving(tester, session);
+    });
+  }
+
+  for (final size in const [Size(1200, 800), Size(360, 720), Size(740, 360)]) {
+    testWidgets('the tools fit and can be read, $size', (tester) async {
+      final handle = tester.ensureSemantics();
+      final session = (await tester.runAsync(finishedSession))!;
+      for (final (language, scale) in [('it', 1.0), ('it', 2.0), ('en', 2.0)]) {
+        await showScreen(
+          tester,
+          Scaffold(body: EditScreen(session, Stage())),
+          size: size,
+          language: language,
+          textScale: scale,
+        );
+        for (final tool in EditTool.values) {
+          for (final kind in [
+            if (tool == EditTool.draw)
+              ...StitchKind.values
+            else
+              StitchKind.full,
+          ]) {
+            session.tools
+              ..tool = tool
+              ..kind = kind;
+            await waitUntil(tester, () => true);
+            expect(tester.takeException(), isNull, reason: '$tool $kind');
+          }
+        }
+        session.tools.tool = EditTool.draw;
+        await waitUntil(tester, () => true);
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+      await stopSaving(tester, session);
+      handle.dispose();
     });
   }
 

@@ -1,25 +1,12 @@
 import 'package:bizzilla/project/edit_tools.dart';
 import 'package:bizzilla/project/exports.dart';
-import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/screens/adjust_screen.dart';
-import 'package:bizzilla/screens/size_calculator.dart';
 import 'package:bizzilla/widgets/photo_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart' show PhotoAdjustment;
 
 import 'helpers.dart';
-
-/// A project with something to show in every step.
-Future<ProjectSession> _session() async {
-  final session = await testSession();
-  session.choice.count = 8;
-  await session.createColors();
-  await session.createPattern(session.project.versions.single);
-  session.finish(session.project.versions.single.patterns.single);
-  return session;
-}
 
 Future<void> _press(
   WidgetTester tester,
@@ -52,7 +39,7 @@ void main() {
       testWidgets('every step fits on a $name, $language, text × $scale', (
         tester,
       ) async {
-        final session = (await tester.runAsync(_session))!;
+        final session = (await tester.runAsync(finishedSession))!;
         await showProject(
           tester,
           session,
@@ -75,7 +62,7 @@ void main() {
         tester,
       ) async {
         final handle = tester.ensureSemantics();
-        final session = (await tester.runAsync(_session))!;
+        final session = (await tester.runAsync(finishedSession))!;
         await showProject(tester, session, size: size, brightness: brightness);
         for (final key in _stages) {
           await _press(tester, key);
@@ -108,41 +95,6 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
       }
-      handle.dispose();
-    });
-  }
-
-  for (final size in const [Size(1200, 800), Size(360, 720), Size(740, 360)]) {
-    testWidgets('dialogs fit and can be read, $size', (tester) async {
-      final handle = tester.ensureSemantics();
-      final session = (await tester.runAsync(_session))!;
-      for (final (language, scale) in [('en', 1.0), ('en', 2.0), ('it', 2.0)]) {
-        for (final show in <void Function(BuildContext)>[
-          (context) => showSizeCalculator(context, session),
-        ]) {
-          await showScreen(
-            tester,
-            Builder(
-              builder: (context) => TextButton(
-                onPressed: () => show(context),
-                child: const Text('Show'),
-              ),
-            ),
-            size: size,
-            language: language,
-            textScale: scale,
-          );
-          await tester.tap(find.text('Show'));
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull, reason: '$language $scale');
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-          await tester.pumpAndSettle();
-        }
-      }
-      await stopSaving(tester, session);
       handle.dispose();
     });
   }
@@ -201,7 +153,7 @@ void main() {
 
   testWidgets('a pattern is enlarged to look good elsewhere', (tester) async {
     await tester.runAsync(() async {
-      final session = await _session();
+      final session = await finishedSession();
       final picture = await session.pictureOf(session.images.last);
       final large = await enlarged(picture);
       expect((large.width, large.height), (400, 260));

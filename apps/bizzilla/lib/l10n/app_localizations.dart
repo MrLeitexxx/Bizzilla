@@ -1999,7 +1999,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
@@ -2319,6 +2319,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is too many stitches for one pattern.'**
   String get tooManyStitches;
+
+  /// No description provided for @removeConfetti.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove single stitches'**
+  String get removeConfetti;
+
+  /// No description provided for @removeConfettiMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove single stitches…'**
+  String get removeConfettiMenu;
+
+  /// No description provided for @removeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAction;
+
+  /// No description provided for @before.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get before;
+
+  /// No description provided for @confettiExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Stitches with no neighbour of the same colour, also called confetti, take a lot of work: each one needs its own start and finish. They get the most similar colour around them.'**
+  String get confettiExplained;
+
+  /// No description provided for @confettiUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Only single stitches} other{Groups of up to {count} stitches}}'**
+  String confettiUpTo(int count);
+
+  /// No description provided for @keepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep details'**
+  String get keepDetails;
+
+  /// No description provided for @keepDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves stitches that stand out, such as the light in an eye.'**
+  String get keepDetailsHint;
+
+  /// No description provided for @looking.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking…'**
+  String get looking;
+
+  /// No description provided for @stitchesChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stitch changes} other{{count} stitches change}}'**
+  String stitchesChange(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -1140,7 +1140,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads.';
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
 
   @override
   String get helpPatternText =>
@@ -1325,4 +1325,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooManyStitches => 'This is too many stitches for one pattern.';
+
+  @override
+  String get removeConfetti => 'Remove single stitches';
+
+  @override
+  String get removeConfettiMenu => 'Remove single stitches…';
+
+  @override
+  String get removeAction => 'Remove';
+
+  @override
+  String get before => 'Before';
+
+  @override
+  String get confettiExplained =>
+      'Stitches with no neighbour of the same colour, also called confetti, take a lot of work: each one needs its own start and finish. They get the most similar colour around them.';
+
+  @override
+  String confettiUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Groups of up to $count stitches',
+      one: 'Only single stitches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepDetails => 'Keep details';
+
+  @override
+  String get keepDetailsHint =>
+      'Leaves stitches that stand out, such as the light in an eye.';
+
+  @override
+  String get looking => 'Looking…';
+
+  @override
+  String stitchesChange(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stitches change',
+      one: '1 stitch changes',
+    );
+    return '$_temp0';
+  }
 }

@@ -13,6 +13,7 @@ import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
 import 'color_chooser.dart';
+import 'confetti_screen.dart';
 import 'rare_colors_dialog.dart';
 
 /// Keys for the edit screen.
@@ -97,6 +98,11 @@ class _EditScreenState extends State<EditScreen> {
   Future<void> _replaceRare() async {
     final chosen = await showRareColors(context, _tools.pattern);
     if (chosen != null) _tools.replaceColors(chosen);
+  }
+
+  Future<void> _removeConfetti() async {
+    final changes = await showConfettiScreen(context, _tools.pattern);
+    if (changes != null) _tools.paintEach(changes);
   }
 
   Future<void> _chooseGridColor() async {
@@ -419,7 +425,7 @@ class _EditScreenState extends State<EditScreen> {
           _detailControls()
         else
           _colorControls(),
-        if (!wide && _tools.tool != EditTool.detail) _rareButton(),
+        if (!wide && _tools.tool != EditTool.detail) _tidyButtons(),
         if (wide) ...[
           ZoomButtons(_position),
           IconButton(
@@ -444,9 +450,20 @@ class _EditScreenState extends State<EditScreen> {
     ),
   );
 
-  Widget _rareButton() => OutlinedButton(
-    onPressed: _replaceRare,
-    child: Text(texts.replaceRareMenu),
+  /// Work on the whole pattern.
+  Widget _tidyButtons() => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 8,
+    children: [
+      OutlinedButton(
+        onPressed: _replaceRare,
+        child: Text(texts.replaceRareMenu),
+      ),
+      OutlinedButton(
+        onPressed: _removeConfetti,
+        child: Text(texts.removeConfettiMenu),
+      ),
+    ],
   );
 
   Widget _colorControls() => Wrap(
@@ -544,7 +561,7 @@ class _EditScreenState extends State<EditScreen> {
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: _rareButton(),
+          child: _tidyButtons(),
         ),
         Expanded(
           child: Material(

@@ -621,15 +621,7 @@ class ProjectSession extends ChangeNotifier {
       );
     }
     if (image.pattern case final pattern?) {
-      final stitches = pattern.editor.pattern;
-      return pictureFromRgba(
-        stitches.width,
-        stitches.height,
-        toRgba(
-          stitches.cells.length,
-          (i) => stitches.colorOf(i)?.color ?? const Rgb(255, 255, 255),
-        ),
-      );
+      return pictureOfStitches(pattern.editor.pattern);
     }
     final version = image.colors;
     if (version == null) return photoPicture;
@@ -647,6 +639,20 @@ class EncodedProject {
   final List<Chart> _charts;
   final int _changes;
 }
+
+/// One pixel for each stitch. The ones in [changes] get another colour.
+Future<ui.Image> pictureOfStitches(
+  StitchPattern pattern, [
+  Map<int, StitchColor> changes = const {},
+]) => pictureFromRgba(
+  pattern.width,
+  pattern.height,
+  toRgba(
+    pattern.cells.length,
+    (i) =>
+        (changes[i] ?? pattern.colorOf(i))?.color ?? const Rgb(255, 255, 255),
+  ),
+);
 
 Future<ui.Image> _pictureOf(RgbImage photo) => pictureFromRgba(
   photo.width,

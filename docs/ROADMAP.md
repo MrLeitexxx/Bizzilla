@@ -8,7 +8,7 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 |---|---|---|---|
 | 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
 | 10 | ☑ Exact finished size | Medium | 1.1 |
-| 11 | ☐ Remove confetti | Small to medium | 1.1 |
+| 11 | ☑ Remove confetti | Small to medium | 1.1 |
 | 12 | ☐ Start from a blank canvas | Medium | 1.2 |
 | 13 | ☐ Select, copy, mirror and text | Large | 1.2 |
 | 14 | ☐ Backstitch and part stitches | Very large | 1.3 |
@@ -47,10 +47,10 @@ The dialog behind the ruler button now takes the number of stitches, or a size o
 
 ## Phase 11: remove confetti
 
-Finds single stitches, and very small groups, that have no neighbour of the same colour, and gives them the colour around them that is most like their own.
+A button in the Edit step finds single stitches, or groups of up to 10, that have no neighbour of the same colour. They get the colour around them that is most like their own. The screen shows the result and how many stitches change, before anything happens.
 
-- Choose the largest group to remove, and see how many stitches change before accepting.
-- To decide: how to protect details such as eyes. For example, leave stitches alone that differ strongly from everything around them, or work only in a selected area once phase 13 is done.
+- Stitches that touch at a corner belong together, so thin slanted lines stay.
+- Groups that differ strongly from everything around them stay too, such as the light in an eye. The user can switch that off.
 
 ## Phase 12: start from a blank canvas
 

@@ -58,6 +58,16 @@ Future<ProjectSession> testSession({
   storage ?? temporaryStorage(),
 );
 
+/// A project with something to show in every step.
+Future<ProjectSession> finishedSession() async {
+  final session = await testSession();
+  session.choice.count = 8;
+  await session.createColors();
+  await session.createPattern(session.project.versions.single);
+  session.finish(session.project.versions.single.patterns.single);
+  return session;
+}
+
 /// Shows the project in a window of the given size.
 Future<void> showProject(
   WidgetTester tester,
@@ -113,6 +123,7 @@ Future<void> showScreen(
 
 /// Lets background work go on until [done].
 Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
+  final watch = Stopwatch()..start();
   for (var i = 0; i < 400; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 25)),
@@ -123,7 +134,11 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
       return;
     }
   }
-  fail('Waited too long');
+  final shown = [
+    for (final element in find.byType(Text).evaluate())
+      (element.widget as Text).data,
+  ];
+  fail('Waited ${watch.elapsed} for too long. On screen: $shown');
 }
 
 /// Deletes the automatic copy of [session], and waits until nothing is being

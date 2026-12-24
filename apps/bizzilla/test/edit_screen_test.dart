@@ -221,6 +221,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('removes single stitches after showing how it looks', (
+    tester,
+  ) async {
+    final session = await _edit(tester);
+    final tools = session.tools;
+    await tester.runAsync(() async {
+      session.editPattern(
+        tools.image!,
+        (editor) => editor.paint(List.generate(20 * 13, (i) => i), _red),
+      );
+      const similar = StitchColor(Rgb(240, 10, 10));
+      const different = StitchColor(Rgb(255, 255, 255));
+      session
+        ..editPattern(
+          tools.image!,
+          (editor) => editor.paint([45, 90, 91], similar),
+        )
+        ..editPattern(tools.image!, (editor) => editor.paint([130], different));
+    });
+    final before = [...tools.pattern.cells];
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Remove single stitches…'));
+    await waitUntil(
+      tester,
+      () => find.text('1 stitch changes').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('Keep details'));
+    await waitUntil(
+      tester,
+      () => find.text('2 stitches change').evaluate().isNotEmpty,
+    );
+    await tester.drag(find.byType(Slider), const Offset(300, 0));
+    await waitUntil(
+      tester,
+      () => find.text('4 stitches change').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
+    await waitUntil(tester, () => find.byType(Slider).evaluate().isEmpty);
+    expect(tools.pattern.stitchCounts(), {_red: 20 * 13});
+    tools.undo();
+    expect(tools.pattern.cells, before);
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('keyboard shortcuts work', (tester) async {
     final session = await _edit(tester);
     final tools = session.tools;

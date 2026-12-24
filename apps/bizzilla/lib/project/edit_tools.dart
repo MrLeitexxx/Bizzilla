@@ -282,6 +282,9 @@ class EditTools extends ChangeNotifier {
   bool replaceColors(Map<StitchColor, StitchColor> replacements) =>
       _edit((editor) => editor.replaceColors(replacements));
 
+  void paintEach(Map<int, StitchColor> colors) =>
+      _edit((editor) => editor.paintEach(colors));
+
   void undo() => _edit((editor) => editor.undo());
   void redo() => _edit((editor) => editor.redo());
 

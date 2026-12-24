@@ -1144,7 +1144,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -1329,4 +1329,52 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tooManyStitches => 'Sono troppi punti per uno schema.';
+
+  @override
+  String get removeConfetti => 'Togli i punti isolati';
+
+  @override
+  String get removeConfettiMenu => 'Togli i punti isolati…';
+
+  @override
+  String get removeAction => 'Togli';
+
+  @override
+  String get before => 'Prima';
+
+  @override
+  String get confettiExplained =>
+      'I punti senza un vicino dello stesso colore, detti anche coriandoli, danno molto lavoro: per ognuno bisogna iniziare e fermare il filo. Prendono il colore più simile tra quelli intorno.';
+
+  @override
+  String confettiUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gruppi fino a $count punti',
+      one: 'Solo punti singoli',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepDetails => 'Mantieni i dettagli';
+
+  @override
+  String get keepDetailsHint =>
+      'Lascia i punti che risaltano, come la luce in un occhio.';
+
+  @override
+  String get looking => 'Ricerca in corso…';
+
+  @override
+  String stitchesChange(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punti cambiano',
+      one: '1 punto cambia',
+    );
+    return '$_temp0';
+  }
 }

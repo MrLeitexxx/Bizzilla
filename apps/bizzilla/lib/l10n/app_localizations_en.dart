@@ -1140,11 +1140,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
 
   @override
   String get helpPatternText =>
-      'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nThe list also shows about how many skeins you need. That’s for full crosses with two strands, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.';
+      'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.';
 
   @override
   String get helpSaving => 'Saving and backup';
@@ -1455,4 +1455,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keyMovePiece => 'Move what isn’t placed yet';
+
+  @override
+  String get fullStitch => 'Full stitch';
+
+  @override
+  String get threeQuarterStitch => 'Three-quarter stitch';
+
+  @override
+  String get halfStitch => 'Half stitch';
+
+  @override
+  String get quarterStitch => 'Quarter stitch';
+
+  @override
+  String get backstitch => 'Backstitch';
+
+  @override
+  String get partHint =>
+      'Tap near a corner of a square: the stitch goes there. Or drag over several';
+
+  @override
+  String get lineHint => 'Drag from one corner of a square to another';
+
+  @override
+  String get eraseLineHint => 'Tap a line to remove it, or drag over several';
+
+  @override
+  String get length => 'Length';
+
+  @override
+  String squares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares',
+      one: '1 square',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread => 'Thread';
+
+  @override
+  String backstitchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backstitches',
+      one: '1 backstitch',
+    );
+    return '$_temp0';
+  }
 }

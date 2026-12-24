@@ -1,0 +1,168 @@
+import 'dart:math';
+
+import 'package:bizzilla/project/area_tool.dart';
+import 'package:bizzilla/project/edit_tools.dart';
+import 'package:bizzilla/project/session.dart';
+import 'package:bizzilla/project/stitch_kind.dart';
+import 'package:bizzilla/project/stitched_size.dart';
+import 'package:bizzilla/widgets/photo_view.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stitch_engine/stitch_engine.dart';
+
+import 'helpers.dart';
+
+const _red = StitchColor(Rgb(255, 0, 0));
+const _blue = StitchColor(Rgb(0, 0, 255));
+
+Future<ProjectSession> _canvas() async => ProjectSession.blank(
+  temporaryStorage(),
+  title: 'Test',
+  size: const StitchedSize(20, 12),
+);
+
+void main() {
+  setUp(() => copiedPiece = null);
+
+  for (final size in const [Size(1200, 800), Size(360, 720), Size(740, 360)]) {
+    testWidgets('draws part stitches and lines, $size', (tester) async {
+      final session = (await tester.runAsync(_canvas))!;
+      await showProject(tester, session, size: size);
+      await waitUntil(
+        tester,
+        () => find.byType(PhotoView).evaluate().isNotEmpty,
+      );
+      final tools = session.tools;
+      Offset at(double x, double y) {
+        final view = tester.getRect(find.byType(PhotoView).last);
+        final scale = min(view.width / 20, view.height / 12);
+        return view.center + Offset(x - 10, y - 6) * scale;
+      }
+
+      Future<void> drag(Offset from, Offset to) async {
+        await tester.dragFrom(from, to - from);
+        await waitUntil(tester, () => tools.settling.isEmpty);
+      }
+
+      Future<void> tap(Offset point) async {
+        await tester.tapAt(point);
+        await waitUntil(tester, () => tools.settling.isEmpty);
+      }
+
+      Future<void> choose(StitchKind kind) async {
+        await tester.ensureVisible(find.byTooltip(kind.label));
+        await tester.tap(find.byTooltip(kind.label));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tools.kind, kind);
+      }
+
+      tools
+        ..tool = EditTool.draw
+        ..color = _red;
+      await tester.pump();
+      List<PartStitch> parts(int x, int y) =>
+          tools.pattern.partStitches[y * 20 + x]?.stitches ?? const [];
+
+      await choose(StitchKind.quarter);
+      await tap(at(3.75, 2.25));
+      expect(parts(3, 2).single.corners, 1 << topRight);
+      await choose(StitchKind.half);
+      await tap(at(5.25, 2.75));
+      expect(parts(5, 2).single.corners, PartStitch.slash);
+      // They all face like the first.
+      await choose(StitchKind.threeQuarter);
+      await drag(at(8.25, 4.25), at(11.75, 4.6));
+      for (var x = 8; x < 12; x++) {
+        expect(parts(x, 4).single.corners, 15 & ~(1 << bottomRight));
+      }
+
+      await choose(StitchKind.line);
+      expect(find.textContaining('from one corner'), findsOneWidget);
+      await drag(at(2.1, 6.2), at(6.2, 6.1));
+      expect(tools.pattern.backstitches.keys.toSet(), {
+        for (var x = 2; x < 6; x++) StitchLine(x, 6, x + 1, 6),
+      });
+      await tester.ensureVisible(find.text('Eraser'));
+      await tester.tap(find.text('Eraser'));
+      await tester.pump(const Duration(seconds: 1));
+      await tap(at(3.5, 6.1));
+      expect(tools.pattern.backstitches, hasLength(3));
+      await drag(at(1.5, 6), at(6.5, 6));
+      expect(tools.pattern.backstitches, isEmpty);
+      tools.undo();
+      expect(tools.pattern.backstitches, hasLength(3));
+      expect(tester.takeException(), isNull);
+      await stopSaving(tester, session);
+    });
+  }
+
+  test('a line goes from corner to corner', () {
+    expect(linesBetween(const Point(0, 0), const Point(3, 0)), hasLength(3));
+    expect(linesBetween(const Point(4, 4), const Point(0, 2)), [
+      StitchLine(4, 4, 2, 3),
+      StitchLine(2, 3, 0, 2),
+    ]);
+    expect(linesBetween(const Point(1, 1), const Point(4, 3)), hasLength(1));
+    expect(linesBetween(const Point(1, 1), const Point(1, 1)), isEmpty);
+  });
+
+  test('picks up and replaces what is under the pointer', () async {
+    final session = await _canvas();
+    final tools = session.tools..start();
+    session.editPattern(
+      tools.image!,
+      (editor) =>
+          editor.paint([21], _red) &&
+          editor.paintParts({21: 1 << topRight}, _blue) &&
+          editor.drawLines([StitchLine(5, 5, 6, 5)], _blue),
+    );
+    expect(tools.colorAt(const Offset(1.2, 1.2)), _red);
+    expect(tools.colorAt(const Offset(1.8, 1.2)), _blue);
+    expect(tools.colorAt(const Offset(5.5, 5.05)), _blue);
+    expect(tools.colorAt(const Offset(5.5, 5.5)), isNull);
+    tools
+      ..tool = EditTool.replace
+      ..color = _red
+      ..tap(const Offset(5.5, 5));
+    expect(tools.pattern.uses().keys, [_red]);
+    expect(tools.pattern.partStitches, isEmpty);
+    // Selecting takes them along.
+    tools
+      ..tool = EditTool.select
+      ..area.drag(const Offset(5.5, 5.5), const Offset(5.6, 5.6))
+      ..endDrag()
+      ..area.nudge(0, 2)
+      ..area.place();
+    expect(tools.pattern.backstitches.keys, [StitchLine(5, 7, 6, 7)]);
+  });
+
+  testWidgets('shows them in the pattern', (tester) async {
+    final session = (await tester.runAsync(_canvas))!;
+    session.tools.start();
+    session.editPattern(
+      session.tools.image!,
+      (editor) =>
+          editor.paint([21, 22], _red) &&
+          editor.paintParts({23: PartStitch.slash}, _red) &&
+          editor.drawLines(
+            linesBetween(const Point(1, 1), const Point(4, 1)),
+            _blue,
+          ),
+    );
+    await showProject(tester, session);
+    await waitUntil(tester, () => true);
+    await tester.tap(find.text('Pattern'));
+    await waitUntil(
+      tester,
+      () => find.text('Make the pattern').evaluate().isNotEmpty,
+    );
+    await tester.tap(find.text('Make the pattern'));
+    await waitUntil(
+      tester,
+      () => find.textContaining('3 stitches').evaluate().isNotEmpty,
+    );
+    expect(find.textContaining('3 backstitches'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await stopSaving(tester, session);
+  });
+}

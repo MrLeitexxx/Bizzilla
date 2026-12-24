@@ -33,9 +33,11 @@ Chart chart({String id = 'c1', String title = 'Boat', List<int>? cells}) =>
         ChartColor(color: 0x00ff0a),
       ],
       cells: Uint16List.fromList(cells ?? [1, 1, 2, 0, 0, 3]),
-      backstitches: const [
+      partStitches: {3: Quarters.of(PartStitch.slash, 2).painted(1, 3)},
+      backstitches: {StitchLine(1, 2, 0, 0.5): 1},
+      ornaments: const [
         {
-          'from': [0, 0.5],
+          'bead': [0, 0.5],
         },
       ],
       extra: const {
@@ -93,6 +95,8 @@ BizzillaFile project() => BizzillaFile(
           Int32List.fromList([5, 0, 1]),
           Uint16List.fromList([0, 2, 2]),
           Uint16List.fromList([1, 3, 3]),
+          partStitches: {3: (Quarters.none, Quarters.of(PartStitch.slash, 3))},
+          backstitches: {StitchLine(0, 0, 1, 1): (2, 0)},
         ),
       ],
       undone: [
@@ -163,6 +167,8 @@ void main() {
     final h = reopened.histories['c1']!;
     expect(h.done.single.cells, [0, 1, 5]);
     expect(h.done.single.after, [3, 3, 1]);
+    expect(h.done.single.partStitches.keys, [3]);
+    expect(h.done.single.backstitches, {StitchLine(1, 1, 0, 0): (2, 0)});
   });
 
   test('matches the format in the guide', () {

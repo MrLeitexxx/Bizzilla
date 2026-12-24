@@ -7,6 +7,7 @@ typedef RareColor = ({StitchColor color, int count, StitchColor replacement});
 /// The colours with at most [threshold] stitches, darkest first, each with the
 /// most suitable of the other colours. Empty if every colour is rare.
 List<RareColor> findRareColors(StitchPattern pattern, int threshold) {
+  final uses = pattern.uses();
   final counts = pattern.stitchCounts();
   final common = [
     for (final MapEntry(key: color, value: n) in counts.entries)
@@ -15,7 +16,8 @@ List<RareColor> findRareColors(StitchPattern pattern, int threshold) {
   if (common.isEmpty) return const [];
   final rare = [
     for (final MapEntry(key: color, value: n) in counts.entries)
-      if (n <= threshold)
+      // Lines are only ever there because the user drew them.
+      if (n <= threshold && uses[color]!.lines == 0)
         (color: color, count: n, replacement: _closest(color.color, common)),
   ];
   return rare

@@ -7,6 +7,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import '../l10n/texts.dart';
 import '../project/background.dart';
 import '../project/session.dart';
+import '../widgets/detail_painter.dart';
 import '../widgets/photo_view.dart';
 
 /// Shows [pattern] without its single stitches and small groups. Returns the
@@ -150,6 +151,9 @@ class _ConfettiScreenState extends State<ConfettiScreen> {
             photoSize: Size(width.toDouble(), height.toDouble()),
             position: _position,
             label: _holding ? texts.before : texts.removeConfetti,
+            paintOver: widget.pattern.hasDetails
+                ? DetailPainter.of(widget.pattern).paint
+                : null,
           ),
         ),
         if (_changes == null) const LinearProgressIndicator(),

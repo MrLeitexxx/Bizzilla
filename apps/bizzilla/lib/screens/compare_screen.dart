@@ -6,6 +6,7 @@ import 'package:stitch_engine/stitch_engine.dart'
 import '../l10n/texts.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
+import '../widgets/detail_painter.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
@@ -292,6 +293,26 @@ class _VersionView extends StatelessWidget {
         },
         position: position,
         label: shown.label,
+        paintOver: switch ((grid, DetailPainter.ofImage(shown))) {
+          (final grid?, final details?) => (canvas, visible, scale) {
+            final (width, height) = (grid.stitchWidth, grid.stitchHeight);
+            canvas
+              ..save()
+              ..scale(width, height);
+            details.paint(
+              canvas,
+              Rect.fromLTRB(
+                visible.left / width,
+                visible.top / height,
+                visible.right / width,
+                visible.bottom / height,
+              ),
+              scale * width,
+            );
+            canvas.restore();
+          },
+          _ => null,
+        },
       );
     },
   );

@@ -1,5 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:bizzilla_format/bizzilla_format.dart'
+    show ColorUse, Quarters, StitchLine;
+
 import 'rgb.dart';
 import 'threads.dart';
 
@@ -33,7 +36,15 @@ class StitchColor {
 
 /// A grid of stitches. To change one, use a `PatternEditor`.
 class StitchPattern {
-  StitchPattern(this.width, this.height, this.palette, this.cells) {
+  StitchPattern(
+    this.width,
+    this.height,
+    this.palette,
+    this.cells, {
+    Map<int, Quarters>? partStitches,
+    Map<StitchLine, int>? backstitches,
+  }) : partStitches = partStitches ?? {},
+       backstitches = backstitches ?? {} {
     if (width < 1 || height < 1 || cells.length != width * height) {
       throw ArgumentError(
         'A $width x $height pattern does not fit ${cells.length} stitches',
@@ -58,6 +69,13 @@ class StitchPattern {
   /// position in [palette] plus 1.
   final Uint16List cells;
 
+  /// What is in the squares that aren't stitched as a whole, by their position
+  /// in [cells]. Those are normally bare there.
+  final Map<int, Quarters> partStitches;
+
+  /// The colour of each line, as its position in [palette] plus 1.
+  final Map<StitchLine, int> backstitches;
+
   int cellAt(int x, int y) {
     RangeError.checkValidIndex(x, null, 'x', width);
     RangeError.checkValidIndex(y, null, 'y', height);
@@ -68,20 +86,40 @@ class StitchPattern {
   StitchColor? colorOf(int cell) =>
       cells[cell] == 0 ? null : palette[cells[cell] - 1];
 
-  /// The colours in use, with their number of stitches.
-  Map<StitchColor, int> stitchCounts() {
-    final counts = Int32List(palette.length + 1);
-    for (final cell in cells) {
-      counts[cell]++;
-    }
+  /// The four quarters of square number [cell].
+  Quarters quartersOf(int cell) =>
+      partStitches[cell] ?? Quarters.of(15, cells[cell]);
+
+  /// The colours in use, and what for.
+  Map<StitchColor, ColorUse> uses() {
+    final uses = ColorUse.count(
+      palette.length,
+      cells,
+      partStitches,
+      backstitches,
+    );
     return {
-      for (var i = 1; i < counts.length; i++)
-        if (counts[i] > 0) palette[i - 1]: counts[i],
+      for (final (i, color) in palette.indexed)
+        if (uses[i + 1].isUsed) color: uses[i + 1],
     };
   }
 
-  bool get hasStitches => cells.any((cell) => cell != 0);
+  /// The colours of full and part stitches, with their number of stitches.
+  Map<StitchColor, int> stitchCounts() => {
+    for (final MapEntry(key: color, value: use) in uses().entries)
+      if (use.stitches > 0) color: use.stitches,
+  };
 
-  StitchPattern copy() =>
-      StitchPattern(width, height, [...palette], Uint16List.fromList(cells));
+  bool get hasDetails => partStitches.isNotEmpty || backstitches.isNotEmpty;
+
+  bool get hasStitches => hasDetails || cells.any((cell) => cell != 0);
+
+  StitchPattern copy() => StitchPattern(
+    width,
+    height,
+    [...palette],
+    Uint16List.fromList(cells),
+    partStitches: {...partStitches},
+    backstitches: {...backstitches},
+  );
 }

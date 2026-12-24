@@ -9,8 +9,10 @@ import '../export/threads_in_use.dart';
 import '../project/exports.dart';
 import '../project/pattern_tools.dart';
 import '../project/session.dart';
+import '../project/stitch_kind.dart';
 import '../project/stitched_size.dart';
 import '../widgets/color_names.dart';
+import '../widgets/detail_painter.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/fabric_picker.dart';
 import '../widgets/grid.dart';
@@ -58,7 +60,8 @@ class _PatternScreenState extends State<PatternScreen> {
   ViewPosition get _position => widget.stage.position;
   PatternTools get _tools => _session.patternTools;
 
-  static const _rowHeight = 60.0;
+  /// Backstitches need a second line of text.
+  double get _rowHeight => _tools.chart!.backstitches.isEmpty ? 60 : 76;
 
   @override
   void initState() {
@@ -164,7 +167,7 @@ class _PatternScreenState extends State<PatternScreen> {
           context,
           _session,
           chart,
-          _tools.threads.length,
+          _tools.threads.where((thread) => thread.count > 0).length,
         );
         if (options == null || !mounted) return;
         await savePdf(context, _session, chart, options, _finishedSize());
@@ -194,7 +197,11 @@ class _PatternScreenState extends State<PatternScreen> {
 
   void _tap(Offset point) {
     final chart = _tools.chart!;
-    final cell = chart.cells[point.dy.floor() * chart.width + point.dx.floor()];
+    final at = point.dy.floor() * chart.width + point.dx.floor();
+    final line = lineAt(chart.backstitches.keys, point, 0.1);
+    final cell = line != null
+        ? chart.backstitches[line]!
+        : chart.partStitches[at]?[cornerAt(point)] ?? chart.cells[at];
     _tools.select(cell);
     final row = _tools.threads.indexWhere((thread) => thread.cell == cell);
     if (row < 0 || !_list.hasClients) return;
@@ -460,6 +467,8 @@ class _PatternScreenState extends State<PatternScreen> {
         selected: shown == _tools.image ? _tools.selected?.cell : null,
         highlight: const Color(0xffffe082),
       );
+    } else if (DetailPainter.ofImage(shown) case final details?) {
+      details.paint(canvas, visible, scale);
     }
     if (_session.tools.showGrid) {
       paintGrid(
@@ -558,9 +567,9 @@ class _PatternScreenState extends State<PatternScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
-                    '${texts.stitchCount(thread.count)}, '
-                    '${texts.skeinCount(skeinsFor(thread.count, perInch))}',
-                    maxLines: 1,
+                    '${describeUse(thread.use)}, '
+                    '${texts.skeinCount(skeinsFor(threadFor(thread.use), perInch))}',
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _changeSymbol(thread),

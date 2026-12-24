@@ -64,12 +64,12 @@ Chart makePattern(Chart draft, {Chart? previous, Fabric? fabric}) {
   }
   final before = {
     for (final color in previous?.palette ?? const <ChartColor>[])
-      if (StitchSymbol.of(color) != null) _key(color): color,
+      if (StitchSymbol.of(color) != null) color.key: color,
   };
   final palette = [
-    for (final color in draft.palette) before[_key(color)] ?? color,
+    for (final color in draft.palette) before[color.key] ?? color,
   ];
-  final symbols = _fill(palette, draft.cells);
+  final symbols = _fill(palette, draft);
   for (final (i, symbol) in symbols.indexed) {
     if (StitchSymbol.of(palette[i]) == null) {
       palette[i] = palette[i].withSymbol(symbol.forChart);
@@ -86,19 +86,16 @@ Chart makePattern(Chart draft, {Chart? previous, Fabric? fabric}) {
 
 /// The symbol of every colour in [chart]. Those without one that this app
 /// knows, such as from a newer version, get one that isn't used yet.
-List<StitchSymbol> symbolsOf(Chart chart) => _fill(chart.palette, chart.cells);
+List<StitchSymbol> symbolsOf(Chart chart) => _fill(chart.palette, chart);
 
-List<StitchSymbol> _fill(List<ChartColor> palette, List<int> cells) {
+List<StitchSymbol> _fill(List<ChartColor> palette, Chart chart) {
   final symbols = [for (final color in palette) StitchSymbol.of(color)];
   final used = symbols.toSet();
   final unused = [
     for (final symbol in StitchSymbol.all)
       if (!used.contains(symbol)) symbol,
   ];
-  final counts = List.filled(palette.length + 1, 0);
-  for (final cell in cells) {
-    counts[cell]++;
-  }
+  final counts = [for (final use in chart.countUses()) use.stitches];
   final missing = [
     for (final (i, symbol) in symbols.indexed)
       if (symbol == null) i,
@@ -138,19 +135,29 @@ Chart changeSymbol(Chart pattern, int index, StitchSymbol symbol) {
   return pattern.copyWith(palette: palette);
 }
 
-/// Whether two charts have the same colour in every square.
+/// Whether two charts have the same stitches in the same colours.
 bool sameStitches(Chart a, Chart b) {
   if (a.width != b.width || a.height != b.height) return false;
   // Colours can have different numbers in each chart.
-  List<Object?> keys(Chart chart) => [null, ...chart.palette.map(_key)];
+  List<Object?> keys(Chart chart) => [
+    null,
+    for (final color in chart.palette) color.key,
+  ];
   final (inA, inB) = (keys(a), keys(b));
   final numbers = [for (final key in inA) inB.indexOf(key)];
   for (var i = 0; i < a.cells.length; i++) {
     if (numbers[a.cells[i]] != b.cells[i]) return false;
   }
-  return true;
+  return a.partStitches.length == b.partStitches.length &&
+      a.backstitches.length == b.backstitches.length &&
+      a.partStitches.entries.every(
+        (entry) =>
+            // Colours that b lacks are -1, and can't be in a square.
+            entry.value.colors.every((color) => numbers[color] >= 0) &&
+            entry.value.mapped((color) => numbers[color]) ==
+                b.partStitches[entry.key],
+      ) &&
+      a.backstitches.entries.every(
+        (entry) => numbers[entry.value] == b.backstitches[entry.key],
+      );
 }
-
-/// What makes two colours the same for a stitcher.
-Object _key(ChartColor color) =>
-    (color.color, color.threads.map((t) => '${t.brand} ${t.code}').join('+'));

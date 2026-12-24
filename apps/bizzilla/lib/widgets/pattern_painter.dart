@@ -5,6 +5,8 @@ import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import 'color_names.dart';
+import 'detail_painter.dart';
 import 'symbols.dart';
 
 /// Draws the symbols of a chart. One unit of the canvas is one square.
@@ -16,6 +18,10 @@ class PatternPainter {
   bool _onColors = false;
   List<StitchSymbol> _symbols = const [];
   final _blocks = <int, ui.Paragraph>{};
+
+  /// Single symbols, for part stitches: by colour, and whether it's white.
+  final _single = <(int, bool), ui.Paragraph>{};
+  DetailPainter? _details;
 
   static const _side = 32;
 
@@ -40,6 +46,7 @@ class PatternPainter {
       _chart = chart;
       _onColors = onColors;
       _symbols = symbolsOf(chart);
+      _details = DetailPainter.ofChart(chart);
       _dispose();
     }
     if (!onColors) {
@@ -68,6 +75,67 @@ class PatternPainter {
     while (_blocks.length > 300) {
       _blocks.remove(_blocks.keys.first)!.dispose();
     }
+    _paintParts(canvas, visible, onColors ? null : (selected, highlight));
+    _details!.paintLines(canvas, visible, double.infinity);
+  }
+
+  /// Without [marking], they are filled with their colours. Otherwise only the
+  /// selected colour is marked.
+  void _paintParts(Canvas canvas, Rect visible, (int?, Color)? marking) {
+    final details = _details!;
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.03
+      ..color = Colors.black54;
+    details.eachSquare(visible, (x, y, quarters) {
+      for (final shape in shapesOf(quarters)) {
+        final color = details.colorOf(shape.color);
+        final fill = marking == null
+            ? colorOnScreen(color)
+            : marking.$1 == shape.color
+            ? marking.$2
+            : Colors.white;
+        final path = pathOf(shape, x, y);
+        canvas
+          ..drawPath(path, Paint()..color = fill)
+          ..drawPath(path, edge);
+        final isWhite = marking == null && color.intensity <= 380;
+        final symbol = _single[(shape.color, isWhite)] ??= _layOutText(
+          _symbols[shape.color - 1].character,
+          isWhite ? Colors.white : Colors.black,
+        );
+        final (dx, dy) = shape.center;
+        final size = shape.symbolSize;
+        canvas
+          ..save()
+          ..translate(x + dx - size / 2, y + dy - size / 2)
+          ..scale(size / _fontSize)
+          ..drawParagraph(symbol, Offset.zero)
+          ..restore();
+      }
+    });
+  }
+
+  ui.Paragraph _layOutText(String text, Color color) {
+    final builder =
+        ui.ParagraphBuilder(
+            ui.ParagraphStyle(
+              fontFamily: symbolFont,
+              fontSize: _fontSize,
+              height: 1,
+            ),
+          )
+          ..pushStyle(
+            ui.TextStyle(
+              fontFamily: symbolFont,
+              fontSize: _fontSize,
+              height: 1,
+              color: color,
+            ),
+          )
+          ..addText(text);
+    return builder.build()
+      ..layout(const ui.ParagraphConstraints(width: double.infinity));
   }
 
   void _mark(
@@ -140,10 +208,11 @@ class PatternPainter {
   }
 
   void _dispose() {
-    for (final block in _blocks.values) {
+    for (final block in _blocks.values.followedBy(_single.values)) {
       block.dispose();
     }
     _blocks.clear();
+    _single.clear();
   }
 
   void dispose() => _dispose();

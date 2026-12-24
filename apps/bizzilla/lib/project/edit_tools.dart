@@ -7,6 +7,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import '../l10n/texts.dart';
 import 'area_tool.dart';
 import 'session.dart';
+import 'stitch_kind.dart';
 
 enum EditTool {
   move,
@@ -62,11 +63,26 @@ class EditTools extends ChangeNotifier {
   /// What to draw, fill and replace with. Null is bare fabric.
   StitchColor? get ink => _erasing ? null : _color;
 
+  /// What the draw tool makes, or takes out.
+  StitchKind get kind => _kind;
+  set kind(StitchKind value) => _update(() => _kind = value);
+  StitchKind _kind = StitchKind.full;
+
   /// The squares marked for detail.
   final marked = <int>{};
 
   /// The squares drawn on so far, while the user is still dragging.
   final stroke = <int>{};
+
+  /// The same for part stitches, with the corners that they cover.
+  final partStroke = <int, int>{};
+
+  /// The backstitches that the user is drawing, or taking out.
+  var lineStroke = const <StitchLine>[];
+  final erasedLines = <StitchLine>{};
+
+  /// Where the drag started that draws a line or part stitches.
+  Offset? _start;
 
   /// Changes with every movement of a drag, when only the picture needs to be
   /// drawn again.
@@ -74,6 +90,15 @@ class EditTools extends ChangeNotifier {
 
   /// Squares that have changed but aren't in the picture yet.
   final settling = <int, StitchColor?>{};
+
+  /// How to use the tool, as it's set now.
+  String get hint => _tool != EditTool.draw || _kind == StitchKind.full
+      ? _tool.hint
+      : _kind.isPart
+      ? texts.partHint
+      : _erasing
+      ? texts.eraseLineHint
+      : texts.lineHint;
 
   EditTool get tool => _tool;
   set tool(EditTool value) => _update(() {
@@ -166,17 +191,20 @@ class EditTools extends ChangeNotifier {
     if (_image != null) area.clear();
     _image = image;
     marked.clear();
-    stroke.clear();
+    _clearStroke();
     settling.clear();
     _pickedCell = null;
     if (image == null) return;
     final brand = image.colors!.threadBrand;
     _restriction = brand;
-    final counts = editor.pattern.stitchCounts().entries;
+    final counts = [
+      for (final MapEntry(:key, value: use) in pattern.uses().entries)
+        (color: key, count: use.stitches),
+    ];
     _color = restrict(
       counts.isEmpty
           ? _color
-          : counts.reduce((a, b) => b.value > a.value ? b : a).key,
+          : counts.reduce((a, b) => b.count > a.count ? b : a).color,
     );
   }
 
@@ -190,6 +218,18 @@ class EditTools extends ChangeNotifier {
       return null;
     }
     return y * pattern.width + x;
+  }
+
+  /// The colour of the stitch at a position: a backstitch, or what is in that
+  /// corner of the square.
+  StitchColor? colorAt(Offset point) {
+    final cell = cellAt(point);
+    if (cell == null) return null;
+    final line = lineAt(pattern.backstitches.keys, point, 0.1);
+    final color = line == null
+        ? pattern.quartersOf(cell)[cornerAt(point)]
+        : pattern.backstitches[line]!;
+    return color == 0 ? null : pattern.palette[color - 1];
   }
 
   /// The squares on the way between two positions, without gaps.
@@ -210,14 +250,63 @@ class EditTools extends ChangeNotifier {
       case EditTool.select:
         if (area.piece == null) area.clear();
       case EditTool.draw:
-        _edit((editor) => editor.paint([cell], ink));
+        _tapDraw(point, cell);
       case EditTool.fill:
         _edit((editor) => editor.fill(cell, ink));
       case EditTool.replace:
-        if (pattern.colorOf(cell) case final old?) replaceColor(old, ink);
+        if (colorAt(point) case final old?) replaceColor(old, ink);
       case EditTool.detail:
         mark([cell], remove: erasing);
     }
+  }
+
+  void _tapDraw(Offset point, int cell) {
+    if (_kind.isPart) {
+      final corners = {cell: _kind.cornersAt(point)};
+      _paint([cell], (editor) => editor.paintParts(corners, ink));
+    } else if (_kind == StitchKind.full) {
+      _edit((editor) => editor.paint([cell], ink));
+    } else if (_erasing) {
+      final line = lineAt(pattern.backstitches.keys, point, _lineReach);
+      if (line != null) _edit((editor) => editor.drawLines([line], null));
+    }
+  }
+
+  /// How far from a line the eraser still takes it, in squares.
+  static const _lineReach = 0.35;
+
+  void _dragDraw(Offset from, Offset to) {
+    final start = _start ??= from;
+    if (_kind == StitchKind.full) {
+      stroke.addAll(_between(from, to));
+    } else if (_kind.isPart) {
+      // They all face the same way as the first.
+      final corners = _kind.cornersAt(start);
+      for (final cell in _between(from, to)) {
+        partStroke[cell] = corners;
+      }
+    } else if (_erasing) {
+      final steps = max(1, ((to - from).distance * 4).ceil());
+      for (var i = 0; i <= steps; i++) {
+        final point = Offset.lerp(from, to, i / steps)!;
+        final line = lineAt(pattern.backstitches.keys, point, _lineReach);
+        if (line != null) erasedLines.add(line);
+      }
+    } else {
+      Point<int> corner(Offset point) => Point(
+        point.dx.round().clamp(0, pattern.width),
+        point.dy.round().clamp(0, pattern.height),
+      );
+      lineStroke = linesBetween(corner(start), corner(to));
+    }
+  }
+
+  void _clearStroke() {
+    _start = null;
+    stroke.clear();
+    partStroke.clear();
+    lineStroke = const [];
+    erasedLines.clear();
   }
 
   /// Whether dragging draws, rather than moves the picture.
@@ -236,7 +325,7 @@ class EditTools extends ChangeNotifier {
       _markedBefore ??= {...marked};
       _mark(_between(from, to), remove: erasing);
     } else {
-      stroke.addAll(_between(from, to));
+      _dragDraw(from, to);
     }
     dragged.value++;
   }
@@ -244,16 +333,28 @@ class EditTools extends ChangeNotifier {
   void endDrag() {
     area.endDrag();
     _markedBefore = null;
-    if (stroke.isEmpty) return notifyListeners();
-    final cells = [...stroke];
-    stroke.clear();
     final color = ink;
-    paintEach({for (final cell in cells) cell: color});
+    if (stroke.isNotEmpty) {
+      final cells = [...stroke];
+      _clearStroke();
+      paintEach({for (final cell in cells) cell: color});
+    } else if (partStroke.isNotEmpty) {
+      final corners = {...partStroke};
+      _clearStroke();
+      _paint(corners.keys, (editor) => editor.paintParts(corners, color));
+    } else {
+      final lines = _erasing ? [...erasedLines] : lineStroke;
+      _clearStroke();
+      if (lines.isNotEmpty) {
+        _edit((editor) => editor.drawLines(lines, color));
+      }
+      notifyListeners();
+    }
   }
 
   void cancelDrag() => _update(() {
     area.cancelDrag();
-    stroke.clear();
+    _clearStroke();
     if (_markedBefore case final before?) {
       marked
         ..clear()
@@ -274,7 +375,7 @@ class EditTools extends ChangeNotifier {
 
   void pickUp(Offset point) {
     final cell = cellAt(point);
-    final found = cell == null ? null : pattern.colorOf(cell);
+    final found = colorAt(point);
     if (found == null) return;
     color = found;
     _pickedCell = cell;
@@ -303,14 +404,40 @@ class EditTools extends ChangeNotifier {
   bool replaceColors(Map<StitchColor, StitchColor?> replacements) =>
       _edit((editor) => editor.replaceColors(replacements));
 
-  /// Changes stitches, and shows them until the new picture is ready.
-  void paintEach(Map<int, StitchColor?> colors) {
-    // Drawing very many one by one takes longer than the picture.
-    if (colors.length <= 20000) settling.addAll(colors);
-    if (_edit((editor) => editor.paintEach(colors))) {
+  void paintEach(Map<int, StitchColor?> colors) =>
+      _paint(colors.keys, (editor) => editor.paintEach(colors));
+
+  /// Puts loose stitches in the pattern, in one step.
+  void place(Piece piece, Point<int> corner, {Rectangle<int>? from}) {
+    final (width, height) = (pattern.width, pattern.height);
+    Iterable<int> cellsIn(Rectangle<int> area) sync* {
+      for (var y = max(0, area.top); y < min(height, area.bottom); y++) {
+        for (var x = max(0, area.left); x < min(width, area.right); x++) {
+          yield y * width + x;
+        }
+      }
+    }
+
+    _paint({
+      if (from != null) ...cellsIn(from),
+      ...cellsIn(Rectangle(corner.x, corner.y, piece.width, piece.height)),
+    }, (editor) => editor.place(piece, corner.x, corner.y, from: from));
+  }
+
+  /// Changes stitches in [cells], and shows them until the new picture is
+  /// ready.
+  void _paint(Iterable<int> cells, bool Function(PatternEditor editor) change) {
+    if (_edit(change)) {
+      // Drawing very many one by one takes longer than the picture.
+      if (cells.length <= 20000) {
+        settling.addAll({
+          for (final cell in cells) cell: pattern.colorOf(cell),
+        });
+      }
+      notifyListeners();
       _session.pictureOf(_image!).whenComplete(() {
         // Unless the user drew something else in the meantime.
-        colors.keys.forEach(settling.remove);
+        cells.forEach(settling.remove);
         if (hasListeners) notifyListeners();
       }).ignore();
     } else {

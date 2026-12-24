@@ -9,12 +9,15 @@ import '../l10n/texts.dart';
 import '../project/area_tool.dart';
 import '../project/edit_tools.dart';
 import '../project/session.dart';
+import '../project/stitch_kind.dart';
 import '../widgets/color_names.dart';
+import '../widgets/detail_painter.dart';
 import '../widgets/grid.dart';
 import '../widgets/loose_piece.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
+import '../widgets/stitch_kind_icon.dart';
 import 'color_chooser.dart';
 import 'confetti_screen.dart';
 import 'rare_colors_dialog.dart';
@@ -124,8 +127,7 @@ class _EditScreenState extends State<EditScreen> {
       context,
       _session,
       title: texts.colorToUse,
-      current:
-          (cell == null ? null : _tools.pattern.colorOf(cell)) ?? _tools.color,
+      current: (point == null ? null : _tools.colorAt(point)) ?? _tools.color,
       cell: cell,
     );
     if (color != null) _tools.color = color;
@@ -393,10 +395,7 @@ class _EditScreenState extends State<EditScreen> {
                   ? _tools.unmark
                   : null,
               onHover: (point) {
-                final cell = point == null ? null : _tools.cellAt(point);
-                _hovered.value = cell == null
-                    ? null
-                    : _tools.pattern.colorOf(cell);
+                _hovered.value = point == null ? null : _tools.colorAt(point);
               },
             ),
           ),
@@ -447,6 +446,14 @@ class _EditScreenState extends State<EditScreen> {
       canvas.drawRect(squareOf(cell), paint);
     }
 
+    final details = _details();
+    // A full stitch that is losing a part.
+    paint.color = Colors.white;
+    for (final cell in _tools.partStroke.keys) {
+      canvas.drawRect(squareOf(cell), paint);
+    }
+    details.paintParts(canvas, visible);
+
     final line = Paint()..strokeWidth = min(2 / scale, 0.2);
     for (final cell in _tools.marked) {
       final square = squareOf(cell);
@@ -462,10 +469,74 @@ class _EditScreenState extends State<EditScreen> {
 
     _paintBareFabric(canvas, visible, scale);
     paintLoosePiece(canvas, _area, _pieces);
+    _paintLines(canvas, visible, scale, details);
     if (_tools.showGrid) {
       paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
     paintSelection(canvas, _area, scale);
+  }
+
+  /// The part stitches and lines, with the changes that the user is making.
+  DetailPainter _details() {
+    final pattern = _tools.pattern;
+    final StitchPattern(:width, :palette) = pattern;
+    final source = _area.source;
+    final ink = _tools.ink;
+    // The colour being used may not be in the pattern yet.
+    final inkNumber = ink == null ? 0 : palette.length + 1;
+    final unchanged =
+        source == null && _tools.stroke.isEmpty && _tools.partStroke.isEmpty;
+    return DetailPainter(
+      width: width,
+      partStitches: unchanged
+          ? pattern.partStitches
+          : {
+              for (final MapEntry(key: cell, value: quarters)
+                  in pattern.partStitches.entries)
+                if (!_tools.stroke.contains(cell) &&
+                    !(source != null &&
+                        cell % width >= source.left &&
+                        cell % width < source.right &&
+                        cell ~/ width >= source.top &&
+                        cell ~/ width < source.bottom))
+                  cell: quarters,
+              for (final MapEntry(key: cell, value: corners)
+                  in _tools.partStroke.entries)
+                cell: pattern.quartersOf(cell).painted(corners, inkNumber),
+            },
+      backstitches: pattern.backstitches,
+      colorOf: (color) =>
+          color > palette.length ? ink!.color : palette[color - 1].color,
+    );
+  }
+
+  void _paintLines(
+    Canvas canvas,
+    Rect visible,
+    double scale,
+    DetailPainter details,
+  ) {
+    final source = _area.source;
+    details.paintLines(
+      canvas,
+      visible,
+      scale,
+      except: {
+        ..._tools.erasedLines,
+        if (source != null)
+          for (final line in _tools.pattern.backstitches.keys)
+            if (isInside(line, source)) line,
+      },
+    );
+    paintLooseLines(canvas, _area, scale);
+    if (_tools.lineStroke.isEmpty) return;
+    final path = Path();
+    for (final StitchLine(:x1, :y1, :x2, :y2) in _tools.lineStroke) {
+      path
+        ..moveTo(x1.toDouble(), y1.toDouble())
+        ..lineTo(x2.toDouble(), y2.toDouble());
+    }
+    paintLinePath(canvas, path, _tools.color.color, scale);
   }
 
   static Color _onFabric(StitchColor? color) =>
@@ -474,7 +545,8 @@ class _EditScreenState extends State<EditScreen> {
   /// Dots in the squares without a stitch, to tell them from white ones.
   void _paintBareFabric(Canvas canvas, Rect visible, double scale) {
     if (scale < 6) return;
-    final StitchPattern(:width, :height, :cells) = _tools.pattern;
+    final StitchPattern(:width, :height, :cells, :partStitches) =
+        _tools.pattern;
     final right = min(visible.right.ceil(), width);
     final bottom = min(visible.bottom.ceil(), height);
     canvas.drawPoints(
@@ -482,7 +554,9 @@ class _EditScreenState extends State<EditScreen> {
       [
         for (var y = max(0, visible.top.floor()); y < bottom; y++)
           for (var x = max(0, visible.left.floor()); x < right; x++)
-            if (cells[y * width + x] == 0) Offset(x + 0.5, y + 0.5),
+            if (cells[y * width + x] == 0 &&
+                !partStitches.containsKey(y * width + x))
+              Offset(x + 0.5, y + 0.5),
       ],
       Paint()
         ..color = const Color(0xffa0a0a0)
@@ -545,7 +619,7 @@ class _EditScreenState extends State<EditScreen> {
                   ? describeColor(hovered)
                   : _area.piece != null
                   ? texts.placeHint
-                  : _tools.tool.hint,
+                  : _tools.hint,
               textAlign: TextAlign.center,
               maxLines: 2,
               style: Theme.of(context).textTheme.bodySmall,
@@ -576,7 +650,22 @@ class _EditScreenState extends State<EditScreen> {
     alignment: WrapAlignment.center,
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: 8,
+    runSpacing: 8,
     children: [
+      if (_tools.tool == EditTool.draw)
+        SegmentedButton<StitchKind>(
+          showSelectedIcon: false,
+          segments: [
+            for (final kind in StitchKind.values)
+              ButtonSegment(
+                value: kind,
+                icon: StitchKindIcon(kind),
+                tooltip: kind.label,
+              ),
+          ],
+          selected: {_tools.kind},
+          onSelectionChanged: (selected) => _tools.kind = selected.single,
+        ),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 220),
         child: OutlinedButton.icon(
@@ -719,9 +808,9 @@ class _EditScreenState extends State<EditScreen> {
 
   /// The pattern's colours, the most used first.
   Widget _colorList() {
-    final counts = _tools.pattern.stitchCounts();
-    final colors = counts.keys.toList()
-      ..sort((a, b) => counts[b]! - counts[a]!);
+    final uses = _tools.pattern.uses();
+    final colors = uses.keys.toList()
+      ..sort((a, b) => uses[b]!.stitches - uses[a]!.stitches);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -750,7 +839,11 @@ class _EditScreenState extends State<EditScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  subtitle: Text(texts.stitchCount(counts[color]!)),
+                  subtitle: Text(
+                    describeUse(uses[color]!),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   onTap: () => _tools.color = color,
                   trailing: IconButton(
                     icon: const Icon(Icons.swap_horiz),

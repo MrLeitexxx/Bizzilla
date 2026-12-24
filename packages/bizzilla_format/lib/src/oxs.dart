@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'chart.dart';
+import 'details.dart';
 
 /// Writes [chart] as an OXS file, which many cross stitch programs can open.
 ///
@@ -84,10 +85,73 @@ Uint8List encodeOxs(
     final x = i % chart.width, y = i ~/ chart.width;
     out.write('<stitch x="$x" y="$y" palindex="$cell"/>\n');
   }
-  out.write(
-    '</fullstitches>\n<partstitches/>\n<backstitches/>\n'
-    '<ornaments_inc_knots_and_beads/>\n<commentboxes/>\n</chart>\n',
-  );
+  out.write('</fullstitches>\n');
+  final quarters = <(int, PartStitch)>[];
+  out.write('<partstitches>\n');
+  for (final cell in chart.partStitches.keys.toList()..sort()) {
+    final x = cell % chart.width, y = cell ~/ chart.width;
+    void part(int left, int right, int direction) => tag('partstitch', {
+      'x': x,
+      'y': y,
+      'palindex1': left,
+      'palindex2': right,
+      'direction': direction,
+    });
+    final stitches = chart.partStitches[cell]!.stitches;
+    final large = stitches.where((stitch) => stitch.isLarge).firstOrNull;
+    if (large != null) {
+      // The square is split along a diagonal, and names what is on the left
+      // and on the right of that. A quarter stitch fills the other side.
+      final other = stitches.where((s) => s != large).firstOrNull?.color ?? 0;
+      final bare = [
+        for (var i = 0; i < 4; i++)
+          if (large.corners >> i & 1 == 0) i,
+      ].single;
+      final onLeft = bare == topRight || bare == bottomRight;
+      final direction = bare == topRight || bare == bottomLeft ? 1 : 2;
+      onLeft
+          ? part(large.color, other, direction)
+          : part(other, large.color, direction);
+      continue;
+    }
+    for (final stitch in stitches) {
+      if (stitch.isHalf) {
+        part(stitch.color, 0, stitch.corners == PartStitch.slash ? 3 : 4);
+      } else if (stitch.isQuarter) {
+        quarters.add((cell, stitch));
+      }
+    }
+  }
+  out.write('</partstitches>\n<backstitches>\n');
+  for (final line
+      in chart.backstitches.keys.toList()..sort(StitchLine.compare)) {
+    tag('backstitch', {
+      'x1': line.x1,
+      'x2': line.x2,
+      'y1': line.y1,
+      'y2': line.y2,
+      'palindex': chart.backstitches[line]!,
+      'objecttype': 'backstitch',
+      'sequence': 0,
+    });
+  }
+  out.write('</backstitches>\n<ornaments_inc_knots_and_beads>\n');
+  for (final (cell, stitch) in quarters) {
+    // In the middle of its quarter.
+    final corner = [
+      topLeft,
+      topRight,
+      bottomLeft,
+      bottomRight,
+    ].firstWhere((i) => stitch.corners == 1 << i);
+    tag('object', {
+      'x1': cell % chart.width + (corner.isOdd ? 0.75 : 0.25),
+      'y1': cell ~/ chart.width + (corner >= bottomLeft ? 0.75 : 0.25),
+      'palindex': stitch.color,
+      'objecttype': 'quarter',
+    });
+  }
+  out.write('</ornaments_inc_knots_and_beads>\n<commentboxes/>\n</chart>\n');
   return utf8.encode('$out');
 }
 

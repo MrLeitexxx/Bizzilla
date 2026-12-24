@@ -1,11 +1,23 @@
 /// Turns photos into stitch grids and edits them.
 library;
 
+export 'package:bizzilla_format/bizzilla_format.dart'
+    show
+        ColorUse,
+        PartStitch,
+        Quarters,
+        StitchLine,
+        bottomLeft,
+        bottomRight,
+        topLeft,
+        topRight;
+
 export 'src/adjust_photo.dart';
 export 'src/chart_convert.dart';
 export 'src/choose_colors.dart';
 export 'src/confetti.dart';
 export 'src/cstitch_import.dart';
+export 'src/detail_shapes.dart';
 export 'src/letters.dart';
 export 'src/match_colors.dart' show MatchedImage, OnProgress, matchColors;
 export 'src/pattern.dart';

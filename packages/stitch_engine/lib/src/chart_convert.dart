@@ -31,10 +31,15 @@ import 'threads.dart';
   ];
 
   // The chart lists only colours in use, so number those again.
-  final numbers = List.filled(pattern.palette.length + 1, 0);
-  for (final cell in pattern.cells) {
-    numbers[cell] = 1;
-  }
+  final numbers = [
+    for (final use in ColorUse.count(
+      pattern.palette.length,
+      pattern.cells,
+      pattern.partStitches,
+      pattern.backstitches,
+    ))
+      use.isUsed ? 1 : 0,
+  ];
   final used = [
     for (var i = 1; i < numbers.length; i++)
       if (numbers[i] > 0) i,
@@ -57,15 +62,27 @@ import 'threads.dart';
     fabric: saved?.fabric ?? const Fabric(),
     palette: [for (final i in used) colors[i - 1]],
     cells: cells,
-    partStitches: saved?.partStitches ?? const [],
-    backstitches: saved?.backstitches ?? const [],
+    partStitches: pattern.partStitches.map(
+      (cell, quarters) =>
+          MapEntry(cell, quarters.mapped((color) => numbers[color])),
+    ),
+    backstitches: pattern.backstitches.map(
+      (line, color) => MapEntry(line, numbers[color]),
+    ),
     ornaments: saved?.ornaments ?? const [],
     extra: saved?.extra ?? const {},
   );
   if (saved != null) chart = chart.revisedFrom(saved);
 
   List<HistoryEdit> convert(List<StitchEdit> edits) => [
-    for (final e in edits) HistoryEdit(e.cells, e.before, e.after),
+    for (final e in edits)
+      HistoryEdit(
+        e.cells,
+        e.before,
+        e.after,
+        partStitches: e.partStitches,
+        backstitches: e.backstitches,
+      ),
   ];
   return (
     chart,
@@ -83,22 +100,44 @@ import 'threads.dart';
 PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
   if (history == null) {
     return PatternEditor(
-      StitchPattern(chart.width, chart.height, [
-        ...chart.palette.map(_toStitchColor),
-      ], chart.cells),
+      StitchPattern(
+        chart.width,
+        chart.height,
+        [...chart.palette.map(_toStitchColor)],
+        chart.cells,
+        partStitches: chart.partStitches,
+        backstitches: chart.backstitches,
+      ),
     );
   }
+  int numberOf(int color) => color == 0 ? 0 : history.chartColors[color - 1];
   final cells = chart.cells.sublist(0);
   for (var i = 0; i < cells.length; i++) {
-    if (cells[i] > 0) cells[i] = history.chartColors[cells[i] - 1];
+    cells[i] = numberOf(cells[i]);
   }
   List<StitchEdit> convert(List<HistoryEdit> edits) => [
-    for (final e in edits) StitchEdit(e.cells, e.before, e.after),
+    for (final e in edits)
+      StitchEdit(
+        e.cells,
+        e.before,
+        e.after,
+        partStitches: e.partStitches,
+        backstitches: e.backstitches,
+      ),
   ];
   return PatternEditor(
-    StitchPattern(chart.width, chart.height, [
-      ...history.palette.map(_toStitchColor),
-    ], cells),
+    StitchPattern(
+      chart.width,
+      chart.height,
+      [...history.palette.map(_toStitchColor)],
+      cells,
+      partStitches: chart.partStitches.map(
+        (cell, quarters) => MapEntry(cell, quarters.mapped(numberOf)),
+      ),
+      backstitches: chart.backstitches.map(
+        (line, color) => MapEntry(line, numberOf(color)),
+      ),
+    ),
     done: convert(history.done),
     undone: convert(history.undone),
   );

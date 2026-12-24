@@ -8,6 +8,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../photo.dart';
 import '../project/area_tool.dart';
+import 'detail_painter.dart';
 
 /// Makes the picture of a piece, and tells when it's ready.
 class PiecePictures extends ChangeNotifier {
@@ -74,6 +75,31 @@ void paintLoosePiece(Canvas canvas, AreaTool tool, PiecePictures pictures) {
     Offset(tool.corner.x.toDouble(), tool.corner.y.toDouble()),
     Paint()..filterQuality = FilterQuality.none,
   );
+  _onPiece(canvas, tool, (details, whole) => details.paintParts(canvas, whole));
+}
+
+/// Draws the backstitches that are moving, which go over everything.
+void paintLooseLines(Canvas canvas, AreaTool tool, double scale) => _onPiece(
+  canvas,
+  tool,
+  (details, whole) => details.paintLines(canvas, whole, scale),
+);
+
+void _onPiece(
+  Canvas canvas,
+  AreaTool tool,
+  void Function(DetailPainter details, Rect whole) paint,
+) {
+  final piece = tool.piece;
+  if (piece == null || !piece.pattern.hasDetails) return;
+  canvas
+    ..save()
+    ..translate(tool.corner.x.toDouble(), tool.corner.y.toDouble());
+  paint(
+    DetailPainter.of(piece.pattern),
+    Offset.zero & Size(piece.width.toDouble(), piece.height.toDouble()),
+  );
+  canvas.restore();
 }
 
 /// Draws a line of dashes around what is selected.

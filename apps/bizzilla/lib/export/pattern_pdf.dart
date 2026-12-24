@@ -31,7 +31,8 @@ Future<Uint8List> makePdf(
   final writer = _PdfWriter(chart, options, fonts)
     ..titlePage(options.includePhoto ? photo : null)
     ..picturePage(finishedSize)
-    ..threadPages();
+    ..threadPages()
+    ..backstitchPages();
   if (writer.layout.hasMap) writer.mapPage();
   final parts = writer.layout.chartPages;
   for (final (i, part) in parts.indexed) {
@@ -50,7 +51,8 @@ class _PdfWriter {
         options,
         chart.width,
         chart.height,
-        threadsInUse(chart).length,
+        threadsInUse(chart).where((t) => t.count > 0).length,
+        lineColorCount: chart.backstitches.values.toSet().length,
       ) {
     _text = PdfTtfFont(_document, fonts.text);
     _symbolFont = PdfTtfFont(_document, fonts.symbols);
@@ -67,7 +69,13 @@ class _PdfWriter {
   final PdfLayout layout;
   final _document = PdfDocument();
   late final PdfTtfFont _text, _symbolFont;
-  late final List<ChartThreadInUse> _threads = threadsInUse(chart);
+  late final List<ChartThreadInUse> _allThreads = threadsInUse(chart);
+
+  /// Those of full and part stitches.
+  late final List<ChartThreadInUse> _threads = [
+    for (final thread in _allThreads)
+      if (thread.count > 0) thread,
+  ];
   late final List<StitchSymbol> _symbols = symbolsOf(chart);
 
   late PdfGraphics _page;
@@ -221,14 +229,14 @@ class _PdfWriter {
   void picturePage(String finishedSize) {
     _newPage();
     _write(texts.finishedPicture, PdfLayout.margin, 54, size: 16);
-    final count = chart.cells.where((cell) => cell > 0).length;
+    final count = _threads.fold(0, (sum, thread) => sum + thread.count);
     final lines = [
       texts.squaresAndStitches(
         chart.width,
         chart.height,
         texts.stitchCount(count),
       ),
-      '${_threads.length} colours',
+      '${_allThreads.length} colours',
       finishedSize,
     ].expand((line) => _wrap(line, 11)).toList();
     final top = _writeLines(lines, 60, size: 11);
@@ -260,6 +268,7 @@ class _PdfWriter {
         bytes[at++] = color;
       }
     }
+    _paintDetails(bytes, width, height, scale);
     return PdfImage(
       _document,
       image: bytes,
@@ -267,6 +276,48 @@ class _PdfWriter {
       height: height,
       alpha: false,
     );
+  }
+
+  /// Adds part stitches and backstitches to a picture in which each square is
+  /// [scale] pixels wide.
+  void _paintDetails(Uint8List bytes, int width, int height, int scale) {
+    void dot(int x, int y, int color) {
+      if (x < 0 || y < 0 || x >= width || y >= height) return;
+      final at = (y * width + x) * 3;
+      bytes[at] = color >> 16;
+      bytes[at + 1] = color >> 8;
+      bytes[at + 2] = color;
+    }
+
+    chart.partStitches.forEach((cell, quarters) {
+      final (left, top) = (
+        cell % chart.width * scale,
+        cell ~/ chart.width * scale,
+      );
+      for (final shape in shapesOf(quarters)) {
+        for (var y = 0; y < scale; y++) {
+          for (var x = 0; x < scale; x++) {
+            final point = ((x + 0.5) / scale, (y + 0.5) / scale);
+            if (shape.contains(point)) {
+              dot(left + x, top + y, chart.palette[shape.color - 1].color);
+            }
+          }
+        }
+      }
+    });
+    final radius = max(1, (scale * 0.16).round()) / 2;
+    chart.backstitches.forEach((line, color) {
+      final steps = max(1, (line.length * scale * 2).ceil());
+      for (var i = 0; i <= steps; i++) {
+        final x = (line.x1 + (line.x2 - line.x1) * i / steps) * scale;
+        final y = (line.y1 + (line.y2 - line.y1) * i / steps) * scale;
+        for (var py = (y - radius).round(); py < (y + radius).round(); py++) {
+          for (var px = (x - radius).round(); px < (x + radius).round(); px++) {
+            dot(px, py, chart.palette[color - 1].color);
+          }
+        }
+      }
+    });
   }
 
   void threadPages() {
@@ -320,6 +371,71 @@ class _PdfWriter {
         _write('${thread.count}', right, foot, size: 9, align: 1);
       }
     }
+  }
+
+  /// A list of its own, so that apps don't mistake these for more colours of
+  /// full stitches.
+  void backstitchPages() {
+    const left = PdfLayout.margin;
+    final right = _width - PdfLayout.margin;
+    final threads = [
+      for (final thread in _allThreads)
+        if (thread.use.lines > 0) thread,
+    ];
+    for (var page = 0; page < layout.backstitchPages; page++) {
+      _newPage();
+      _write(texts.backstitch, left, PdfLayout.margin + 12, size: 14);
+      const heading = PdfLayout.margin + PdfLayout.threadTop - 6;
+      _write(texts.thread, left + 80, heading, size: 9);
+      _write(texts.length, right, heading, size: 9, align: 1);
+      _line(left, heading + 4, right, heading + 4, 0.8, _black);
+      final first = page * layout.threadsPerPage;
+      for (final (i, thread)
+          in threads.skip(first).take(layout.threadsPerPage).indexed) {
+        final foot =
+            PdfLayout.margin +
+            PdfLayout.threadTop +
+            (i + 1) * PdfLayout.threadRow -
+            1;
+        _backstitch(thread.color, 2, [(left, foot - 3, left + 66, foot - 3)]);
+        _write(
+          '$thread',
+          left + 80,
+          foot,
+          size: 9,
+          maxWidth: right - left - 170,
+        );
+        _write(
+          texts.squares(thread.use.length.ceil()),
+          right,
+          foot,
+          size: 9,
+          align: 1,
+        );
+      }
+    }
+  }
+
+  /// Draws lines in [color], with dark edges if it's hard to see on paper.
+  void _backstitch(
+    int color,
+    double width,
+    List<(double, double, double, double)> lines,
+  ) {
+    _page.setLineCap(PdfLineCap.round);
+    void draw(PdfColor color, double width) {
+      _page
+        ..setStrokeColor(color)
+        ..setLineWidth(width);
+      for (final (x1, y1, x2, y2) in lines) {
+        _page.drawLine(x1, _up(y1), x2, _up(y2));
+      }
+      _page.strokePath();
+    }
+
+    if (Rgb.fromValue(color).intensity > 600) draw(_grey, width + 0.8);
+    draw(_pdfColor(color), width);
+    _page.setLineCap(PdfLineCap.butt);
   }
 
   /// Shows which page has which part. Boxes only, for the same reason that the
@@ -414,7 +530,88 @@ class _PdfWriter {
     for (var y = 0; y < part.rows; y++) {
       _symbolRow(part, y, left, _up(top + (y + 1) * square));
     }
+    _parts(part, left, top);
+    _backstitches(part, left, top);
     _middleMarks(part, left, top, width, height);
+  }
+
+  /// Part stitches, each with a small symbol in its own part of the square.
+  void _parts(ChartPart part, double left, double top) {
+    final square = layout.square;
+    final behind = options.coloring == ChartColoring.behind;
+    for (final MapEntry(key: cell, value: quarters)
+        in chart.partStitches.entries) {
+      final (x, y) = (
+        cell % chart.width - part.left,
+        cell ~/ chart.width - part.top,
+      );
+      if (x < 0 || y < 0 || x >= part.columns || y >= part.rows) continue;
+      for (final shape in shapesOf(quarters)) {
+        final color = chart.palette[shape.color - 1].color;
+        for (final (i, (dx, dy)) in shape.outline.indexed) {
+          final (px, py) = (left + (x + dx) * square, top + (y + dy) * square);
+          i == 0 ? _page.moveTo(px, _up(py)) : _page.lineTo(px, _up(py));
+        }
+        _page
+          ..setFillColor(behind ? _pdfColor(color) : const PdfColor(1, 1, 1))
+          ..setStrokeColor(
+            options.coloring == ChartColoring.border ? _pdfColor(color) : _grey,
+          )
+          ..setLineWidth(options.coloring == ChartColoring.border ? 0.8 : 0.4)
+          ..closePath()
+          ..fillAndStrokePath();
+        final size = square * shape.symbolSize;
+        final (dx, dy) = shape.center;
+        final light = !behind || Rgb.fromValue(color).intensity > 380;
+        _page
+          ..setFillColor(light ? _black : const PdfColor(1, 1, 1))
+          ..drawString(
+            _symbolFont,
+            size,
+            _symbols[shape.color - 1].character,
+            left + (x + dx) * square - size / 2,
+            _up(top + (y + dy) * square + size / 2),
+          );
+      }
+    }
+  }
+
+  void _backstitches(ChartPart part, double left, double top) {
+    final square = layout.square;
+    final lines = <int, List<(double, double, double, double)>>{};
+    chart.backstitches.forEach((line, color) {
+      final (x1, y1) = (line.x1 - part.left, line.y1 - part.top);
+      final (x2, y2) = (line.x2 - part.left, line.y2 - part.top);
+      if (max(x1, x2) < 0 ||
+          min(x1, x2) > part.columns ||
+          // The first end is never lower than the other.
+          y2 < 0 ||
+          y1 > part.rows) {
+        return;
+      }
+      (lines[color] ??= []).add((
+        left + x1 * square,
+        top + y1 * square,
+        left + x2 * square,
+        top + y2 * square,
+      ));
+    });
+    if (lines.isEmpty) return;
+    // Long lines may go on to another page.
+    final edge = square * 0.15;
+    _page
+      ..saveContext()
+      ..drawRect(
+        left - edge,
+        _up(top + part.rows * square + edge),
+        part.columns * square + 2 * edge,
+        part.rows * square + 2 * edge,
+      )
+      ..clipPath();
+    lines.forEach((color, lines) {
+      _backstitch(chart.palette[color - 1].color, max(1, square * 0.16), lines);
+    });
+    _page.restoreContext();
   }
 
   /// Writes the symbols of one row as text.

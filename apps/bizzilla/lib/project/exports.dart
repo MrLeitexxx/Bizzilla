@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/texts.dart';
 import '../export/pattern_pdf.dart';
 import '../export/pdf_options.dart';
+import '../widgets/detail_painter.dart';
 import '../widgets/dialogs.dart';
 import 'background.dart';
 import 'files.dart';
@@ -80,18 +81,38 @@ Future<bool> savePicture(
   bool enlarge = true,
 }) => _save(context, session.project.title, 'png', () async {
   var picture = await session.pictureOf(image);
-  if (enlarge && image.pattern != null) picture = await enlarged(picture);
+  if (image.pattern != null) {
+    final details = DetailPainter.ofImage(image);
+    if (enlarge || details != null) {
+      picture = await enlarged(
+        picture,
+        details: details,
+        size: enlarge ? 2000 : 1,
+      );
+    }
+  }
   final data = await picture.toByteData(format: ui.ImageByteFormat.png);
   return data!.buffer.asUint8List();
 });
 
-/// [picture] with every pixel as a square, about 2000 pixels in all.
-Future<ui.Image> enlarged(ui.Image picture) async {
-  final scale = (2000 / max(picture.width, picture.height)).ceil().clamp(1, 20);
+/// [picture] with every pixel as a square, about [size] pixels in all, and
+/// with [details] in it.
+Future<ui.Image> enlarged(
+  ui.Image picture, {
+  DetailPainter? details,
+  int size = 2000,
+}) async {
+  final scale = (size / max(picture.width, picture.height)).ceil().clamp(1, 20);
   final recorder = ui.PictureRecorder();
-  Canvas(recorder)
+  final canvas = Canvas(recorder)
     ..scale(scale.toDouble())
     ..drawImage(picture, Offset.zero, Paint());
+  details?.paint(
+    canvas,
+    Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble()),
+    // One pixel for each stitch leaves no room for thicker lines.
+    max(scale.toDouble(), 6),
+  );
   final drawing = recorder.endRecording();
   try {
     return await drawing.toImage(picture.width * scale, picture.height * scale);

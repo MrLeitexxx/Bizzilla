@@ -1,7 +1,8 @@
 import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
-import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
+import 'package:bizzilla_format/bizzilla_format.dart'
+    show ColorUse, maxChartSquares;
 
 import '../l10n/texts.dart';
 import 'storage.dart';
@@ -96,9 +97,16 @@ class Fabric {
   int stitchesFor(double length) => max(1, (length * count).round());
 }
 
+/// How many full stitches take about as much thread as [use]. Backstitches are
+/// made with one strand instead of two.
+double threadFor(ColorUse use) {
+  const perSquare = 1 / (2 * sqrt2 + 2);
+  return use.full + use.quarters / 4 + use.length * perSquare;
+}
+
 /// About how many skeins [stitches] need, on fabric with [countPerInch]
 /// stitches per inch. For two of the six strands of a skein of 8 metres.
-int skeinsFor(int stitches, double countPerInch) {
+int skeinsFor(num stitches, double countPerInch) {
   final square = 0.0254 / countPerInch;
   // Two diagonals on the front, and two sides on the back.
   final perStitch = (2 * sqrt2 + 2) * square;

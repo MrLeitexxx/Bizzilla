@@ -129,8 +129,7 @@ class PatternTools extends ChangeNotifier {
 
   /// Whether there are symbols for all colours.
   bool get canFinish =>
-      _image!.pattern!.editor.pattern.stitchCounts().length <=
-      StitchSymbol.all.length;
+      _image!.pattern!.editor.pattern.uses().length <= StitchSymbol.all.length;
 
   /// Gives the stitches symbols. With [replace], that updates the pattern on
   /// screen; otherwise it makes another. Colours keep their symbols either

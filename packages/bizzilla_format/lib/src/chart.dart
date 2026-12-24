@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'details.dart';
 import 'ids.dart';
 import 'json.dart';
 
@@ -28,8 +29,8 @@ class Chart {
     this.fabric = const Fabric(),
     required this.palette,
     required this.cells,
-    this.partStitches = const [],
-    this.backstitches = const [],
+    this.partStitches = const {},
+    this.backstitches = const {},
     this.ornaments = const [],
     this.extra = const {},
   }) {
@@ -44,6 +45,18 @@ class Chart {
     if (cells.any((cell) => cell > palette.length)) {
       throw const FormatException('A stitch has an unknown colour');
     }
+    partStitches.forEach((cell, quarters) {
+      if (cell < 0 ||
+          cell >= cells.length ||
+          quarters.colors.any((color) => color > palette.length)) {
+        throw const FormatException('Bad part stitch');
+      }
+    });
+    backstitches.forEach((line, color) {
+      if (!line.fits(width, height) || color < 1 || color > palette.length) {
+        throw FormatException('Bad backstitch: $line');
+      }
+    });
   }
 
   factory Chart.fromJson(Object? json) {
@@ -77,6 +90,11 @@ class Chart {
         throw const FormatException('Palette numbers must be 1, 2, 3...');
       }
     }
+    final colors = [for (final item in palette) ChartColor.fromJson(item.map)];
+    if (cells.any((cell) => cell > colors.length)) {
+      throw const FormatException('A stitch has an unknown colour');
+    }
+    final (partStitches, backstitches) = _readDetails(o, colors, width, height);
     return Chart(
       id: checkId(o.map['id']),
       revision: o.integer('revision', min: 1),
@@ -85,10 +103,10 @@ class Chart {
       width: width,
       height: height,
       fabric: Fabric.fromJson(o.map['fabric']),
-      palette: [for (final item in palette) ChartColor.fromJson(item.map)],
+      palette: colors,
       cells: cells,
-      partStitches: o.list('partStitches', (item) => item),
-      backstitches: o.list('backstitches', (item) => item),
+      partStitches: partStitches,
+      backstitches: backstitches,
       ornaments: o.list('ornaments', (item) => item),
       extra: o.without(const {
         'id', 'revision', 'title', 'stage', 'width', 'height', //
@@ -96,6 +114,59 @@ class Chart {
         'partStitches', 'backstitches', 'ornaments',
       }),
     );
+  }
+
+  /// Part stitches and backstitches name their own colour and thread, because
+  /// version 1.0 lists only the colours of full stitches when it saves.
+  /// Colours that [palette] lacks are added to it.
+  static (Map<int, Quarters>, Map<StitchLine, int>) _readDetails(
+    JsonObject chart,
+    List<ChartColor> palette,
+    int width,
+    int height,
+  ) {
+    final partStitches = <int, Quarters>{};
+    final backstitches = <StitchLine, int>{};
+    int numberOf(JsonObject group, String list) {
+      final color = ChartColor.fromJson(group.without({list}));
+      final known = palette.indexWhere((other) => other.key == color.key);
+      if (known >= 0) return known + 1;
+      final symbolTaken = palette.any((c) => c.symbol?.id == color.symbol?.id);
+      palette.add(
+        symbolTaken
+            ? ChartColor(
+                color: color.color,
+                threads: color.threads,
+                extra: color.extra,
+              )
+            : color,
+      );
+      return palette.length;
+    }
+
+    for (final group in chart.list('partStitches', JsonObject.from)) {
+      final color = numberOf(group, 'stitches');
+      for (final item in group.get<List<Object?>>('stitches')) {
+        if (item case [final int x, final int y, final String corners]
+            when x >= 0 && x < width && y >= 0 && y < height) {
+          partStitches.update(
+            y * width + x,
+            (old) => old.painted(cornersFromJson(corners), color),
+            ifAbsent: () => Quarters.of(cornersFromJson(corners), color),
+          );
+        } else {
+          throw FormatException('Bad part stitch', item);
+        }
+      }
+    }
+    for (final group in chart.list('backstitches', JsonObject.from)) {
+      final color = numberOf(group, 'lines');
+      for (final item in group.get<List<Object?>>('lines')) {
+        final line = StitchLine.fromJson(item is List ? item : const []);
+        backstitches[line] = color;
+      }
+    }
+    return (partStitches, backstitches);
   }
 
   final String id;
@@ -113,11 +184,22 @@ class Chart {
   /// position in [palette] plus 1.
   final Uint16List cells;
 
-  /// Not used by Bizzilla yet, and kept as they are.
-  final List<Object?> partStitches, backstitches, ornaments;
+  /// The squares with part stitches, by their position in [cells]. Those are
+  /// normally bare there. If not, the part stitches go on top.
+  final Map<int, Quarters> partStitches;
+
+  /// The colour of each line, as its position in [palette] plus 1.
+  final Map<StitchLine, int> backstitches;
+
+  /// Such as beads. Not used by Bizzilla yet, and kept as they are.
+  final List<Object?> ornaments;
 
   /// Unknown fields, kept as they are.
   final Map<String, Object?> extra;
+
+  /// How each colour is used. The first item is for bare fabric.
+  List<ColorUse> countUses() =>
+      ColorUse.count(palette.length, cells, partStitches, backstitches);
 
   Map<String, Object?> toJson() => {
     ...extra,
@@ -133,10 +215,38 @@ class Chart {
         {'index': i + 1, ...color.toJson()},
     ],
     'fullStitches': [for (var y = 0; y < height; y++) _row(y)],
-    'partStitches': partStitches,
-    'backstitches': backstitches,
+    'partStitches': _partGroups(),
+    'backstitches': _lineGroups(),
     'ornaments': ornaments,
   };
+
+  List<Map<String, Object?>> _partGroups() {
+    final stitches = <int, List<Object?>>{};
+    for (final cell in partStitches.keys.toList()..sort()) {
+      for (final stitch in partStitches[cell]!.stitches) {
+        (stitches[stitch.color] ??= []).add([
+          cell % width,
+          cell ~/ width,
+          cornersToJson(stitch.corners),
+        ]);
+      }
+    }
+    return [
+      for (final color in stitches.keys.toList()..sort())
+        {...palette[color - 1].toJson(), 'stitches': stitches[color]},
+    ];
+  }
+
+  List<Map<String, Object?>> _lineGroups() {
+    final lines = <int, List<Object?>>{};
+    for (final line in backstitches.keys.toList()..sort(StitchLine.compare)) {
+      (lines[backstitches[line]!] ??= []).add(line.toJson());
+    }
+    return [
+      for (final color in lines.keys.toList()..sort())
+        {...palette[color - 1].toJson(), 'lines': lines[color]},
+    ];
+  }
 
   List<List<int>> _row(int y) {
     final runs = <List<int>>[];
@@ -259,6 +369,10 @@ class ChartColor {
   final List<ChartThread> threads;
   final ChartSymbol? symbol;
   final Map<String, Object?> extra;
+
+  /// What makes two colours the same for a stitcher.
+  Object get key =>
+      (color, threads.map((t) => '${t.brand} ${t.code}').join('+'));
 
   ChartColor withSymbol(ChartSymbol symbol) =>
       ChartColor(color: color, threads: threads, symbol: symbol, extra: extra);

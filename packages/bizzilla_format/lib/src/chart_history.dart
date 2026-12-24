@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'chart.dart';
+import 'details.dart';
 import 'json.dart';
 
 /// The steps that can be undone and redone in a chart.
@@ -17,7 +18,7 @@ class ChartHistory {
       throw const FormatException('The history has an unknown colour');
     }
     for (final edit in done.followedBy(undone)) {
-      if (edit.before.followedBy(edit.after).any((v) => v > palette.length)) {
+      if (edit._colors.any((v) => v < 0 || v > palette.length)) {
         throw const FormatException('The history has an unknown colour');
       }
     }
@@ -32,19 +33,27 @@ class ChartHistory {
       ...o.list('done', JsonObject.from),
       ...o.list('undone', JsonObject.from),
     ]) {
-      if (item.get<String>('type') != 'stitches') return null;
+      if (!const {'stitches', 'details'}.contains(item.get<String>('type'))) {
+        return null;
+      }
     }
-    HistoryEdit edit(Object? item) =>
-        HistoryEdit._fromJson(item, chart.cells.length);
+    HistoryEdit edit(Object? item) => HistoryEdit._fromJson(item, chart);
+    final palette = o.list('palette', ChartColor.fromJson);
+    final chartColors = o.list(
+      'chartColors',
+      (item) =>
+          item is int ? item : throw FormatException('Bad colour number', item),
+    );
+    // Version 1.0 doesn't list the colours of part stitches and backstitches.
+    for (final color in chart.palette.skip(chartColors.length)) {
+      final known = palette.indexWhere((other) => other.key == color.key);
+      if (known < 0) palette.add(color);
+      chartColors.add(known < 0 ? palette.length : known + 1);
+    }
     final history = ChartHistory(
       chartRevision: o.integer('chartRevision', min: 1),
-      palette: o.list('palette', ChartColor.fromJson),
-      chartColors: o.list(
-        'chartColors',
-        (item) => item is int
-            ? item
-            : throw FormatException('Bad colour number', item),
-      ),
+      palette: palette,
+      chartColors: chartColors,
       done: o.list('done', edit),
       undone: o.list('undone', edit),
     );
@@ -82,13 +91,20 @@ class ChartHistory {
 /// One step: the squares it touched, and their contents before and after, as
 /// positions in [ChartHistory.palette] plus 1, or 0 for bare fabric.
 class HistoryEdit {
-  HistoryEdit(this.cells, this.before, this.after) {
+  HistoryEdit(
+    this.cells,
+    this.before,
+    this.after, {
+    this.partStitches = const {},
+    this.backstitches = const {},
+  }) {
     if (cells.length != before.length || cells.length != after.length) {
       throw const FormatException('A step is incomplete');
     }
   }
 
-  factory HistoryEdit._fromJson(Object? json, int cellCount) {
+  factory HistoryEdit._fromJson(Object? json, Chart chart) {
+    final cellCount = chart.cells.length;
     final o = JsonObject.from(json);
     final cells = <int>[], before = <int>[], after = <int>[];
     var next = 0;
@@ -118,12 +134,71 @@ class HistoryEdit {
       Int32List.fromList(cells),
       Uint16List.fromList(before),
       Uint16List.fromList(after),
+      partStitches: Map.fromEntries(
+        o.list(
+          'partStitches',
+          (item) => switch (item) {
+            [
+              final int cell,
+              final List<Object?> before,
+              final List<Object?> after,
+            ]
+                when cell >= 0 && cell < cellCount =>
+              MapEntry(cell, (_quarters(before), _quarters(after))),
+            _ => throw FormatException('Bad step in the history', item),
+          },
+        ),
+      ),
+      backstitches: Map.fromEntries(
+        o.list(
+          'backstitches',
+          (item) => switch (item) {
+            [final List<Object?> line, final int before, final int after] =>
+              MapEntry(_line(line, chart), (before, after)),
+            _ => throw FormatException('Bad step in the history', item),
+          },
+        ),
+      ),
     );
+  }
+
+  static Quarters _quarters(List<Object?> json) {
+    if (json.length != 4) throw FormatException('Bad part stitch', json);
+    var result = Quarters.none;
+    for (final (corner, color) in json.indexed) {
+      if (color is! int || color < 0 || color > 0xffff) {
+        throw FormatException('Bad part stitch', json);
+      }
+      result = result.painted(1 << corner, color);
+    }
+    return result;
+  }
+
+  static StitchLine _line(List<Object?> json, Chart chart) {
+    final line = StitchLine.fromJson(json);
+    if (line.fits(chart.width, chart.height)) return line;
+    throw FormatException('Bad backstitch', json);
   }
 
   final Int32List cells;
   final Uint16List before;
   final Uint16List after;
+
+  /// What changed in squares with part stitches, before and after.
+  final Map<int, (Quarters, Quarters)> partStitches;
+
+  /// The colours of backstitches before and after. 0 if there was none.
+  final Map<StitchLine, (int, int)> backstitches;
+
+  Iterable<int> get _colors => [
+    ...before,
+    ...after,
+    for (final (before, after) in partStitches.values) ...[
+      ...before.colors,
+      ...after.colors,
+    ],
+    for (final (before, after) in backstitches.values) ...[before, after],
+  ];
 
   Map<String, Object?> _toJson() {
     final order = List.generate(cells.length, (i) => i)
@@ -139,6 +214,22 @@ class HistoryEdit {
         runs.add([cells[i], 1, before[i], after[i]]);
       }
     }
-    return {'type': 'stitches', 'runs': runs};
+    if (partStitches.isEmpty && backstitches.isEmpty) {
+      return {'type': 'stitches', 'runs': runs};
+    }
+    return {
+      'type': 'details',
+      'runs': runs,
+      'partStitches': [
+        for (final MapEntry(key: cell, value: (before, after))
+            in partStitches.entries)
+          [cell, before.colors, after.colors],
+      ],
+      'backstitches': [
+        for (final MapEntry(key: line, value: (before, after))
+            in backstitches.entries)
+          [line.toJson(), before, after],
+      ],
+    };
   }
 }

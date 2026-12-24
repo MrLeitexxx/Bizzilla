@@ -9,9 +9,9 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 | 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
 | 10 | ☑ Exact finished size | Medium | 1.1 |
 | 11 | ☑ Remove confetti | Small to medium | 1.1 |
-| 12 | ☑ Start from a blank canvas | Medium | 1.2 |
-| 13 | ☑ Select, copy, mirror and text | Large | 1.2 |
-| 14 | ☐ Backstitch and part stitches | Very large | 1.3 |
+| 12 | ☑ Start from a blank canvas | Medium | 1.1 |
+| 13 | ☑ Select, copy, mirror and text | Large | 1.1 |
+| 14 | ☑ Backstitch and part stitches | Very large | 1.1 |
 
 **For every phase**
 
@@ -70,10 +70,14 @@ A new tool in the Edit step selects a rectangle. Its stitches can be moved, copi
 
 ## Phase 14: backstitch and part stitches
 
-- Draw lines between holes, and half, quarter and three-quarter stitches.
-- The format already has room for both, but version 1.0 doesn't show them. Check first what 1.0 does with a project that has them.
-- Affects everything that shows a pattern: drawing, undo, thread list and lengths, PDF, OXS and pictures.
-- Try the PDF in Pattern Keeper again.
+- ☑ The Draw tool makes full, three-quarter, half and quarter stitches, and backstitch from corner to corner. The eraser takes out the same
+- ☑ A square can hold several colours, such as three quarters of one and a quarter of another
+- ☑ Undo, copying, mirroring, turning, replacing colours and rare colours take them into account
+- ☑ In every view, in the enlarged picture, in the thread list with skeins, in OXS and in the PDF, which has a separate list for backstitch
+- ☑ Projects still open in version 1.0. It doesn't show these stitches, but keeps them
+- ☐ Try the PDF in Pattern Keeper again. It only knows full stitches
+
+Ideas for later: lines from the middle of a square, beads and knots.
 
 ## Not planned yet
 

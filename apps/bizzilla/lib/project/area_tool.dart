@@ -82,20 +82,11 @@ class AreaTool {
   /// Leaves bare fabric in the selected area.
   void erase() {
     if (_piece != null && _source == null) return _update(_drop);
-    final cells = (_piece == null ? this.cells : null) ?? _cellsOf(_source);
-    if (cells == null) return;
+    final area = _source ?? _area;
+    if (area == null) return;
     _drop();
-    _tools.edit((editor) => editor.paint(cells, null));
+    _tools.edit((editor) => editor.clear(area));
     _tools.update(() {});
-  }
-
-  Set<int>? _cellsOf(Rectangle<int>? area) {
-    if (area == null) return null;
-    final before = _area;
-    _area = area;
-    final found = cells;
-    _area = before;
-    return found;
   }
 
   /// Shows [piece] with its middle at [center], ready to be placed.
@@ -152,8 +143,7 @@ class AreaTool {
   void place() {
     final piece = _piece;
     if (piece == null) return;
-    final from = _cellsOf(_source) ?? const <int>{};
-    final placed = piece.placedOn(_pattern, _corner.x, _corner.y);
+    final (corner, source) = (_corner, _source);
     final (left, top) = (max(0, _corner.x), max(0, _corner.y));
     _area = Rectangle(
       left,
@@ -163,7 +153,7 @@ class AreaTool {
     );
     _piece = null;
     _source = null;
-    _tools.paintEach({for (final cell in from) cell: null, ...placed});
+    _tools.place(piece, corner, from: source);
   }
 
   // While dragging: where it started, and how things were.

@@ -130,4 +130,43 @@ void main() {
       expect(progress.last, closeTo(0.7, 0.001));
     }
   });
+
+  test('part stitches and backstitches go in the PDF', () async {
+    ChartColor thread(String code) => ChartColor(
+      color: ThreadList.dmc.withCode(code)!.color.value,
+      threads: [ChartThread(brand: 'DMC', code: code)],
+    );
+    final chart = makePattern(
+      Chart(
+        id: 'c',
+        width: 70,
+        height: 3,
+        palette: [thread('310'), thread('321'), thread('3865')],
+        cells: Uint16List(210)..[0] = 1,
+        partStitches: {
+          1: Quarters.of(PartStitch.slash, 2).painted(1, 1),
+          69: Quarters.of(7, 2),
+        },
+        // One goes over the edge of the first page.
+        backstitches: {StitchLine(50, 0, 70, 3): 3, StitchLine(0, 0, 1, 0): 2},
+      ),
+    );
+    expect(
+      [for (final t in threadsInUse(chart)) (t.count, t.use.lines)],
+      [(2, 0), (2, 1), (0, 1)],
+    );
+    for (final coloring in ChartColoring.values) {
+      final options = PdfOptions(coloring: coloring);
+      final pdf = await makePdf(chart, options, (
+        text: _font('DejaVuSans.ttf'),
+        symbols: _font('BizzillaSymbols.ttf'),
+      ), finishedSize: '1 × 1 cm');
+      final layout = PdfLayout(options, 70, 3, 2, lineColorCount: 2);
+      expect(layout.backstitchPages, 1);
+      expect(
+        RegExp(r'/Type\s*/Page\b').allMatches(latin1.decode(pdf)),
+        hasLength(layout.pageCount),
+      );
+    }
+  });
 }

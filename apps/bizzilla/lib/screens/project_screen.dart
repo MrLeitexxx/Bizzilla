@@ -3,12 +3,14 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stitch_engine/stitch_engine.dart' show ColorUse;
 
 import '../l10n/texts.dart';
 import '../project/exports.dart';
 import '../project/files.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
+import '../widgets/color_names.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart' show isLowScreen;
 import '../widgets/stage.dart';
@@ -282,13 +284,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
     final pattern = image.pattern;
     if (pattern == null) return lines;
     final chart = image.finished?.chart ?? _session.draftOf(pattern);
-    final empty = chart.cells.where((cell) => cell == 0).length;
+    final uses = chart.countUses().skip(1);
     return [
       ...lines,
       texts.squaresAndStitches(
         chart.width,
         chart.height,
-        texts.stitchCount(chart.cells.length - empty),
+        describeUse(uses.fold(ColorUse(), (total, use) => total..add(use))),
       ),
       texts.colorCount(chart.palette.length),
       describeOnFabric(

@@ -154,13 +154,26 @@ class PdfLayout {
     this.width,
     this.height,
     this.colorCount, {
+    required this.lineColorCount,
     required this.landscape,
   });
 
   /// For a chart of [width] by [height] stitches.
-  factory PdfLayout(PdfOptions options, int width, int height, int colorCount) {
-    PdfLayout turned({required bool landscape}) =>
-        PdfLayout._(options, width, height, colorCount, landscape: landscape);
+  factory PdfLayout(
+    PdfOptions options,
+    int width,
+    int height,
+    int colorCount, {
+    int lineColorCount = 0,
+  }) {
+    PdfLayout turned({required bool landscape}) => PdfLayout._(
+      options,
+      width,
+      height,
+      colorCount,
+      lineColorCount: lineColorCount,
+      landscape: landscape,
+    );
     switch (options.direction) {
       case PageDirection.portrait:
         return turned(landscape: false);
@@ -176,7 +189,10 @@ class PdfLayout {
   }
 
   final PdfOptions options;
-  final int width, height, colorCount;
+  final int width, height;
+
+  /// How many colours the stitches have, and the backstitches.
+  final int colorCount, lineColorCount;
   final bool landscape;
 
   static const margin = 36.0;
@@ -229,12 +245,13 @@ class PdfLayout {
   late final int threadsPerPage =
       (pageHeight - 2 * margin - threadTop - footer) ~/ threadRow;
   late final int threadPages = (colorCount / threadsPerPage).ceil();
+  late final int backstitchPages = (lineColorCount / threadsPerPage).ceil();
 
   bool get hasMap => options.includeMap && chartPages.length > 1;
 
   /// The pages before the chart: the title, the picture, the threads and the
   /// map.
-  int get firstPages => 2 + threadPages + (hasMap ? 1 : 0);
+  int get firstPages => 2 + threadPages + backstitchPages + (hasMap ? 1 : 0);
   int get pageCount => firstPages + chartPages.length;
 }
 

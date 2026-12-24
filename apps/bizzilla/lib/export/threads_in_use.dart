@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
@@ -12,7 +10,7 @@ class ChartThreadInUse {
     this.color,
     this.number,
     this.name,
-    this.count,
+    this.use,
   );
 
   /// How the squares of the chart refer to this colour.
@@ -23,8 +21,10 @@ class ChartThreadInUse {
   final String number;
   final String name;
 
-  /// The number of stitches.
-  final int count;
+  final ColorUse use;
+
+  /// The number of stitches, part stitches included.
+  int get count => use.stitches;
 
   @override
   String toString() => '$number $name'.trimRight();
@@ -32,13 +32,10 @@ class ChartThreadInUse {
 
 /// The colours that [chart] uses, in order of their numbers.
 List<ChartThreadInUse> threadsInUse(Chart chart) {
-  final counts = Int32List(chart.palette.length + 1);
-  for (final cell in chart.cells) {
-    counts[cell]++;
-  }
+  final uses = chart.countUses();
   final threads = [
     for (final (i, color) in chart.palette.indexed)
-      if (counts[i + 1] > 0) _describe(i + 1, color, counts[i + 1]),
+      if (uses[i + 1].isUsed) _describe(i + 1, color, uses[i + 1]),
   ];
   final keys = {
     for (final t in threads) t: _sortKey(chart.palette[t.cell - 1]),
@@ -55,7 +52,7 @@ List<ChartThreadInUse> threadsInUse(Chart chart) {
   return threads..sort(compare);
 }
 
-ChartThreadInUse _describe(int cell, ChartColor color, int count) {
+ChartThreadInUse _describe(int cell, ChartColor color, ColorUse use) {
   if (color.threads.isEmpty) {
     final near = ThreadList.dmc.closestTo(Rgb.fromValue(color.color));
     final hex = color.color.toRadixString(16).padLeft(6, '0').toUpperCase();
@@ -64,7 +61,7 @@ ChartThreadInUse _describe(int cell, ChartColor color, int count) {
       color.color,
       '#$hex',
       texts.similarTo('$near ${near.name}').trimRight(),
-      count,
+      use,
     );
   }
   return ChartThreadInUse(
@@ -75,7 +72,7 @@ ChartThreadInUse _describe(int cell, ChartColor color, int count) {
         .map((t) => t.name.trim().replaceAll(RegExp(' +'), ' '))
         .where((n) => n.isNotEmpty)
         .join(' + '),
-    count,
+    use,
   );
 }
 

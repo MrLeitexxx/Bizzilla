@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../l10n/texts.dart';
+
 Color colorOnScreen(Rgb color) =>
     Color.fromARGB(255, color.r, color.g, color.b);
 
@@ -12,6 +14,12 @@ String describeColor(StitchColor color) => switch (color.thread) {
   final thread? => '$thread ${thread.name}'.trimRight(),
   null => hexOf(color.color),
 };
+
+/// Such as `120 stitches, 14 backstitches`.
+String describeUse(ColorUse use) => [
+  if (use.stitches > 0 || use.lines == 0) texts.stitchCount(use.stitches),
+  if (use.lines > 0) texts.backstitchCount(use.lines),
+].join(', ');
 
 /// A small square of the colour.
 class ColorSwatchBox extends StatelessWidget {

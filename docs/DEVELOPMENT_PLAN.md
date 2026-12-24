@@ -244,7 +244,7 @@ Each row of `fullStitches` lists `[how many, which colour]`. The first row is fo
 
 - **Symbols travel with the file** as shapes, so they look the same on every device.
 - **`threads` is a list,** so blended threads fit later without changing the format.
-- **Part stitches, backstitches and ornaments are reserved now.** Bizzilla won't create them at first, but imported patterns can contain them.
+- **Part stitches and backstitches** came with version 1.1. Ornaments, such as beads, are still reserved. See [BIZZILLA_FORMAT.md](BIZZILLA_FORMAT.md).
 - **Versions are explicit.** Apps ignore fields they don't know and keep them when saving. A file from a newer major version gives a clear message instead of a crash.
 - **Files are treated as untrusted.** Size limits and checks stop a damaged or malicious file from crashing the app.
 

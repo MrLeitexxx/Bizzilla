@@ -15,7 +15,7 @@ const projectFileExtension = 'bizzilla';
 
 /// The version of the format that this package writes. It reads any file with
 /// the same major version.
-const formatMajor = 1, formatMinor = 0;
+const formatMajor = 1, formatMinor = 1;
 
 /// The file was made by a later version of the app that changed the format too
 /// much to read it here.

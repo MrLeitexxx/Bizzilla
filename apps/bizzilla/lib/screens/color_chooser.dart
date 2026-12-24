@@ -64,7 +64,7 @@ class _ColorChooserState extends State<_ColorChooser> {
       ? const []
       : _session.tools.photoColors(widget.cell!);
   late final List<StitchColor> _patternColors = {
-    for (final color in _session.tools.pattern.stitchCounts().keys)
+    for (final color in _session.tools.pattern.uses().keys)
       _session.tools.restrict(color),
   }.toList();
   late ColorSource _source = _firstSource();

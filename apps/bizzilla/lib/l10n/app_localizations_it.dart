@@ -1144,11 +1144,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
-      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti interi con due capi, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
+      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
 
   @override
   String get helpSaving => 'Salvataggio e backup';
@@ -1459,4 +1459,58 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get keyMovePiece => 'Sposta ciò che non è ancora posizionato';
+
+  @override
+  String get fullStitch => 'Punto intero';
+
+  @override
+  String get threeQuarterStitch => 'Tre quarti di punto';
+
+  @override
+  String get halfStitch => 'Mezzo punto';
+
+  @override
+  String get quarterStitch => 'Quarto di punto';
+
+  @override
+  String get backstitch => 'Punto scritto';
+
+  @override
+  String get partHint =>
+      'Tocca vicino a un angolo del quadretto: il punto va lì. Oppure trascina su più quadretti';
+
+  @override
+  String get lineHint => 'Trascina da un angolo di un quadretto a un altro';
+
+  @override
+  String get eraseLineHint =>
+      'Tocca una linea per toglierla, oppure trascina su più linee';
+
+  @override
+  String get length => 'Lunghezza';
+
+  @override
+  String squares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count quadretti',
+      one: '1 quadretto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get thread => 'Filo';
+
+  @override
+  String backstitchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punti scritti',
+      one: '1 punto scritto',
+    );
+    return '$_temp0';
+  }
 }

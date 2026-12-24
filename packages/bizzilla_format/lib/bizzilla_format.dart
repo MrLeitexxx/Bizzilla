@@ -7,5 +7,6 @@ export 'src/bizzilla_file.dart';
 export 'src/chart.dart';
 export 'src/chart_history.dart';
 export 'src/cstitch_project.dart';
+export 'src/details.dart' hide cornersFromJson, cornersToJson;
 export 'src/oxs.dart';
 export 'src/versions.dart';

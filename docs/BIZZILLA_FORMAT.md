@@ -34,7 +34,7 @@ All JSON is UTF-8. Colours are written as `"#RRGGBB"`. IDs contain only letters,
 ```json
 {
   "format": "bizzilla",
-  "version": { "major": 1, "minor": 0 },
+  "version": { "major": 1, "minor": 1 },
   "id": "5d2c…",
   "title": "Fishing boat",
   "charts": [
@@ -86,9 +86,34 @@ The project's `id` never changes.
 | `code` | Text, not a number: DMC has `B5200` and `Ecru` |
 | `symbol` | May be missing. `path` is SVG path data in a square of 10 by 10 |
 | `fullStitches` | One list per row, from the top. Each pair is `[how many, which colour]`, from the left. Colour 0 is bare fabric. Every row adds up to `width` |
-| `partStitches`, `backstitches`, `ornaments` | Reserved. Always empty in version 1.0. If you find something here, tell the user that the chart has stitches you can't show |
+| `partStitches`, `backstitches` | Since 1.1, see below. Always empty in version 1.0 |
+| `ornaments` | Reserved for beads and knots, and always empty so far. If you find something here, tell the user that the chart has stitches you can't show |
 
 In the example, the first row has four black stitches and two lemon ones. The second starts with one square of bare fabric.
+
+### Part stitches and backstitches
+
+Both are lists of groups, one for each colour. Every group has the same `color`, `threads` and `symbol` as an entry of the palette, but no `index`:
+
+```json
+"partStitches": [
+  { "threads": [{ "brand": "DMC", "code": "310", "name": "Black", "strands": 2 }],
+    "color": "#000000",
+    "symbol": { "id": "triangle", "path": "M0 10 L5 0 L10 10 Z" },
+    "stitches": [[0, 1, "tr bl"], [3, 1, "tl"]] }
+],
+"backstitches": [
+  { "threads": [{ "brand": "DMC", "code": "310", "name": "Black", "strands": 2 }],
+    "color": "#000000",
+    "lines": [[0, 0, 1, 0], [1, 0, 2.5, 2]] }
+]
+```
+
+- **A part stitch** is `[column, row, corners]`, counted from 0. The corners that it covers are `tl`, `tr`, `bl` and `br` (top or bottom, left or right). One corner is a quarter stitch, two opposite ones are a half stitch, and three are a three-quarter stitch.
+- One square can have several part stitches, but each corner belongs to only one. The square is normally bare in `fullStitches`. If it isn't, draw the part stitches on top.
+- **A line** is `[x1, y1, x2, y2]`, in squares from the top left corner of the chart. Fractions are allowed.
+- Backstitches are usually made with one strand, whatever `strands` says. That number is for full stitches.
+- **Match colours by `color` and `threads`.** A colour that is also in the palette has the symbol from there. A colour that is missing from the palette belongs to the chart all the same: version 1.0 removes colours without full stitches from the palette when it saves.
 
 ## project.json
 
@@ -124,6 +149,11 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `undone` | Steps that can be redone. The next one is last |
 
 A step is `{ "type": "stitches", "runs": [[start, count, before, after]] }`. Squares are numbered along the rows from 0. `before` and `after` are positions in this palette, counted from 1, or 0 for bare fabric. If you meet another `type`, ignore the whole history.
+
+Since 1.1, a step that also changes part stitches or lines has the type `details`. Besides `runs`, it has:
+
+- `partStitches`: `[square, before, after]`, where `before` and `after` list the colours of the four corners in the order `tl`, `tr`, `bl`, `br`
+- `backstitches`: `[[x1, y1, x2, y2], before, after]`
 
 ## Writing files
 

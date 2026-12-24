@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:bizzilla_format/bizzilla_format.dart' hide Fabric;
 import 'package:bizzilla_format/bizzilla_format.dart' as format show Fabric;
 import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
@@ -206,7 +207,14 @@ class ProjectSession extends ChangeNotifier {
   bool get photoDiffers => _photoDiffers;
   bool _photoDiffers = false;
 
-  final choice = ColorChoice();
+  ColorChoice choice = ColorChoice();
+
+  /// The photo as it was before [adjustment], or null if that did nothing.
+  ({Uint8List file, bool asCstitch, int width, int height})? _unadjusted;
+
+  /// What was done to the photo since the project was opened.
+  PhotoAdjustment get adjustment => _adjustment;
+  PhotoAdjustment _adjustment = const PhotoAdjustment();
 
   // What the compare screen shows.
   ProjectImage left = ProjectImage.photo;
@@ -299,6 +307,71 @@ class ProjectSession extends ChangeNotifier {
     await storage.addRecent(path, project.title);
     storage.onSaved?.call(path, project.title);
     notifyListeners();
+  }
+
+  /// The photo that [adjustment] starts from.
+  Future<(RgbImage, ui.Image)> photoToAdjust() async {
+    final before = _unadjusted;
+    if (before == null) return (photo, photoPicture);
+    final original = await decodePhoto(
+      before.file,
+      asCstitch: before.asCstitch,
+      size: (width: before.width, height: before.height),
+    );
+    return (original, await _pictureOf(original));
+  }
+
+  /// The same project with [original], from [photoToAdjust], adjusted. If this
+  /// one has versions already, which belong to its photo, it's a new project.
+  Future<ProjectSession> adjusted(
+    RgbImage original,
+    PhotoAdjustment adjustment, {
+    OnProgress? onProgress,
+    Canceller? canceller,
+  }) async {
+    final before =
+        _unadjusted ??
+        (
+          file: project.photoFile,
+          asCstitch: project.photoUncorrected,
+          width: photo.width,
+          height: photo.height,
+        );
+    final Uint8List file;
+    final RgbImage result;
+    if (adjustment.isNone) {
+      (file, result) = (before.file, original);
+    } else {
+      file = await runInBackground(
+        _adjusting(original, adjustment, lossless: !_isPhotograph(before.file)),
+        onProgress: onProgress,
+        canceller: canceller,
+      );
+      // Reads the file back, to work with the same colours as when the project
+      // is opened again.
+      result = await decodePhoto(file);
+    }
+    final isNew = project.versions.isNotEmpty;
+    final session = ProjectSession._(
+      Project(
+        id: isNew ? null : project.id,
+        title: project.title,
+        photoFile: file,
+        photoName: project.photoName,
+        photoWidth: result.width,
+        photoHeight: result.height,
+        photoUncorrected: adjustment.isNone && before.asCstitch,
+      ),
+      result,
+      await _pictureOf(result),
+      storage,
+      savedPath: isNew ? null : savedPath,
+      hasChanges: true,
+    );
+    return session
+      ..choice = choice
+      .._adjustment = adjustment
+      .._unadjusted = adjustment.isNone ? null : before;
   }
 
   /// Makes a new version of the photo with the chosen colours.
@@ -535,6 +608,36 @@ BizzillaFile Function(OnProgress) _decode(Uint8List file) =>
 
 CstitchProject Function(OnProgress) _decodeCstitch(Uint8List file) =>
     (_) => CstitchProject.parse(file);
+
+/// Whether [file] is of a kind that is meant for photographs. Drawings lose
+/// their clean edges in those.
+bool _isPhotograph(Uint8List file) {
+  final kind = img.findFormatForData(file);
+  return kind == img.ImageFormat.jpg ||
+      kind == img.ImageFormat.webp ||
+      // Such as HEIC.
+      kind == img.ImageFormat.invalid;
+}
+
+Uint8List Function(OnProgress) _adjusting(
+  RgbImage photo,
+  PhotoAdjustment adjustment, {
+  required bool lossless,
+}) => (progress) {
+  final adjusted = adjustPhoto(
+    photo,
+    adjustment,
+    onProgress: (p) => progress(p / 2),
+  );
+  progress(0.5);
+  final image = img.Image.fromBytes(
+    width: adjusted.width,
+    height: adjusted.height,
+    bytes: adjusted.bytes.buffer,
+    numChannels: 3,
+  );
+  return lossless ? img.encodePng(image) : img.encodeJpg(image, quality: 95);
+};
 
 Project Function(OnProgress) _import(
   CstitchProject project,

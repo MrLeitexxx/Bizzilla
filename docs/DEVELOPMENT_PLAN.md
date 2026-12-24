@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: approved 23 December 2026. Phases 0 to 6 are done for Windows and Android. Still to test by hand: the phase 1 speed test on a real phone (an emulator passed, but it runs at the PC's speed) and opening a PDF in Pattern Keeper. Linux is on hold, and its build has not been tried yet.
+Status: all phases are done for Windows and Android, and version 1.0.0 was released on 24 December 2026. What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. The plan in brief
 
@@ -305,16 +305,7 @@ The automated builds start once the project is on GitHub. Until then, checks and
 
 ### After 1.0
 
-Ideas to choose from once the original's features are complete:
-
-- crop, rotate and adjust the photo before starting
-- choose a finished size and let the app work out the square size
-- start from a blank canvas
-- selection, copy, mirror and text tools
-- backstitch and part stitches
-- remove isolated single stitches ("confetti")
-- mark which threads you own
-- the companion tracker
+See [ROADMAP.md](ROADMAP.md).
 
 ### Testing
 

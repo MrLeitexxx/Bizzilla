@@ -12,6 +12,7 @@ import '../project/stitched_size.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart' show isLowScreen;
 import '../widgets/stage.dart';
+import 'adjust_screen.dart';
 import 'colors_screen.dart';
 import 'compare_screen.dart';
 import 'edit_screen.dart';
@@ -43,8 +44,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
   Stage _controls = Stage();
   bool _saving = false;
   bool _asking = false;
+  bool _adjusting = false;
 
-  ProjectSession get _session => widget.session;
+  /// Another one takes its place when the user adjusts the photo.
+  late ProjectSession _session = widget.session;
 
   @override
   void initState() {
@@ -138,6 +141,54 @@ class _ProjectScreenState extends State<ProjectScreen> {
       2 => texts.patternFirst,
       _ => texts.editFirst,
     };
+  }
+
+  Future<void> _adjustPhoto() async {
+    if (_adjusting) return;
+    _adjusting = true;
+    try {
+      await _adjust();
+    } finally {
+      _adjusting = false;
+    }
+  }
+
+  Future<void> _adjust() async {
+    final old = _session;
+    final startsNew = old.project.versions.isNotEmpty;
+    if (startsNew &&
+        !await confirm(
+          context,
+          title: texts.newProjectQuestion,
+          message: texts.newProjectMessage,
+          action: texts.continueAction,
+        )) {
+      return;
+    }
+    final (original, picture) = await old.photoToAdjust();
+    if (!mounted) return;
+    final adjustment = await showAdjustScreen(context, picture, old.adjustment);
+    if (adjustment == null || adjustment == old.adjustment || !mounted) return;
+    if (startsNew && !await _mayClose() || !mounted) return;
+    final adjusted = await withProgress(
+      context,
+      texts.adjustingPhoto,
+      (progress, canceller) => old.adjusted(
+        original,
+        adjustment,
+        onProgress: progress,
+        canceller: canceller,
+      ),
+    );
+    if (adjusted == null) return;
+    if (!mounted) return adjusted.dispose();
+    setState(() {
+      _session = adjusted;
+      _stage = 0;
+      _controls = Stage();
+    });
+    // The screen still listens to the old one until it has been drawn again.
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
   }
 
   void _showHelp() =>
@@ -317,8 +368,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                     Expanded(
                       child: switch (_stage) {
                         0 => ColorsScreen(
+                          key: ObjectKey(_session),
                           _session,
                           _controls,
+                          onAdjust: _adjustPhoto,
                           onCreated: () => _goTo(1),
                         ),
                         1 => CompareScreen(_session, _controls),

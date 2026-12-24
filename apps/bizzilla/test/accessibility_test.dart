@@ -1,11 +1,11 @@
-import 'dart:async';
-
 import 'package:bizzilla/project/edit_tools.dart';
 import 'package:bizzilla/project/exports.dart';
 import 'package:bizzilla/project/session.dart';
+import 'package:bizzilla/screens/adjust_screen.dart';
 import 'package:bizzilla/widgets/photo_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stitch_engine/stitch_engine.dart' show PhotoAdjustment;
 
 import 'helpers.dart';
 
@@ -40,16 +40,6 @@ const _stages = [
   LogicalKeyboardKey.digit4,
 ];
 
-Future<void> _discard(WidgetTester tester, ProjectSession session) async {
-  var done = false;
-  unawaited(
-    session.storage.autosave
-        .discard(session.project.id)
-        .then((_) => done = true),
-  );
-  await waitUntil(tester, () => done);
-}
-
 void main() {
   for (final (name, size) in [
     ('PC', const Size(1200, 800)),
@@ -72,7 +62,7 @@ void main() {
           await _press(tester, key);
           expect(tester.takeException(), isNull, reason: 'step ${i + 1}');
         }
-        await _discard(tester, session);
+        await stopSaving(tester, session);
       });
     }
   }
@@ -91,10 +81,33 @@ void main() {
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
-        await _discard(tester, session);
+        await stopSaving(tester, session);
         handle.dispose();
       });
     }
+  }
+
+  for (final size in const [Size(1200, 800), Size(360, 720), Size(740, 360)]) {
+    testWidgets('adjusting a photo fits and can be read, $size', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      final picture = (await tester.runAsync(testSession))!.photoPicture;
+      for (final (language, scale) in [('en', 1.0), ('en', 2.0), ('it', 2.0)]) {
+        await showScreen(
+          tester,
+          AdjustScreen(picture, const PhotoAdjustment(degrees: -12.5)),
+          size: size,
+          language: language,
+          textScale: scale,
+        );
+        expect(tester.takeException(), isNull, reason: '$language $scale');
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+      }
+      handle.dispose();
+    });
   }
 
   testWidgets('the keyboard can do the work', (tester) async {
@@ -146,7 +159,7 @@ void main() {
     await _press(tester, LogicalKeyboardKey.f1, control: false);
     expect(find.textContaining('Each colour now has a symbol'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await _discard(tester, session);
+    await stopSaving(tester, session);
   });
 
   testWidgets('a pattern is enlarged to look good elsewhere', (tester) async {

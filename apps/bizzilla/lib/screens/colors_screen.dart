@@ -18,11 +18,15 @@ class ColorsScreen extends StatefulWidget {
     this.stage, {
     super.key,
     required this.onCreated,
+    required this.onAdjust,
   });
 
   final ProjectSession session;
   final Stage stage;
   final VoidCallback onCreated;
+
+  /// Lets the user crop and adjust the photo.
+  final VoidCallback onAdjust;
 
   @override
   State<ColorsScreen> createState() => _ColorsScreenState();
@@ -132,6 +136,11 @@ class _ColorsScreenState extends State<ColorsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.crop_rotate),
+            label: Text(texts.adjustPhotoButton),
+            onPressed: widget.onAdjust,
+          ),
           DropdownButtonFormField<ColorMode>(
             initialValue: mode,
             isExpanded: true,

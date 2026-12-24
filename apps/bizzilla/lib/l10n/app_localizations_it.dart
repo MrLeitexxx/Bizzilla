@@ -1147,7 +1147,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro. Puoi scegliere fili DMC, fili Anchor, o colori qualsiasi.\n• Tutti i colori DMC o Anchor: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
+      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro. Puoi scegliere fili DMC, fili Anchor, o colori qualsiasi.\n• Tutti i colori DMC o Anchor: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
 
   @override
   String get helpCompareText =>
@@ -1277,4 +1277,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sourceCode => 'Codice sorgente';
+
+  @override
+  String get adjustPhoto => 'Regola la foto';
+
+  @override
+  String get adjustPhotoButton => 'Ritaglia e regola la foto…';
+
+  @override
+  String get adjustingPhoto => 'Regolazione della foto…';
+
+  @override
+  String get startOver => 'Annulla tutte le regolazioni';
+
+  @override
+  String get done => 'Fatto';
+
+  @override
+  String get turnLeft => 'Ruota a sinistra';
+
+  @override
+  String get turnRight => 'Ruota a destra';
+
+  @override
+  String get cropShape => 'Forma';
+
+  @override
+  String get anyShape => 'Qualsiasi forma';
+
+  @override
+  String get squareShape => 'Quadrata';
+
+  @override
+  String get straighten => 'Raddrizza';
+
+  @override
+  String get contrast => 'Contrasto';
+
+  @override
+  String get newProjectQuestion => 'Creare un nuovo progetto?';
+
+  @override
+  String get newProjectMessage =>
+      'Le tue versioni e i tuoi schemi sono stati creati dalla foto com’è ora. Con la foto regolata si crea un nuovo progetto, e questo resta com’è.';
+
+  @override
+  String get continueAction => 'Continua';
+
+  @override
+  String get colorStrength => 'Intensità dei colori';
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/screens/colors_screen.dart';
 import 'package:bizzilla/screens/compare_screen.dart';
@@ -51,14 +49,7 @@ void main() {
       expect(find.byType(PatternScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Stops the automatic copies, so that nothing is left running.
-      var done = false;
-      unawaited(
-        session.storage.autosave
-            .discard(session.project.id)
-            .then((_) => done = true),
-      );
-      await waitUntil(tester, () => done);
+      await stopSaving(tester, session);
     });
   }
 

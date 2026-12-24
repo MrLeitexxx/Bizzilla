@@ -1993,7 +1993,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpColorsText.
   ///
   /// In en, this message translates to:
-  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
+  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
   String get helpColorsText;
 
   /// No description provided for @helpCompareText.
@@ -2205,6 +2205,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source code'**
   String get sourceCode;
+
+  /// No description provided for @adjustPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust photo'**
+  String get adjustPhoto;
+
+  /// No description provided for @adjustPhotoButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop and adjust photo…'**
+  String get adjustPhotoButton;
+
+  /// No description provided for @adjustingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusting the photo…'**
+  String get adjustingPhoto;
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo all adjustments'**
+  String get startOver;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @turnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get turnLeft;
+
+  /// No description provided for @turnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get turnRight;
+
+  /// No description provided for @cropShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape'**
+  String get cropShape;
+
+  /// No description provided for @anyShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Any shape'**
+  String get anyShape;
+
+  /// No description provided for @squareShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get squareShape;
+
+  /// No description provided for @straighten.
+  ///
+  /// In en, this message translates to:
+  /// **'Straighten'**
+  String get straighten;
+
+  /// No description provided for @contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get contrast;
+
+  /// No description provided for @newProjectQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new project?'**
+  String get newProjectQuestion;
+
+  /// No description provided for @newProjectMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your versions and patterns were made from the photo as it is now. With an adjusted photo you start a new project, and this one stays as it is.'**
+  String get newProjectMessage;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @colorStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour strength'**
+  String get colorStrength;
 }
 
 class _AppLocalizationsDelegate

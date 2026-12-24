@@ -1143,7 +1143,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
+      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
 
   @override
   String get helpCompareText =>
@@ -1273,4 +1273,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourceCode => 'Source code';
+
+  @override
+  String get adjustPhoto => 'Adjust photo';
+
+  @override
+  String get adjustPhotoButton => 'Crop and adjust photo…';
+
+  @override
+  String get adjustingPhoto => 'Adjusting the photo…';
+
+  @override
+  String get startOver => 'Undo all adjustments';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get turnLeft => 'Turn left';
+
+  @override
+  String get turnRight => 'Turn right';
+
+  @override
+  String get cropShape => 'Shape';
+
+  @override
+  String get anyShape => 'Any shape';
+
+  @override
+  String get squareShape => 'Square';
+
+  @override
+  String get straighten => 'Straighten';
+
+  @override
+  String get contrast => 'Contrast';
+
+  @override
+  String get newProjectQuestion => 'Start a new project?';
+
+  @override
+  String get newProjectMessage =>
+      'Your versions and patterns were made from the photo as it is now. With an adjusted photo you start a new project, and this one stays as it is.';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get colorStrength => 'Colour strength';
 }

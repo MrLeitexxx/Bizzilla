@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -65,6 +66,22 @@ Future<void> showProject(
   String language = 'en',
   double textScale = 1,
   Brightness brightness = Brightness.light,
+}) => showScreen(
+  tester,
+  ProjectScreen(session),
+  size: size,
+  language: language,
+  textScale: textScale,
+  brightness: brightness,
+);
+
+Future<void> showScreen(
+  WidgetTester tester,
+  Widget screen, {
+  Size size = const Size(1200, 800),
+  String language = 'en',
+  double textScale = 1,
+  Brightness brightness = Brightness.light,
 }) async {
   tester.view
     ..physicalSize = size
@@ -88,7 +105,7 @@ Future<void> showProject(
           child: child!,
         );
       },
-      home: ProjectScreen(session),
+      home: screen,
     ),
   );
   await waitUntil(tester, () => true);
@@ -107,4 +124,20 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
     }
   }
   fail('Waited too long');
+}
+
+/// Deletes the automatic copy of [session], and waits until nothing is being
+/// written any more. Files that are still open can't be deleted, and the clock
+/// stops when the test ends.
+Future<void> stopSaving(WidgetTester tester, ProjectSession session) async {
+  var done = false;
+  final storage = session.storage;
+  unawaited(
+    // Settings are written in order, so this one comes last.
+    Future.wait([
+      storage.set('test', true),
+      storage.autosave.discard(session.project.id),
+    ]).then((_) => done = true),
+  );
+  await waitUntil(tester, () => done);
 }

@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/project/storage.dart';
 import 'package:bizzilla/widgets/photo_view.dart';
 import 'package:flutter/gestures.dart';
@@ -41,7 +38,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await waitUntil(tester, () => session.images.length == 2);
-      await _discard(tester, session);
+      await stopSaving(tester, session);
     });
   }
 
@@ -67,7 +64,7 @@ void main() {
           14,
     );
     expect(tester.takeException(), isNull);
-    await _discard(tester, session);
+    await stopSaving(tester, session);
   });
 
   testWidgets('asks before closing with unsaved changes', (tester) async {
@@ -83,7 +80,7 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Dog •'), findsOneWidget);
-    await _discard(tester, session);
+    await stopSaving(tester, session);
   });
 
   testWidgets('zooming keeps the point under the pointer in place', (
@@ -125,15 +122,4 @@ void main() {
     await tester.tapAt(const Offset(400, 5));
     expect(tapped, hasLength(4));
   });
-}
-
-/// Stops the automatic copies, so that nothing is left running.
-Future<void> _discard(WidgetTester tester, ProjectSession session) async {
-  var done = false;
-  unawaited(
-    session.storage.autosave
-        .discard(session.project.id)
-        .then((_) => done = true),
-  );
-  await waitUntil(tester, () => done);
 }

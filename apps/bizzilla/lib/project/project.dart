@@ -23,7 +23,7 @@ class Project {
   final String id;
   String title;
 
-  /// The original photo file, unchanged.
+  /// The photo file that the versions are made from.
   final Uint8List photoFile;
   final String photoName;
 

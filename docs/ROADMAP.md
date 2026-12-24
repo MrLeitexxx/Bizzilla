@@ -1,0 +1,78 @@
+# Roadmap: after 1.0
+
+Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0–8 are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md#8-phases).
+
+☐ not started · ◐ in progress · ☑ done
+
+| Phase | Feature | Size | Planned for |
+|---|---|---|---|
+| 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
+| 10 | ☐ Exact finished size | Medium | 1.1 |
+| 11 | ☐ Remove confetti | Small to medium | 1.1 |
+| 12 | ☐ Start from a blank canvas | Medium | 1.2 |
+| 13 | ☐ Select, copy, mirror and text | Large | 1.2 |
+| 14 | ☐ Backstitch and part stitches | Very large | 1.3 |
+
+**For every phase**
+
+- Projects from older versions still open. If version 1.0 can't show something in a new project, it says so or leaves it out, but never loses or damages it.
+- Every change to a pattern can be undone, also after saving and opening the project again.
+- It works with a mouse, with fingers, on a small phone, with large text, in English and Italian, and without internet.
+- The built-in help, the website and the format description are updated.
+
+## Phase 9: crop, rotate and adjust the photo
+
+A button in the Colours step opens a screen for the photo: turn, straighten, crop (freely or to a common frame shape), brightness, contrast and colour strength.
+
+- The project stores the adjusted photo. Version 1.0 can therefore open it, and what was cut off isn't in a project that someone shares.
+- Until the project is closed, adjusting starts again from the original photo, so repeated changes don't reduce the quality.
+- Versions and patterns belong to one photo. If there are any, adjusting starts a new project and leaves the old one as it is.
+
+Steps:
+
+- ☑ The calculations, in `stitch_engine`, with tests
+- ☑ The screen
+- ☑ Help, tests on small screens and with large text
+- ☐ Try it on a real phone
+
+## Phase 10: exact finished size
+
+The size calculator in the Compare step already works out a square size, but only in whole pixels. A photo 800 pixels wide can become 114 or 133 stitches wide, not 120. The smaller the photo, the larger the steps, so this matters more after cropping.
+
+- Choose the exact number of stitches, or a size such as 20 cm on the chosen fabric.
+- To decide: `squareSize` must be a whole number for version 1.0. Find a way to store sizes in between that 1.0 still opens.
+- The Detail tool in the Edit step must use the same squares.
+
+## Phase 11: remove confetti
+
+Finds single stitches, and very small groups, that have no neighbour of the same colour, and gives them the colour around them that is most like their own.
+
+- Choose the largest group to remove, and see how many stitches change before accepting.
+- To decide: how to protect details such as eyes. For example, leave stitches alone that differ strongly from everything around them, or work only in a selected area once phase 13 is done.
+
+## Phase 12: start from a blank canvas
+
+Choose a size and threads, and start in the Edit step.
+
+- The format and most of the app expect a photo. To decide: store a plain picture as the photo, which 1.0 can open, or make the photo optional in the format.
+- Colours and Compare have no use without a photo, so the steps must adapt.
+
+## Phase 13: select, copy, mirror and text
+
+- Select an area, then move, copy, paste, mirror, turn or clear it.
+- Copy between patterns.
+- Text in simple stitch letters, including Maltese and Italian ones such as ħ, ġ, ż and è.
+
+## Phase 14: backstitch and part stitches
+
+- Draw lines between holes, and half, quarter and three-quarter stitches.
+- The format already has room for both, but version 1.0 doesn't show them. Check first what 1.0 does with a project that has them.
+- Affects everything that shows a pattern: drawing, undo, thread list and lengths, PDF, OXS and pictures.
+- Try the PDF in Pattern Keeper again.
+
+## Not planned yet
+
+- Mark which threads you own
+- The companion stitch tracker, a separate app ([section 6](DEVELOPMENT_PLAN.md#6-preparing-for-the-tracker))
+- Import of PCStitch and Pattern Maker files, mainly for the tracker ([FILE_FORMATS.md](FILE_FORMATS.md))
+- Linux: the code builds there, but nobody has tested it

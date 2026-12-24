@@ -23,7 +23,7 @@ You don't need any other part of the file.
 | `preview.png` | Small picture of the project. Optional | No |
 | `project.json` | How the charts were made from the photo | No |
 | `history/<id>.json` | Undo and redo steps of a chart. Optional | No |
-| `source/original.*` | The original photo. Bizzilla clears its GPS location, and changes nothing else | No |
+| `source/original.*` | The photo that the versions are made from. If the user cropped or adjusted it, only the result is here. Otherwise it’s the original file, without its GPS location | No |
 
 **Privacy:** projects from other apps, or from early test versions, may still hold the place where the photo was taken. Other details, such as the time, stay in the photo.
 

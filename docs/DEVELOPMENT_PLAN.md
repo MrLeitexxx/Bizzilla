@@ -330,7 +330,7 @@ Ideas to choose from once the original's features are complete:
 - **Credits** in the README and About page: Tom Klein (author), Simon Norberg (thread list, colour selection by thread number, 1:1 squaring) and Michele Marino (Italian translation).
 - **Not official:** we state clearly that Bizzilla is a separate project. A courtesy message to Tom Klein before release would be a nice gesture.
 - **Threads:** DMC and Anchor don't publish official screen colours. We keep the original's notice that colours are approximate and that neither company endorses the app.
-- **Android:** Google is introducing developer verification for apps installed outside the Play Store too. It began in four countries in September 2026, with wider rollout planned from 2027. The free account is limited to 20 devices; the full one costs $25. Check the current rules in phase 8.
+- **Android:** Google is introducing developer verification for apps installed outside the Play Store too. It began in four countries in September 2026, with wider rollout planned from 2027. See [RELEASE.md](RELEASE.md#android-outside-google-play) for the current rules.
 
 ## 10. Risks
 

@@ -51,7 +51,13 @@ Fingerprint (SHA-1), which is not secret:
 
 ## Android outside Google Play
 
-Google is introducing [developer verification](https://developer.android.com/developer-verification): most Android devices will only install apps from developers who confirmed their identity. It started in four countries in September 2026 and is planned worldwide for 2027. A free account can share an app with 20 devices. Check that page before sharing the APK widely.
+Google is introducing [developer verification](https://developer.android.com/developer-verification): Android will make it harder to install or update apps from developers who haven't confirmed their identity and registered the app. Checked on 24 December 2026:
+
+- Since 30 September 2026 it applies to certain app stores in Brazil, Indonesia, Singapore and Thailand. Installing an APK directly is not affected yet. In 2027 it is planned for all apps, worldwide.
+- To register, use a verified Google Play Console account, or an Android Developer Console account ($25 once, with ID and proof of address). Neither requires publishing on Google Play. A free account without ID covers 50 devices.
+- Registering needs the package name `com.leitex.bizzilla` and the SHA-256 fingerprint of the release key, which is not secret:
+  `A1:E8:49:1C:3A:4D:6D:15:4D:9D:7C:3B:6F:5A:E5:F1:70:75:3F:03:07:6E:07:14:6D:33:F0:1A:F5:46:A7:07`
+- Without registration, people must first go through Android's "advanced flow", which includes a restart and a one-day wait.
 
 ## Google Play
 

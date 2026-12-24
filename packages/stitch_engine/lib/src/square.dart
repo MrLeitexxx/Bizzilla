@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
@@ -6,6 +7,7 @@ import 'match_colors.dart';
 import 'pattern.dart';
 import 'rgb.dart';
 import 'rgb_image.dart';
+import 'square_grid.dart';
 import 'threads.dart';
 
 enum SquareMethod {
@@ -19,15 +21,14 @@ enum SquareMethod {
 /// The largest square size offered, in pixels.
 const maxSquareSize = 50;
 
-/// Turns each square of [squareSize] pixels into one stitch. Pixels left over
-/// at the right and bottom are dropped.
+/// Turns each square of [grid] into one stitch.
 ///
 /// [photo] is the original and [matched] the same picture in fewer colours.
 /// [brand] says which threads the colours of [matched] belong to, if any.
 StitchPattern squareImage(
   RgbImage photo,
   MatchedImage matched,
-  int squareSize, {
+  SquareGrid grid, {
   SquareMethod method = SquareMethod.median,
   ThreadBrand? brand,
   OnProgress? onProgress,
@@ -35,27 +36,25 @@ StitchPattern squareImage(
   if (photo.width != matched.width || photo.height != matched.height) {
     throw ArgumentError('The two pictures have different sizes');
   }
-  if (squareSize < 1 || squareSize > maxSquareSize) {
-    throw RangeError.range(squareSize, 1, maxSquareSize, 'squareSize');
+  if (grid.coveredWidth > photo.width || grid.coveredHeight > photo.height) {
+    throw ArgumentError('The squares belong to another picture');
   }
-  final width = photo.width ~/ squareSize;
-  final height = photo.height ~/ squareSize;
-  if (width == 0 || height == 0) {
-    throw ArgumentError('The picture is smaller than one square');
-  }
+  final width = grid.columns;
+  final height = grid.rows;
   if (width * height > maxChartSquares) {
     throw ArgumentError('The pattern would be too large to save');
   }
-  final squarer = _Squarer(photo, matched, squareSize);
+  final squarer = _Squarer(photo, matched);
   final palette = <StitchColor>[];
   final paletteIndex = Uint16List(matched.colors.length);
   final cells = Uint16List(width * height);
   for (var cell = 0, y = 0; y < height; y++) {
     if (y % 8 == 0) onProgress?.call(y / height);
     for (var x = 0; x < width; x++, cell++) {
+      final square = grid.pixelsOf(cell);
       final chosen = switch (method) {
-        SquareMethod.median => squarer.median(x, y),
-        SquareMethod.mostCommon => squarer.mostCommon(x, y),
+        SquareMethod.median => squarer.median(square),
+        SquareMethod.mostCommon => squarer.mostCommon(square),
       };
       if (paletteIndex[chosen] == 0) {
         palette.add(StitchColor(matched.colors[chosen], brand));
@@ -68,33 +67,31 @@ StitchPattern squareImage(
 }
 
 class _Squarer {
-  _Squarer(this.photo, this.matched, this.size)
+  _Squarer(this.photo, this.matched)
     : _seen = Int32List(matched.colors.length),
       _count = Int32List(matched.colors.length);
 
   final RgbImage photo;
   final MatchedImage matched;
-  final int size;
 
   // The number of the last square in which each colour was seen.
   final Int32List _seen;
   final Int32List _count;
   var _square = 0;
 
-  int median(int x, int y) {
+  int median(Rectangle<int> square) {
     _square++;
-    final start = y * size * photo.width + x * size;
+    final start = square.top * photo.width + square.left;
     var best = 0;
     var smallest = 1 << 30;
-    for (var j = 0; j < size; j++) {
-      for (var i = 0; i < size; i++) {
+    for (var j = 0; j < square.height; j++) {
+      for (var i = 0; i < square.width; i++) {
         final color = matched.indexes[start + j * photo.width + i];
         if (_seen[color] == _square) continue;
         _seen[color] = _square;
         final sum = squareDistance(
           photo,
-          start,
-          size,
+          square,
           matched.colors[color],
           smallest,
         );
@@ -108,12 +105,12 @@ class _Squarer {
     return best;
   }
 
-  int mostCommon(int x, int y) {
+  int mostCommon(Rectangle<int> square) {
     _square++;
-    final start = y * size * photo.width + x * size;
+    final start = square.top * photo.width + square.left;
     final found = <int>[];
-    for (var j = 0; j < size; j++) {
-      for (var i = 0; i < size; i++) {
+    for (var j = 0; j < square.height; j++) {
+      for (var i = 0; i < square.width; i++) {
         final color = matched.indexes[start + j * photo.width + i];
         if (_seen[color] != _square) {
           _seen[color] = _square;
@@ -144,15 +141,20 @@ class _Squarer {
   );
 }
 
-/// How far [color] is from a square of the photo that starts at pixel [start].
+/// How far [color] is from a [square] of the photo.
 /// Stops early, with a value above [limit], once the total exceeds that.
-int squareDistance(RgbImage photo, int start, int size, Rgb color, int limit) {
+int squareDistance(
+  RgbImage photo,
+  Rectangle<int> square,
+  Rgb color,
+  int limit,
+) {
   final bytes = photo.bytes;
   final r = color.r, g = color.g, b = color.b;
   var sum = 0;
-  for (var j = 0; j < size; j++) {
-    var at = (start + j * photo.width) * 3;
-    for (var i = 0; i < size; i++, at += 3) {
+  for (var j = 0; j < square.height; j++) {
+    var at = ((square.top + j) * photo.width + square.left) * 3;
+    for (var i = 0; i < square.width; i++, at += 3) {
       sum +=
           (bytes[at] - r).abs() +
           (bytes[at + 1] - g).abs() +

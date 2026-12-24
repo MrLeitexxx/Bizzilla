@@ -837,18 +837,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{size} px per stitch'**
-  String pixelsPerStitch(int size);
-
-  /// No description provided for @pixelsPerStitchSpoken.
-  ///
-  /// In en, this message translates to:
-  /// **'{size, plural, =1{1 pixel per stitch} other{{size} pixels per stitch}}'**
-  String pixelsPerStitchSpoken(int size);
+  String pixelsPerStitch(String size);
 
   /// No description provided for @sizeCalculator.
   ///
   /// In en, this message translates to:
-  /// **'Size calculator'**
+  /// **'Finished size'**
   String get sizeCalculator;
 
   /// No description provided for @median.
@@ -890,8 +884,8 @@ abstract class AppLocalizations {
   /// No description provided for @sizeResult.
   ///
   /// In en, this message translates to:
-  /// **'{pixels} px per stitch\n{stitches} stitches\n{size} when finished'**
-  String sizeResult(int pixels, String stitches, String size);
+  /// **'{stitches} stitches\n{size} when finished\n{pixels} px of the photo per stitch'**
+  String sizeResult(String stitches, String size, String pixels);
 
   /// No description provided for @useThisSize.
   ///
@@ -1999,7 +1993,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCompareText.
   ///
   /// In en, this message translates to:
-  /// **'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. The size calculator works it out from your fabric and the size you want.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.'**
+  /// **'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.'**
   String get helpCompareText;
 
   /// No description provided for @helpEditText.
@@ -2301,6 +2295,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Colour strength'**
   String get colorStrength;
+
+  /// No description provided for @widthInStitches.
+  ///
+  /// In en, this message translates to:
+  /// **'Width in stitches'**
+  String get widthInStitches;
+
+  /// No description provided for @heightInStitches.
+  ///
+  /// In en, this message translates to:
+  /// **'Height in stitches'**
+  String get heightInStitches;
+
+  /// No description provided for @largestSize.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo can be at most {size} stitches, one for each pixel.'**
+  String largestSize(String size);
+
+  /// No description provided for @tooManyStitches.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too many stitches for one pattern.'**
+  String get tooManyStitches;
 }
 
 class _AppLocalizationsDelegate

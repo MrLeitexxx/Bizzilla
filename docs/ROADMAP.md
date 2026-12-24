@@ -7,7 +7,7 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 | Phase | Feature | Size | Planned for |
 |---|---|---|---|
 | 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
-| 10 | ☐ Exact finished size | Medium | 1.1 |
+| 10 | ☑ Exact finished size | Medium | 1.1 |
 | 11 | ☐ Remove confetti | Small to medium | 1.1 |
 | 12 | ☐ Start from a blank canvas | Medium | 1.2 |
 | 13 | ☐ Select, copy, mirror and text | Large | 1.2 |
@@ -39,9 +39,11 @@ Steps:
 
 The size calculator in the Compare step already works out a square size, but only in whole pixels. A photo 800 pixels wide can become 114 or 133 stitches wide, not 120. The smaller the photo, the larger the steps, so this matters more after cropping.
 
-- Choose the exact number of stitches, or a size such as 20 cm on the chosen fabric.
-- To decide: `squareSize` must be a whole number for version 1.0. Find a way to store sizes in between that 1.0 still opens.
-- The Detail tool in the Edit step must use the same squares.
+The dialog behind the ruler button now takes the number of stitches, or a size on the chosen fabric.
+
+- The stitches divide the whole photo evenly, so some take one pixel more than others.
+- A new field, `exact`, says so. `squareSize` stays a whole number, rounded down, so 1.0 opens the project and never reads outside the photo. There, the Detail tool doesn't work on such a pattern.
+- There can't be more stitches than pixels.
 
 ## Phase 11: remove confetti
 

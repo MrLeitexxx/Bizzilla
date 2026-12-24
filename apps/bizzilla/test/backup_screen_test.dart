@@ -83,11 +83,7 @@ void main() {
       expect(session.project.photoWidth, 120);
 
       await tester.pumpWidget(const SizedBox());
-      var done = false;
-      storage.autosave.discard(session.project.id).whenComplete(() {
-        done = true;
-      }).ignore();
-      await waitUntil(tester, () => done);
+      await stopSaving(tester, session);
       backup.dispose();
     });
   }

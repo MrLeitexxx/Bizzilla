@@ -268,21 +268,20 @@ class _EditScreenState extends State<EditScreen> {
 
   /// The photo, in squares of the pattern so that both show the same part.
   Widget _photoView(ProjectImage image) {
-    final squareSize = image.pattern!.squareSize;
+    final grid = _session.gridOf(image.pattern!);
+    final (width, height) = (grid.stitchWidth, grid.stitchHeight);
     return PhotoView(
       picture: _session.photoPicture,
       photoSize: _size,
-      coveredSize:
-          Size(
-            _session.photo.width.toDouble(),
-            _session.photo.height.toDouble(),
-          ) /
-          squareSize.toDouble(),
+      coveredSize: Size(
+        _session.photo.width / width,
+        _session.photo.height / height,
+      ),
       position: _position,
       label: texts.yourPhoto,
       actions: PhotoActions(
         onPick: (point) => _tools.color = StitchColor(
-          _session.photoColorAt(point * squareSize.toDouble()),
+          _session.photoColorAt(point.scale(width, height)),
         ),
         onChoose: _chooseColor,
       ),

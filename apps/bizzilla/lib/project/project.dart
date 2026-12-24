@@ -69,6 +69,7 @@ class Project {
                   number: s.number,
                   hidden: s.hidden,
                   squareSize: s.squareSize,
+                  exact: s.exact,
                   rule: s.rule,
                   editor: editorFromChart(
                     charts[s.chartId]!,
@@ -140,6 +141,7 @@ class Project {
                   number: p.number,
                   hidden: p.hidden,
                   squareSize: p.squareSize,
+                  exact: p.exact,
                   rule: p.rule,
                   chartId: p.saved?.id ?? p.id,
                   patterns: [
@@ -248,6 +250,7 @@ class SquaredPattern {
     required this.number,
     this.hidden = false,
     required this.squareSize,
+    this.exact = false,
     required this.rule,
     required this.editor,
     this.saved,
@@ -259,7 +262,13 @@ class SquaredPattern {
   final String id;
   final int number;
   bool hidden;
+
+  /// In pixels of the photo. Rounded down if [exact].
   final int squareSize;
+
+  /// Whether the stitches divide the whole photo evenly, rather than in squares
+  /// of [squareSize].
+  final bool exact;
   final SquareRule rule;
   final PatternEditor editor;
 

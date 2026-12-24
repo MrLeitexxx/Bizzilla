@@ -106,7 +106,8 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `colors` | All colours the photo was matched with. If two are equally near, the first wins, so the order matters |
 | `hidden` | True if the user removed this version, but others depend on it |
 | `squareVersions` | The square versions made from this colour version |
-| `squareSize` | Width of one stitch, in pixels of the photo |
+| `squareSize` | Width of one stitch, in pixels of the photo. Rounded down if `exact` |
+| `exact` | Since 1.1, and missing if false. True if the stitches divide the whole photo evenly. Column *x* then starts at pixel *x* × photo width ÷ columns, rounded down, and rows work the same way. If false, pixels that don’t fill a whole square at the right and bottom are left out |
 | `rule` | `median` or `mostCommon` |
 | `chart` | ID of the chart that holds the user's edits |
 | `patterns` | The patterns with symbols made from that chart, each with its own `number` and the ID of its `chart` |

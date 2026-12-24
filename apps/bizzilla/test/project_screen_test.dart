@@ -42,20 +42,36 @@ void main() {
     });
   }
 
-  testWidgets('the size calculator sets the square size', (tester) async {
+  testWidgets('the user can choose the finished size', (tester) async {
     final session = (await tester.runAsync(testSession))!;
     await tester.runAsync(session.createColors);
     await tester.runAsync(() => session.storage.set('unit', 'inch'));
     await showProject(tester, session);
-    await tester.tap(find.byTooltip('Size calculator'));
+    await tester.tap(find.byTooltip('Finished size'));
     await tester.pumpAndSettle();
-    // 120 pixels in squares of 3 are 40 stitches: 2.9 inches at 14 per inch.
+    // At 14 per inch.
     await tester.enterText(find.widgetWithText(TextField, 'Width'), '2,9');
     await tester.pump();
-    expect(find.textContaining('40 × 26 stitches'), findsOneWidget);
+    expect(find.textContaining('41 × 27 stitches'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Width in stitches'),
+      '500',
+    );
+    await tester.pump();
+    expect(find.textContaining('at most 120 × 80'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Height in stitches'),
+      '30',
+    );
+    await tester.pump();
+    expect(find.textContaining('45 × 30 stitches'), findsOneWidget);
     await tester.tap(find.text('Use this size'));
     await tester.pumpAndSettle();
-    expect(session.squareSize, 3);
+    expect('${session.stitchedSize}', '45 × 30');
+    expect(find.text('2.7 px per stitch'), findsOneWidget);
+    await tester.tap(find.byTooltip('Larger squares'));
+    await tester.pump();
+    expect('${session.stitchedSize}', '40 × 26');
     // The fabric is remembered for next time.
     await waitUntil(
       tester,

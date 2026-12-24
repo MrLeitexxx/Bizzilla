@@ -138,14 +138,14 @@ void main() {
       ]);
       final matched = matchColors(photo, [red, orange]);
       expect(matched.indexes, [1, 1, 0, 0]);
-      final median = squareImage(photo, matched, 2);
+      final median = squareImage(photo, matched, SquareGrid.whole(2, 2, 2));
       expect(median.colorOf(0), const StitchColor(red));
 
       final photo3 = image(2, [red, red, red, blue]);
       final common = squareImage(
         photo3,
         matchColors(photo3, [blue, red]),
-        2,
+        SquareGrid.whole(2, 2, 2),
         method: SquareMethod.mostCommon,
       );
       expect(common.colorOf(0), const StitchColor(red));
@@ -153,7 +153,11 @@ void main() {
 
     test('drops incomplete squares and unused colours', () {
       final photo = image(5, List.filled(5 * 3, green));
-      final pattern = squareImage(photo, matchColors(photo, [red, green]), 2);
+      final pattern = squareImage(
+        photo,
+        matchColors(photo, [red, green]),
+        SquareGrid.whole(5, 3, 2),
+      );
       expect((pattern.width, pattern.height), (2, 1));
       expect(pattern.palette, [const StitchColor(green)]);
     });
@@ -161,9 +165,46 @@ void main() {
     test('refuses impossible sizes', () {
       final photo = image(3, List.filled(9, green));
       final matched = matchColors(photo, [green]);
-      expect(() => squareImage(photo, matched, 0), throwsRangeError);
-      expect(() => squareImage(photo, matched, 51), throwsRangeError);
-      expect(() => squareImage(photo, matched, 4), throwsArgumentError);
+      expect(() => SquareGrid.whole(3, 3, 4), throwsArgumentError);
+      expect(() => SquareGrid.exact(3, 3, 4, 3), throwsArgumentError);
+      expect(() => SquareGrid.exact(3, 3, 0, 3), throwsArgumentError);
+      expect(
+        () => squareImage(photo, matched, SquareGrid.whole(4, 4, 2)),
+        throwsArgumentError,
+      );
+    });
+
+    test('divides the whole photo into any number of stitches', () {
+      final grid = SquareGrid.exact(800, 533, 120, 80);
+      expect((grid.left(120), grid.top(80)), (800, 533));
+      var pixels = 0;
+      for (var cell = 0; cell < 120 * 80; cell++) {
+        final square = grid.pixelsOf(cell);
+        expect(square.width, inInclusiveRange(6, 7));
+        expect(square.height, inInclusiveRange(6, 7));
+        pixels += square.width * square.height;
+      }
+      expect(pixels, 800 * 533);
+
+      // Three stitches from five pixels: one, two and two wide.
+      final photo = image(5, [red, green, green, blue, blue]);
+      final pattern = squareImage(
+        photo,
+        matchColors(photo, [red, green, blue]),
+        SquareGrid.exact(5, 1, 3, 1),
+      );
+      expect(
+        [for (var i = 0; i < 3; i++) pattern.colorOf(i)!.color],
+        [red, green, blue],
+      );
+    });
+
+    test('is the same either way if the photo fits', () {
+      final whole = SquareGrid.whole(60, 40, 5);
+      final exact = SquareGrid.exact(60, 40, 12, 8);
+      for (var cell = 0; cell < 96; cell++) {
+        expect(exact.pixelsOf(cell), whole.pixelsOf(cell));
+      }
     });
   });
 

@@ -2,7 +2,6 @@ import 'dart:math';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:bizzilla_format/bizzilla_format.dart' show maxChartSquares;
-import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
 import '../l10n/texts.dart';
 import 'storage.dart';
@@ -14,6 +13,19 @@ class StitchedSize {
   /// Pixels that don't fill a whole square are left out.
   StitchedSize.of(int photoWidth, int photoHeight, int squareSize)
     : this(photoWidth ~/ squareSize, photoHeight ~/ squareSize);
+
+  /// [width] stitches wide, and as tall as the photo then is. At most one
+  /// stitch per pixel.
+  factory StitchedSize.withWidth(int photoWidth, int photoHeight, int width) {
+    final columns = width.clamp(1, photoWidth);
+    final rows = (photoHeight * columns / photoWidth).round();
+    return StitchedSize(columns, rows.clamp(1, photoHeight));
+  }
+
+  factory StitchedSize.withHeight(int photoWidth, int photoHeight, int height) {
+    final turned = StitchedSize.withWidth(photoHeight, photoWidth, height);
+    return StitchedSize(turned.height, turned.width);
+  }
 
   final int width, height;
 
@@ -80,16 +92,8 @@ class Fabric {
       '${formatNumber(lengthOf(size.width))} × '
       '${formatNumber(lengthOf(size.height))} ${unit.symbol}';
 
-  /// The square size that comes nearest to [length] for a side of the photo
-  /// with [pixels] pixels.
-  int squareSizeFor(double length, int pixels) {
-    int best = 1;
-    double difference(int size) => (lengthOf(pixels ~/ size) - length).abs();
-    for (var size = 2; size <= maxSquareSize && size <= pixels; size++) {
-      if (difference(size) < difference(best)) best = size;
-    }
-    return best;
-  }
+  /// How many stitches come nearest to [length]. At least one.
+  int stitchesFor(double length) => max(1, (length * count).round());
 }
 
 /// About how many skeins [stitches] need, on fabric with [countPerInch]

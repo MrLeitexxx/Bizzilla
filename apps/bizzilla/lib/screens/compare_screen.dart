@@ -1,6 +1,7 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show SquareRule;
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
+import 'package:stitch_engine/stitch_engine.dart'
+    show SquareGrid, maxSquareSize;
 
 import '../l10n/texts.dart';
 import '../project/session.dart';
@@ -274,17 +275,21 @@ class _VersionView extends StatelessWidget {
     image: image,
     builder: (shown, picture) {
       final photo = session.photo;
-      final pattern = shown.pattern;
+      final grid = switch (shown.pattern) {
+        final pattern? => session.gridOf(pattern),
+        null => null,
+      };
       return PhotoView(
         picture: picture,
         photoSize: Size(photo.width.toDouble(), photo.height.toDouble()),
         // Pixels that didn't fill a whole square aren't in the pattern.
-        coveredSize: pattern == null
-            ? null
-            : Size(
-                (pattern.editor.pattern.width * pattern.squareSize).toDouble(),
-                (pattern.editor.pattern.height * pattern.squareSize).toDouble(),
-              ),
+        coveredSize: switch (grid) {
+          SquareGrid(:final coveredWidth, :final coveredHeight) => Size(
+            coveredWidth.toDouble(),
+            coveredHeight.toDouble(),
+          ),
+          null => null,
+        },
         position: position,
         label: shown.label,
       );
@@ -327,7 +332,7 @@ class _PatternBar extends StatelessWidget {
     final size = await showSizeCalculator(context, session);
     if (size == null) return;
     session
-      ..squareSize = size
+      ..exactSize = size
       ..refresh();
   }
 
@@ -342,8 +347,10 @@ class _PatternBar extends StatelessWidget {
       );
     }
     final size = session.squareSize;
-    final photo = session.photo;
-    final stitches = StitchedSize.of(photo.width, photo.height, size);
+    final exact = session.exactSize;
+    final stitches = session.stitchedSize;
+    // With an exact size, these go to the nearest whole numbers.
+    final isWhole = exact == null || session.photo.width == exact.width * size;
     final fabric = Fabric.load(session.storage);
     final next = stage.next = stitches.isPossible
         ? () => _create(context, source)
@@ -381,9 +388,21 @@ class _PatternBar extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.remove),
                 tooltip: texts.smallerSquares,
-                onPressed: size > 1 ? () => setSize(size - 1) : null,
+                onPressed: !isWhole
+                    ? () => setSize(size)
+                    : size > 1
+                    ? () => setSize(size - 1)
+                    : null,
               ),
-              Flexible(child: Text(texts.pixelsPerStitch(size))),
+              Flexible(
+                child: Text(
+                  texts.pixelsPerStitch(
+                    isWhole
+                        ? '$size'
+                        : formatNumber(session.photo.width / exact.width),
+                  ),
+                ),
+              ),
               IconButton(
                 icon: const Icon(Icons.add),
                 tooltip: texts.largerSquares,

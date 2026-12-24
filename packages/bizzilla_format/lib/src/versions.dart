@@ -93,6 +93,7 @@ class SquareVersion {
     required this.number,
     this.hidden = false,
     required this.squareSize,
+    this.exact = false,
     this.rule = SquareRule.median,
     required this.chartId,
     this.patterns = const [],
@@ -106,11 +107,19 @@ class SquareVersion {
       number: o.integer('number'),
       hidden: o.get('hidden'),
       squareSize: o.integer('squareSize', min: 1),
+      exact: o.map['exact'] == true,
       rule: o.name('rule', SquareRule.values),
       chartId: checkId(o.map['chart']),
       patterns: o.list('patterns', PatternVersion.fromJson),
       extra: o.without(const {
-        'id', 'number', 'hidden', 'squareSize', 'rule', 'chart', 'patterns', //
+        'id',
+        'number',
+        'hidden',
+        'squareSize',
+        'exact',
+        'rule',
+        'chart',
+        'patterns',
       }),
     );
   }
@@ -121,8 +130,13 @@ class SquareVersion {
   final int number;
   final bool hidden;
 
-  /// The width of one stitch in pixels of the photo.
+  /// The width of one stitch in pixels of the photo. Rounded down if [exact].
   final int squareSize;
+
+  /// Whether the chart covers the whole photo evenly, instead of in squares of
+  /// [squareSize]. Column x then starts at pixel x × photo width ÷ columns,
+  /// rounded down, and rows work the same way. Since version 1.1.
+  final bool exact;
   final SquareRule rule;
 
   /// The chart with the user's edits.
@@ -138,6 +152,7 @@ class SquareVersion {
     'number': number,
     'hidden': hidden,
     'squareSize': squareSize,
+    if (exact) 'exact': true,
     'rule': rule.name,
     'chart': chartId,
     'patterns': [for (final p in patterns) p.toJson()],

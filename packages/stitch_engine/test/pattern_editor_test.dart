@@ -140,19 +140,20 @@ void main() {
         ],
       ]),
     );
+    final squares = SquareGrid.whole(4, 2, 2);
     StitchPattern plain(StitchColor color) =>
         StitchPattern(2, 1, [color], Uint16List.fromList([1, 1]));
 
     test('recolours only the marked squares', () {
       final e = PatternEditor(plain(red));
-      expect(e.addDetail(photo, 2, [1], 1), isTrue);
+      expect(e.addDetail(photo, squares, [1], 1), isTrue);
       expect(e.pattern.colorOf(0), red);
       expect(e.pattern.colorOf(1)!.color, const Rgb(0, 0, 120));
     });
 
     test('uses threads if asked', () {
       final e = PatternEditor(plain(red))
-        ..addDetail(photo, 2, [0, 1], 2, threads: ThreadList.dmc);
+        ..addDetail(photo, squares, [0, 1], 2, threads: ThreadList.dmc);
       expect(e.pattern.colorOf(0)!.thread!.brand, ThreadBrand.dmc);
       expect(e.pattern.colorOf(1)!.thread, isNotNull);
     });
@@ -160,14 +161,16 @@ void main() {
     test('keeps a colour that was better already', () {
       const exact = StitchColor(Rgb(120, 0, 0));
       final e = PatternEditor(plain(exact));
-      e.addDetail(photo, 2, [0], 1, threads: ThreadList.dmc);
+      e.addDetail(photo, squares, [0], 1, threads: ThreadList.dmc);
       expect(e.pattern.colorOf(0), exact);
       expect(e.canUndo, isFalse);
     });
 
     test('refuses a photo of another size', () {
       expect(
-        () => PatternEditor(plain(red)).addDetail(photo, 1, [0], 1),
+        () =>
+            PatternEditor(plain(red))
+                .addDetail(photo, SquareGrid.whole(4, 2, 1), [0], 1),
         throwsArgumentError,
       );
     });

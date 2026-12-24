@@ -459,23 +459,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get largerSquares => 'Quadretti più grandi';
 
   @override
-  String pixelsPerStitch(int size) {
+  String pixelsPerStitch(String size) {
     return '$size px per punto';
   }
 
   @override
-  String pixelsPerStitchSpoken(int size) {
-    String _temp0 = intl.Intl.pluralLogic(
-      size,
-      locale: localeName,
-      other: '$size pixel per punto',
-      one: '1 pixel per punto',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sizeCalculator => 'Calcolo delle misure';
+  String get sizeCalculator => 'Misura finita';
 
   @override
   String get median => 'Mediana';
@@ -497,8 +486,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get patternFirst => 'Prima crea uno schema in Confronto.';
 
   @override
-  String sizeResult(int pixels, String stitches, String size) {
-    return '$pixels px per punto\n$stitches punti\n$size a lavoro finito';
+  String sizeResult(String stitches, String size, String pixels) {
+    return '$stitches punti\n$size a lavoro finito\n$pixels px della foto per punto';
   }
 
   @override
@@ -1151,7 +1140,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpCompareText =>
-      'Scegli una versione dall’elenco sopra l’immagine. Su uno schermo largo ne vedi due affiancate; sul telefono tieni premuto il pulsante sotto l’immagine per vedere l’altra.\n\nPoi scegli quanti pixel della foto diventano un punto. Quadretti più grandi danno uno schema più piccolo e con meno dettaglio. Il calcolo delle misure lo trova dalla tua tela e dalla misura che vuoi.\n\n• Mediana dà a ogni punto il colore più vicino a tutto il suo quadretto. Di solito è la scelta migliore.\n• Più frequente gli dà il colore che copre più parte del quadretto.\n\nPremi Crea lo schema per continuare.';
+      'Scegli una versione dall’elenco sopra l’immagine. Su uno schermo largo ne vedi due affiancate; sul telefono tieni premuto il pulsante sotto l’immagine per vedere l’altra.\n\nPoi scegli quanti pixel della foto diventano un punto. Quadretti più grandi danno uno schema più piccolo e con meno dettaglio. Oppure premi il righello per scegliere la misura finita: quanti punti vuoi, o quanto deve essere largo o alto sulla tua tela.\n\n• Mediana dà a ogni punto il colore più vicino a tutto il suo quadretto. Di solito è la scelta migliore.\n• Più frequente gli dà il colore che copre più parte del quadretto.\n\nPremi Crea lo schema per continuare.';
 
   @override
   String get helpEditText =>
@@ -1326,4 +1315,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get colorStrength => 'Intensità dei colori';
+
+  @override
+  String get widthInStitches => 'Larghezza in punti';
+
+  @override
+  String get heightInStitches => 'Altezza in punti';
+
+  @override
+  String largestSize(String size) {
+    return 'Questa foto può avere al massimo $size punti, uno per pixel.';
+  }
+
+  @override
+  String get tooManyStitches => 'Sono troppi punti per uno schema.';
 }

@@ -261,12 +261,12 @@ class EditTools extends ChangeNotifier {
 
   /// Gives the marked squares more suitable colours.
   bool addDetail() {
-    final squareSize = _image!.pattern!.squareSize;
+    final grid = _session.gridOf(_image!.pattern!);
     final brand = _restriction;
     final changed = _edit(
       (editor) => editor.addDetail(
         _session.photo,
-        squareSize,
+        grid,
         marked,
         detailColors,
         threads: brand == null ? null : ThreadList.of(brand),
@@ -291,14 +291,10 @@ class EditTools extends ChangeNotifier {
   /// The photo's colours in one square, the most common first.
   List<StitchColor> photoColors(int cell) {
     final photo = _session.photo;
-    final size = _image!.pattern!.squareSize;
-    final (left, top) = (
-      cell % pattern.width * size,
-      cell ~/ pattern.width * size,
-    );
+    final square = _session.gridOf(_image!.pattern!).pixelsOf(cell);
     final counts = <Rgb, int>{};
-    for (var y = top; y < top + size; y++) {
-      for (var x = left; x < left + size; x++) {
+    for (var y = square.top; y < square.bottom; y++) {
+      for (var x = square.left; x < square.right; x++) {
         counts.update(
           photo[y * photo.width + x],
           (n) => n + 1,

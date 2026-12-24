@@ -7,6 +7,7 @@ import 'pattern.dart';
 import 'rgb.dart';
 import 'rgb_image.dart';
 import 'square.dart';
+import 'square_grid.dart';
 import 'threads.dart';
 
 /// One step that can be undone: the squares it touched, and their contents
@@ -127,24 +128,24 @@ class PatternEditor {
   /// [colorCount] colours. A square keeps its colour if that suits it better.
   bool addDetail(
     RgbImage photo,
-    int squareSize,
+    SquareGrid grid,
     Iterable<int> cells,
     int colorCount, {
     ThreadList? threads,
   }) {
-    if (photo.width ~/ squareSize != pattern.width ||
-        photo.height ~/ squareSize != pattern.height) {
+    if (grid.columns != pattern.width ||
+        grid.rows != pattern.height ||
+        grid.coveredWidth > photo.width ||
+        grid.coveredHeight > photo.height) {
       throw ArgumentError('The photo does not belong to this pattern');
     }
     final marked = cells.toSet();
     if (marked.isEmpty) return false;
-    int start(int cell) =>
-        (cell ~/ pattern.width * photo.width + cell % pattern.width) *
-        squareSize;
     Iterable<Rgb> pixels(int cell) sync* {
-      for (var j = 0; j < squareSize; j++) {
-        for (var i = 0; i < squareSize; i++) {
-          yield photo[start(cell) + j * photo.width + i];
+      final square = grid.pixelsOf(cell);
+      for (var y = square.top; y < square.bottom; y++) {
+        for (var x = square.left; x < square.right; x++) {
+          yield photo[y * photo.width + x];
         }
       }
     }
@@ -161,8 +162,9 @@ class PatternEditor {
 
     final result = <int, StitchColor>{};
     for (final cell in marked) {
+      final square = grid.pixelsOf(cell);
       int distance(Rgb color, int limit) =>
-          squareDistance(photo, start(cell), squareSize, color, limit);
+          squareDistance(photo, square, color, limit);
       late Rgb best;
       var smallest = 1 << 30;
       for (final i in {for (final p in pixels(cell)) nearest.indexOf(p)}) {

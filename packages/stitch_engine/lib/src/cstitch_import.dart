@@ -7,6 +7,7 @@ import 'pattern_editor.dart';
 import 'rgb.dart';
 import 'rgb_image.dart';
 import 'square.dart';
+import 'square_grid.dart';
 import 'symbols.dart';
 import 'threads.dart';
 
@@ -41,7 +42,7 @@ RebuiltPattern rebuildCstitchPattern(
   final pattern = squareImage(
     photo,
     matchColors(photo, colors, onProgress: (p) => onProgress?.call(p / 2)),
-    squareVersion.squareSize,
+    SquareGrid.whole(photo.width, photo.height, squareVersion.squareSize),
     method: squareVersion.useMedian
         ? SquareMethod.median
         : SquareMethod.mostCommon,

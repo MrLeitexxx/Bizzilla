@@ -1,17 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
 import '../l10n/texts.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
 import '../widgets/fabric_picker.dart';
 
-/// Works out the square size for the fabric and finished size that the user
-/// wants. Returns null if they cancel.
-Future<int?> showSizeCalculator(BuildContext context, ProjectSession session) =>
-    showDialog<int>(context: context, builder: (_) => _SizeCalculator(session));
+/// Lets the user choose how large the finished work will be, in stitches or on
+/// their fabric. Returns null if they cancel.
+Future<StitchedSize?> showSizeCalculator(
+  BuildContext context,
+  ProjectSession session,
+) => showDialog<StitchedSize>(
+  context: context,
+  builder: (_) => _SizeCalculator(session),
+);
 
 class _SizeCalculator extends StatefulWidget {
   const _SizeCalculator(this.session);
@@ -24,38 +29,44 @@ class _SizeCalculator extends StatefulWidget {
 
 class _SizeCalculatorState extends State<_SizeCalculator> {
   late Fabric _fabric = Fabric.load(widget.session.storage);
-  late int _squareSize = widget.session.squareSize;
+  late StitchedSize _size = widget.session.stitchedSize.isPossible
+      ? widget.session.stitchedSize
+      : StitchedSize.withWidth(_photoWidth, _photoHeight, _photoWidth);
+  final _columns = TextEditingController();
+  final _rows = TextEditingController();
   final _width = TextEditingController();
   final _height = TextEditingController();
   bool _fabricIsValid = true;
 
+  /// Whether the user asked for more than the photo has.
+  bool _isTooLarge = false;
+
   int get _photoWidth => widget.session.photo.width;
   int get _photoHeight => widget.session.photo.height;
-  StitchedSize get _size =>
-      StitchedSize.of(_photoWidth, _photoHeight, _squareSize);
 
   @override
   void initState() {
     super.initState();
-    _showLengths();
+    _showSize();
   }
 
   @override
   void dispose() {
-    _width.dispose();
-    _height.dispose();
+    for (final field in [_columns, _rows, _width, _height]) {
+      field.dispose();
+    }
     super.dispose();
   }
 
-  /// Fills in the finished size, except in the field that is being typed in.
-  void _showLengths({TextEditingController? except}) {
-    for (final (field, stitches) in [
-      (_width, _size.width),
-      (_height, _size.height),
+  /// Fills in every field, except the one that is being typed in.
+  void _showSize({TextEditingController? except}) {
+    for (final (field, value) in [
+      (_columns, '${_size.width}'),
+      (_rows, '${_size.height}'),
+      (_width, formatNumber(_fabric.lengthOf(_size.width))),
+      (_height, formatNumber(_fabric.lengthOf(_size.height))),
     ]) {
-      if (field != except) {
-        field.text = formatNumber(_fabric.lengthOf(stitches));
-      }
+      if (field != except) field.text = value;
     }
   }
 
@@ -63,38 +74,76 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
     _fabricIsValid = fabric != null;
     if (fabric == null) return;
     _fabric = fabric;
-    _showLengths();
+    _showSize();
   });
 
-  void _setLength(TextEditingController field, int pixels) {
-    final length = parseNumber(field.text);
-    if (length == null || length <= 0) return;
+  void _setStitches(
+    TextEditingController field,
+    int? stitches, {
+    required bool isWidth,
+  }) {
+    if (stitches == null || stitches < 1) return;
     setState(() {
-      _squareSize = _fabric.squareSizeFor(length, pixels);
-      _showLengths(except: field);
+      _isTooLarge = stitches > (isWidth ? _photoWidth : _photoHeight);
+      _size = isWidth
+          ? StitchedSize.withWidth(_photoWidth, _photoHeight, stitches)
+          : StitchedSize.withHeight(_photoWidth, _photoHeight, stitches);
+      _showSize(except: field);
     });
+  }
+
+  void _setLength(TextEditingController field, {required bool isWidth}) {
+    final length = parseNumber(field.text);
+    if (length == null || length <= 0 || length > 1e6) return;
+    _setStitches(field, _fabric.stitchesFor(length), isWidth: isWidth);
   }
 
   void _accept() {
     unawaited(_fabric.save(widget.session.storage));
-    Navigator.pop(context, _squareSize);
+    Navigator.pop(context, _size);
   }
 
-  Widget _lengthField(TextEditingController field, String label, int pixels) =>
-      Expanded(
-        child: TextField(
-          controller: field,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: label,
-            suffixText: _fabric.unit.symbol,
-          ),
-          onChanged: (_) => _setLength(field, pixels),
-        ),
-      );
+  Widget _stitchField(
+    TextEditingController field,
+    String label, {
+    required bool isWidth,
+  }) => Expanded(
+    child: TextField(
+      controller: field,
+      keyboardType: TextInputType.number,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(5),
+      ],
+      decoration: InputDecoration(labelText: label),
+      onChanged: (text) =>
+          _setStitches(field, int.tryParse(text), isWidth: isWidth),
+    ),
+  );
+
+  Widget _lengthField(
+    TextEditingController field,
+    String label, {
+    required bool isWidth,
+  }) => Expanded(
+    child: TextField(
+      controller: field,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(
+        labelText: label,
+        suffixText: _fabric.unit.symbol,
+      ),
+      onChanged: (_) => _setLength(field, isWidth: isWidth),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
+    final problem = !_size.isPossible
+        ? texts.tooManyStitches
+        : _isTooLarge
+        ? texts.largestSize('$_photoWidth × $_photoHeight')
+        : null;
     return AlertDialog(
       title: Text(texts.sizeCalculator),
       scrollable: true,
@@ -105,29 +154,32 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            Row(
+              spacing: 12,
+              children: [
+                _stitchField(_columns, texts.widthInStitches, isWidth: true),
+                _stitchField(_rows, texts.heightInStitches, isWidth: false),
+              ],
+            ),
             FabricPicker(_fabric, onChanged: _setFabric),
             Row(
               spacing: 12,
               children: [
-                _lengthField(_width, texts.width, _photoWidth),
-                _lengthField(_height, texts.height, _photoHeight),
+                _lengthField(_width, texts.width, isWidth: true),
+                _lengthField(_height, texts.height, isWidth: false),
               ],
             ),
-            Slider(
-              value: _squareSize.toDouble(),
-              min: 1,
-              max: maxSquareSize.toDouble(),
-              divisions: maxSquareSize - 1,
-              label: '$_squareSize px',
-              semanticFormatterCallback: (value) =>
-                  texts.pixelsPerStitchSpoken(value.round()),
-              onChanged: (value) => setState(() {
-                _squareSize = value.round();
-                _showLengths();
-              }),
-            ),
+            if (problem != null)
+              Text(
+                problem,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             Text(
-              texts.sizeResult(_squareSize, '$_size', _fabric.describe(_size)),
+              texts.sizeResult(
+                '$_size',
+                _fabric.describe(_size),
+                formatNumber(_photoWidth / _size.width),
+              ),
             ),
           ],
         ),
@@ -138,7 +190,7 @@ class _SizeCalculatorState extends State<_SizeCalculator> {
           child: Text(texts.cancel),
         ),
         FilledButton(
-          onPressed: _fabricIsValid ? _accept : null,
+          onPressed: _fabricIsValid && _size.isPossible ? _accept : null,
           child: Text(texts.useThisSize),
         ),
       ],

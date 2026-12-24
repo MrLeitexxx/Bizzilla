@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:bizzilla_format/bizzilla_format.dart' hide Fabric;
@@ -112,7 +113,13 @@ class ProjectSession extends ChangeNotifier {
         0,
         ColorChoice.maxCount,
       );
-    if (right.pattern case final pattern?) squareSize = pattern.squareSize;
+    if (right.pattern case final pattern?) {
+      squareSize = pattern.squareSize;
+      if (pattern.exact) {
+        final StitchPattern(:width, :height) = pattern.editor.pattern;
+        exactSize = StitchedSize(width, height);
+      }
+    }
     if (hasChanges) _scheduleCopy();
   }
 
@@ -219,7 +226,36 @@ class ProjectSession extends ChangeNotifier {
   // What the compare screen shows.
   ProjectImage left = ProjectImage.photo;
   ProjectImage right = ProjectImage.photo;
-  int squareSize = 6;
+
+  /// How many pixels of the photo each stitch is wide. Setting it ends
+  /// [exactSize].
+  int get squareSize => _squareSize;
+  set squareSize(int value) {
+    _squareSize = value;
+    _exactSize = null;
+  }
+
+  int _squareSize = 6;
+
+  /// The size that the user asked for, whatever number of pixels that takes, or
+  /// null to use [squareSize].
+  StitchedSize? get exactSize => _exactSize;
+  set exactSize(StitchedSize? value) {
+    _exactSize = value;
+    if (value == null) return;
+    // Rounded down, so that these squares are never outside the photo.
+    _squareSize = min(
+      photo.width ~/ value.width,
+      photo.height ~/ value.height,
+    ).clamp(1, maxSquareSize);
+  }
+
+  StitchedSize? _exactSize;
+
+  /// The size of the next pattern.
+  StitchedSize get stitchedSize =>
+      _exactSize ?? StitchedSize.of(photo.width, photo.height, _squareSize);
+
   SquareRule squareRule = SquareRule.median;
 
   bool _editSeen = false;
@@ -247,6 +283,14 @@ class ProjectSession extends ChangeNotifier {
     tools.dispose();
     patternTools.dispose();
     super.dispose();
+  }
+
+  /// Which pixels of the photo each stitch of [pattern] was made from.
+  SquareGrid gridOf(SquaredPattern pattern) {
+    final StitchPattern(:width, :height) = pattern.editor.pattern;
+    return pattern.exact
+        ? SquareGrid.exact(photo.width, photo.height, width, height)
+        : SquareGrid.whole(photo.width, photo.height, pattern.squareSize);
   }
 
   Rgb photoColorAt(ui.Offset point) =>
@@ -411,6 +455,8 @@ class ProjectSession extends ChangeNotifier {
     OnProgress? onProgress,
     Canceller? canceller,
   }) async {
+    final squareSize = this.squareSize;
+    final exact = exactSize;
     final (pattern, matched) = await runInBackground(
       _squaring(
         photo,
@@ -418,7 +464,14 @@ class ProjectSession extends ChangeNotifier {
         version.matching,
         _matched[version.id],
         version.threadBrand,
-        squareSize,
+        exact == null
+            ? SquareGrid.whole(photo.width, photo.height, squareSize)
+            : SquareGrid.exact(
+                photo.width,
+                photo.height,
+                exact.width,
+                exact.height,
+              ),
         squareRule,
       ),
       onProgress: onProgress,
@@ -428,6 +481,7 @@ class ProjectSession extends ChangeNotifier {
     final squared = SquaredPattern(
       number: nextNumber(version.patterns.map((p) => p.number)),
       squareSize: squareSize,
+      exact: exact != null,
       rule: squareRule,
       editor: PatternEditor(pattern),
     );
@@ -690,7 +744,7 @@ Project Function(OnProgress) _import(
   ColorMatching matching,
   MatchedImage? known,
   ThreadBrand? brand,
-  int squareSize,
+  SquareGrid grid,
   SquareRule rule,
 ) => (progress) {
   final matched =
@@ -704,7 +758,7 @@ Project Function(OnProgress) _import(
   final pattern = squareImage(
     photo,
     matched,
-    squareSize,
+    grid,
     method: switch (rule) {
       SquareRule.median => SquareMethod.median,
       SquareRule.mostCommon => SquareMethod.mostCommon,

@@ -64,11 +64,19 @@ String _measure(int width, int height) {
     () => matchColors(photo, ThreadList.dmc.colors),
   );
   for (final size in [2, 10, 50]) {
-    time('square $size', () => squareImage(photo, all, size));
+    time(
+      'square $size',
+      () => squareImage(photo, all, SquareGrid.whole(width, height, size)),
+    );
   }
   time(
     'square 10 most common',
-    () => squareImage(photo, all, 10, method: SquareMethod.mostCommon),
+    () => squareImage(
+      photo,
+      all,
+      SquareGrid.whole(width, height, 10),
+      method: SquareMethod.mostCommon,
+    ),
   );
   return '$out';
 }

@@ -9,6 +9,7 @@ import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/project/stitched_size.dart';
 import 'package:bizzilla/project/storage.dart';
 import 'package:bizzilla/saving/safe_file.dart';
+import 'package:bizzilla_format/bizzilla_format.dart' show BizzillaFile;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -204,6 +205,33 @@ void main() {
     expect(Storage(storage.folder).get<String>('unit'), isNull);
   });
 
+  test('a pattern can have any size', () async {
+    final storage = temporaryStorage();
+    final session = await testSession(storage: storage);
+    session.choice.count = 5;
+    await session.createColors();
+    session.exactSize = StitchedSize.withWidth(120, 80, 50);
+    await session.createPattern(session.project.versions.single);
+    expect(session.right.label, '1.1: 50 × 33 stitches');
+
+    final file = BizzillaFile.decode((await session.encode()).bytes);
+    final saved = file.colorVersions.single.squareVersions.single;
+    // Version 1.0 uses this, so it must stay inside the photo.
+    expect((saved.squareSize, saved.exact), (2, true));
+    final opened = await ProjectSession.fromProject(
+      file.encode(),
+      'cat',
+      storage,
+    );
+    expect('${opened.exactSize}', '50 × 33');
+    opened.tools.start();
+    expect(opened.tools.photoColors(50 * 33 - 1), isNotEmpty);
+    opened.tools.mark([0, 50 * 33 - 1]);
+    opened.tools.addDetail();
+    opened.squareSize = 4;
+    expect('${opened.stitchedSize}', '30 × 20');
+  });
+
   test('projects on phones get their own names', () async {
     final storage = temporaryStorage(ownsProjects: true);
     final first = await storage.newProjectPath('My: cat?');
@@ -219,13 +247,16 @@ void main() {
     expect(titleOf(r'C:\photos.old\cat'), 'cat');
   });
 
-  test('finds the square size for a finished size', () {
+  test('finds the stitches for a finished size', () {
     const fabric = Fabric(LengthUnit.inch, 14);
-    // 1400 pixels at 10 pixels per stitch are 140 stitches, or 10 inches.
-    expect(fabric.squareSizeFor(10, 1400), 10);
-    expect(fabric.squareSizeFor(1000, 1400), 1);
-    // 49 and 50 both give 28 stitches. The smaller one wastes less.
-    expect(fabric.squareSizeFor(0.1, 1400), 49);
+    expect(fabric.stitchesFor(10), 140);
+    expect(fabric.stitchesFor(0.01), 1);
+    String wide(int width) => '${StitchedSize.withWidth(800, 533, width)}';
+    expect(wide(120), '120 × 80');
+    // No more stitches than pixels.
+    expect(wide(9999), '800 × 533');
+    expect(wide(1), '1 × 1');
+    expect('${StitchedSize.withHeight(800, 533, 80)}', '120 × 80');
     expect(fabric.describe(StitchedSize.of(1400, 703, 10)), '10 × 5 in');
   });
 

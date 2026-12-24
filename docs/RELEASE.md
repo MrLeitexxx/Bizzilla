@@ -4,8 +4,10 @@
 
 1. Raise the version in `apps/bizzilla/pubspec.yaml`, for example `1.0.1+4`. The number after `+` must go up every time, or Android refuses the update.
 2. Run the checks in the [README](../README.md#building).
-3. If the help changed, run `python tool/build_help.py`, and update the website.
+3. If the help changed, run `python tool/build_help.py`.
 4. Run `pwsh tool/release.ps1`. Add `-Only Windows` or `-Only Android` to build one of them.
+5. Publish a GitHub release with the tag `v<version>`, containing the installer and the APK.
+6. Put the new version in the download links in `website/index.html`, and copy `website/` to [Bizzilla-site](https://github.com/MrLeitexxx/Bizzilla-site).
 
 The files appear in `build/release/`:
 
@@ -35,7 +37,7 @@ Fingerprint (SHA-1), which is not secret:
 - [x] Back up the two key files.
 - [x] Register its fingerprint with Google ([GOOGLE_SETUP.md](GOOGLE_SETUP.md#for-the-first-release)). Without it, backup fails in the released Android app.
 - [x] Put the code in [Bizzilla](https://github.com/MrLeitexxx/Bizzilla).
-- [ ] Make that repository public before sharing the app. The licence requires that users can get the source.
+- [x] Make that repository public before sharing the app. The licence requires that users can get the source.
 - [x] Put the contents of `website/` in [Bizzilla-site](https://github.com/MrLeitexxx/Bizzilla-site), and turn on GitHub Pages there (**Settings → Pages → Deploy from a branch → main**). The address becomes https://mrleitexxx.github.io/Bizzilla-site/
 - [x] About links to the website, privacy policy and source code. The licence requires that people can get the source.
 - [x] In the Google console, fill in the home page (https://mrleitexxx.github.io/Bizzilla-site/) and privacy policy (https://mrleitexxx.github.io/Bizzilla-site/privacy.html), and publish the app. Until then only test users can sign in.

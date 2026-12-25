@@ -11,6 +11,7 @@ import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
+import 'outlines_screen.dart';
 import 'size_calculator.dart';
 
 /// Stage 2: compare versions side by side, and turn one into a pattern.
@@ -294,23 +295,11 @@ class _VersionView extends StatelessWidget {
         position: position,
         label: shown.label,
         paintOver: switch ((grid, DetailPainter.ofImage(shown))) {
-          (final grid?, final details?) => (canvas, visible, scale) {
-            final (width, height) = (grid.stitchWidth, grid.stitchHeight);
-            canvas
-              ..save()
-              ..scale(width, height);
-            details.paint(
-              canvas,
-              Rect.fromLTRB(
-                visible.left / width,
-                visible.top / height,
-                visible.right / width,
-                visible.bottom / height,
-              ),
-              scale * width,
-            );
-            canvas.restore();
-          },
+          (final grid?, final details?) => (
+            canvas,
+            visible,
+            scale,
+          ) => details.paintOnPhoto(canvas, visible, scale, grid),
           _ => null,
         },
       );
@@ -457,7 +446,22 @@ class _PatternBar extends StatelessWidget {
               ..squareRule = selected.single
               ..refresh(),
           ),
-          FilledButton(onPressed: next, child: Text(texts.makePattern)),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              // First, so that it's on screen on a phone held sideways.
+              FilledButton(onPressed: next, child: Text(texts.makePattern)),
+              OutlinedButton(
+                onPressed: next == null
+                    ? null
+                    : () =>
+                          showOutlinesScreen(context, session, source.colors!),
+                child: Text(texts.outlinesAndEdgesMenu),
+              ),
+            ],
+          ),
         ],
       ),
     );

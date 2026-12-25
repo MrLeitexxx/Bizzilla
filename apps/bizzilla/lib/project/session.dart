@@ -48,7 +48,8 @@ class ProjectImage {
         pattern.id,
         '${version.number}.${pattern.number}: '
         '${texts.sizeInStitches('${pattern.editor.pattern.width} × '
-        '${pattern.editor.pattern.height}')}',
+        '${pattern.editor.pattern.height}')}'
+        '${_describeDetails(pattern.details)}',
         version,
         pattern,
       );
@@ -84,6 +85,11 @@ class ProjectImage {
     (_, null) => texts.colorCount(v.colors.length),
     (_, final brand?) => texts.brandColorCount(v.colors.length, brand),
   };
+
+  static String _describeDetails(PhotoDetails details) => [
+    if (details.outlines > 0) ', ${texts.withOutlines}',
+    if (details.edges > 0) ', ${texts.withEdges}',
+  ].join();
 
   @override
   bool operator ==(Object other) => other is ProjectImage && other.id == id;
@@ -506,14 +512,37 @@ class ProjectSession extends ChangeNotifier {
     _changed();
   }
 
+  /// Which pixels of the photo each stitch of the next pattern is made from.
+  SquareGrid get nextGrid => switch (exactSize) {
+    null => SquareGrid.whole(photo.width, photo.height, squareSize),
+    final exact => SquareGrid.exact(
+      photo.width,
+      photo.height,
+      exact.width,
+      exact.height,
+    ),
+  };
+
   /// Turns [version] into a pattern with the chosen square size.
   Future<void> createPattern(
     PhotoColors version, {
     OnProgress? onProgress,
     Canceller? canceller,
   }) async {
-    final squareSize = this.squareSize;
-    final exact = exactSize;
+    final pattern = await squaresOf(
+      version,
+      onProgress: onProgress,
+      canceller: canceller,
+    );
+    addPattern(version, pattern);
+  }
+
+  /// The stitches of the next pattern, without adding it to the project.
+  Future<StitchPattern> squaresOf(
+    PhotoColors version, {
+    OnProgress? onProgress,
+    Canceller? canceller,
+  }) async {
     final (pattern, matched) = await runInBackground(
       _squaring(
         photo,
@@ -521,26 +550,49 @@ class ProjectSession extends ChangeNotifier {
         version.matching,
         _matched[version.id],
         version.threadBrand,
-        exact == null
-            ? SquareGrid.whole(photo.width, photo.height, squareSize)
-            : SquareGrid.exact(
-                photo.width,
-                photo.height,
-                exact.width,
-                exact.height,
-              ),
+        nextGrid,
         squareRule,
       ),
       onProgress: onProgress,
       canceller: canceller,
     );
     _remember(version.id, matched);
+    return pattern;
+  }
+
+  /// Adds [details] of the photo to [plain], which comes from [squaresOf].
+  Future<StitchPattern> detailed(
+    PhotoColors version,
+    StitchPattern plain,
+    PhotoDetails details, {
+    Canceller? canceller,
+  }) => runInBackground(
+    _detailing(
+      plain,
+      photo,
+      nextGrid,
+      version.colors,
+      details,
+      version.matching,
+      squareRule,
+      version.threadBrand,
+    ),
+    canceller: canceller,
+  );
+
+  /// Adds [pattern], which comes from [squaresOf] or [detailed].
+  void addPattern(
+    PhotoColors version,
+    StitchPattern pattern, [
+    PhotoDetails details = const PhotoDetails(),
+  ]) {
     final squared = SquaredPattern(
       number: nextNumber(version.patterns.map((p) => p.number)),
       squareSize: squareSize,
-      exact: exact != null,
+      exact: exactSize != null,
       rule: squareRule,
       editor: PatternEditor(pattern),
+      extra: SquaredPattern.describe(details),
     );
     version.patterns.add(squared);
     right = ProjectImage.pattern(version, squared);
@@ -674,7 +726,10 @@ class ProjectSession extends ChangeNotifier {
       return pictureFromRgba(
         chart.width,
         chart.height,
-        toRgba(chart.cells.length, (i) => colors[chart.cells[i]]),
+        toRgba(
+          chart.cells.length,
+          (i) => colors[_behind(chart.partStitches[i]) ?? chart.cells[i]],
+        ),
       );
     }
     if (image.pattern case final pattern?) {
@@ -697,6 +752,16 @@ class EncodedProject {
   final int _changes;
 }
 
+/// The colour to put behind part stitches that cover their whole square, so
+/// that no fabric shows between them. Null for any others.
+int? _behind(Quarters? quarters) {
+  if (quarters == null || quarters.colors.contains(0)) return null;
+  final stitches = quarters.stitches;
+  return stitches
+      .firstWhere((stitch) => stitch.isLarge, orElse: () => stitches.first)
+      .color;
+}
+
 /// One pixel for each stitch. The ones in [changes] get another colour.
 Future<ui.Image> pictureOfStitches(
   StitchPattern pattern, [
@@ -706,8 +771,11 @@ Future<ui.Image> pictureOfStitches(
   pattern.height,
   toRgba(
     pattern.cells.length,
-    (i) =>
+    (i) => switch (_behind(pattern.partStitches[i])) {
+      final color? => pattern.palette[color - 1].color,
+      null =>
         (changes[i] ?? pattern.colorOf(i))?.color ?? const Rgb(255, 255, 255),
+    },
   ),
 );
 
@@ -822,12 +890,35 @@ Project Function(OnProgress) _import(
     photo,
     matched,
     grid,
-    method: switch (rule) {
-      SquareRule.median => SquareMethod.median,
-      SquareRule.mostCommon => SquareMethod.mostCommon,
-    },
+    method: _methodOf(rule),
     brand: brand,
     onProgress: (p) => progress(0.5 + p / 2),
   );
   return (pattern, matched);
 };
+
+SquareMethod _methodOf(SquareRule rule) => switch (rule) {
+  SquareRule.median => SquareMethod.median,
+  SquareRule.mostCommon => SquareMethod.mostCommon,
+};
+
+StitchPattern Function(OnProgress) _detailing(
+  StitchPattern plain,
+  RgbImage photo,
+  SquareGrid grid,
+  List<Rgb> colors,
+  PhotoDetails details,
+  ColorMatching matching,
+  SquareRule rule,
+  ThreadBrand? brand,
+) =>
+    (_) => addPhotoDetails(
+      plain,
+      photo,
+      grid,
+      colors,
+      details,
+      matching: matching,
+      method: _methodOf(rule),
+      brand: brand,
+    );

@@ -22,6 +22,7 @@ export 'src/letters.dart';
 export 'src/match_colors.dart' show MatchedImage, OnProgress, matchColors;
 export 'src/pattern.dart';
 export 'src/pattern_editor.dart';
+export 'src/photo_details.dart';
 export 'src/piece.dart';
 export 'src/rare_colors.dart';
 export 'src/rgb.dart';

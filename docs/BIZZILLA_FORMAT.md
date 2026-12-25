@@ -134,6 +134,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `squareVersions` | The square versions made from this colour version |
 | `squareSize` | Width of one stitch, in pixels of the photo. Rounded down if `exact` |
 | `exact` | Since 1.1, and missing if false. True if the stitches divide the whole photo evenly. Column *x* then starts at pixel *x* × photo width ÷ columns, rounded down, and rows work the same way. If false, pixels that don’t fill a whole square at the right and bottom are left out |
+| `photoDetails` | Since 1.3, and missing if there were none. Which details of the photo were added when the pattern was made: `outlines` (backstitches) and `edges` (part stitches), each 0 for none, or 1 to 5 for how many. Only for information: the stitches themselves are in the chart |
 | `rule` | `median` or `mostCommon` |
 | `chart` | ID of the chart that holds the user's edits |
 | `patterns` | The patterns with symbols made from that chart, each with its own `number` and the ID of its `chart` |

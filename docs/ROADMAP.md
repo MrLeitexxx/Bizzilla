@@ -87,6 +87,17 @@ Asked for and released on 25 December 2026, because many symbols were another on
 - ☑ A test compares every two shapes, turned in steps of 15° and mirrored
 - ☑ Existing patterns, and those from Cstitch, keep their symbols, in case someone is already stitching. Versions 1.0 and 1.1 open new patterns, but show other symbols for the ones they don't know
 
+## Phase 15: outlines and edges from the photo
+
+◐ On the branch `outlines-and-edges`, to be tried before deciding whether to release it.
+
+A button in the Compare step shows the next pattern with details that full stitches can't show. Each has a switch and a slider from fewer to more, and the result can be compared with the photo and with full stitches only. Patterns made without that button stay as they were.
+
+- Thin dark lines become backstitch. They are taken out of the photo before the squares get their colours, so that they aren't stitched twice. It works best for drawings, cartoons and logos, with squares of 7 pixels or more. Lines wider than about half a square stay full stitches.
+- Squares on a slanted edge become a three-quarter and a quarter stitch, if that is clearly better and both colours go on beside the square.
+- Half stitches are left out, because nothing in a photo shows where someone would want them. So are outlines that aren't in the photo.
+- Steps: ☑ calculations with tests, ☑ screen, ☑ help in the app, ☐ try it with real pictures, ☐ website
+
 ## Not planned yet
 
 - Mark which threads you own

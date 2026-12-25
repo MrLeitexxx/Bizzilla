@@ -285,6 +285,24 @@ class SquaredPattern {
   Chart? saved;
   final List<FinishedPattern> patterns;
   final Map<String, Object?> extra;
+
+  /// Which details of the photo were added when it was made.
+  PhotoDetails get details => switch (extra[_details]) {
+    {'outlines': final int outlines, 'edges': final int edges} => PhotoDetails(
+      outlines: outlines,
+      edges: edges,
+    ),
+    _ => const PhotoDetails(),
+  };
+
+  /// Older versions don't know this field, and keep it.
+  static const _details = 'photoDetails';
+
+  /// For [extra].
+  static Map<String, Object?> describe(PhotoDetails details) => {
+    if (!details.isNone)
+      _details: {'outlines': details.outlines, 'edges': details.edges},
+  };
 }
 
 /// A pattern with symbols, ready to stitch. It stays as it is when the

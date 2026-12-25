@@ -1993,7 +1993,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpCompareText.
   ///
   /// In en, this message translates to:
-  /// **'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.'**
+  /// **'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.\n\nOr press Outlines and edges first, to find details that full stitches can’t show. Thin dark lines become backstitch, which works best for drawings, cartoons and logos. Slanted edges become smoother with three-quarter and quarter stitches. Turn each on or off, or ask for fewer or more, and hold the buttons on the picture to compare with the photo or with full stitches only.'**
   String get helpCompareText;
 
   /// No description provided for @helpEditText.
@@ -2319,6 +2319,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is too many stitches for one pattern.'**
   String get tooManyStitches;
+
+  /// No description provided for @outlinesAndEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlines and edges'**
+  String get outlinesAndEdges;
+
+  /// No description provided for @outlinesAndEdgesMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlines and edges…'**
+  String get outlinesAndEdgesMenu;
+
+  /// No description provided for @withOutlines.
+  ///
+  /// In en, this message translates to:
+  /// **'outlines'**
+  String get withOutlines;
+
+  /// No description provided for @withEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'smooth edges'**
+  String get withEdges;
+
+  /// No description provided for @findOutlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlines in backstitch'**
+  String get findOutlines;
+
+  /// No description provided for @findOutlinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Thin dark lines become backstitch. Best for drawings, cartoons and logos.'**
+  String get findOutlinesHint;
+
+  /// No description provided for @smoothEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoother slanted edges'**
+  String get smoothEdges;
+
+  /// No description provided for @smoothEdgesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses three-quarter and quarter stitches. Some apps, such as Pattern Keeper, only track full stitches.'**
+  String get smoothEdgesHint;
+
+  /// No description provided for @fewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer'**
+  String get fewer;
+
+  /// No description provided for @strengthOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{strength} of {strongest}'**
+  String strengthOf(int strength, int strongest);
+
+  /// No description provided for @withoutDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Without'**
+  String get withoutDetails;
+
+  /// No description provided for @detailsExplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds details in the photo that full stitches can’t show. Turn each on or off to see the difference. You can still change everything by hand later.'**
+  String get detailsExplained;
+
+  /// No description provided for @detailsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{lines, plural, =0{No backstitches} =1{1 backstitch} other{{lines} backstitches}}, {squares, plural, =0{no divided squares} =1{1 divided square} other{{squares} divided squares}}'**
+  String detailsFound(int lines, int squares);
+
+  /// No description provided for @fewPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'With this few pixels per stitch, not much can be found. Larger squares work better.'**
+  String get fewPixels;
+
+  /// No description provided for @tooFewPixels.
+  ///
+  /// In en, this message translates to:
+  /// **'There are too few pixels per stitch to find anything. Go back and choose larger squares.'**
+  String get tooFewPixels;
 
   /// No description provided for @removeConfetti.
   ///

@@ -1136,7 +1136,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpCompareText =>
-      'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.';
+      'Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.\n\nOr press Outlines and edges first, to find details that full stitches can’t show. Thin dark lines become backstitch, which works best for drawings, cartoons and logos. Slanted edges become smoother with three-quarter and quarter stitches. Turn each on or off, or ask for fewer or more, and hold the buttons on the picture to compare with the photo or with full stitches only.';
 
   @override
   String get helpEditText =>
@@ -1325,6 +1325,74 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tooManyStitches => 'This is too many stitches for one pattern.';
+
+  @override
+  String get outlinesAndEdges => 'Outlines and edges';
+
+  @override
+  String get outlinesAndEdgesMenu => 'Outlines and edges…';
+
+  @override
+  String get withOutlines => 'outlines';
+
+  @override
+  String get withEdges => 'smooth edges';
+
+  @override
+  String get findOutlines => 'Outlines in backstitch';
+
+  @override
+  String get findOutlinesHint =>
+      'Thin dark lines become backstitch. Best for drawings, cartoons and logos.';
+
+  @override
+  String get smoothEdges => 'Smoother slanted edges';
+
+  @override
+  String get smoothEdgesHint =>
+      'Uses three-quarter and quarter stitches. Some apps, such as Pattern Keeper, only track full stitches.';
+
+  @override
+  String get fewer => 'Fewer';
+
+  @override
+  String strengthOf(int strength, int strongest) {
+    return '$strength of $strongest';
+  }
+
+  @override
+  String get withoutDetails => 'Without';
+
+  @override
+  String get detailsExplained =>
+      'Finds details in the photo that full stitches can’t show. Turn each on or off to see the difference. You can still change everything by hand later.';
+
+  @override
+  String detailsFound(int lines, int squares) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines backstitches',
+      one: '1 backstitch',
+      zero: 'No backstitches',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      squares,
+      locale: localeName,
+      other: '$squares divided squares',
+      one: '1 divided square',
+      zero: 'no divided squares',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get fewPixels =>
+      'With this few pixels per stitch, not much can be found. Larger squares work better.';
+
+  @override
+  String get tooFewPixels =>
+      'There are too few pixels per stitch to find anything. Go back and choose larger squares.';
 
   @override
   String get removeConfetti => 'Remove single stitches';

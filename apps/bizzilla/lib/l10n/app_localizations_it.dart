@@ -31,7 +31,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get open => 'Apri';
 
   @override
-  String get more => 'Altro';
+  String get more => 'Di più';
 
   @override
   String get clear => 'Svuota';
@@ -1140,7 +1140,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpCompareText =>
-      'Scegli una versione dall’elenco sopra l’immagine. Su uno schermo largo ne vedi due affiancate; sul telefono tieni premuto il pulsante sotto l’immagine per vedere l’altra.\n\nPoi scegli quanti pixel della foto diventano un punto. Quadretti più grandi danno uno schema più piccolo e con meno dettaglio. Oppure premi il righello per scegliere la misura finita: quanti punti vuoi, o quanto deve essere largo o alto sulla tua tela.\n\n• Mediana dà a ogni punto il colore più vicino a tutto il suo quadretto. Di solito è la scelta migliore.\n• Più frequente gli dà il colore che copre più parte del quadretto.\n\nPremi Crea lo schema per continuare.';
+      'Scegli una versione dall’elenco sopra l’immagine. Su uno schermo largo ne vedi due affiancate; sul telefono tieni premuto il pulsante sotto l’immagine per vedere l’altra.\n\nPoi scegli quanti pixel della foto diventano un punto. Quadretti più grandi danno uno schema più piccolo e con meno dettaglio. Oppure premi il righello per scegliere la misura finita: quanti punti vuoi, o quanto deve essere largo o alto sulla tua tela.\n\n• Mediana dà a ogni punto il colore più vicino a tutto il suo quadretto. Di solito è la scelta migliore.\n• Più frequente gli dà il colore che copre più parte del quadretto.\n\nPremi Crea lo schema per continuare.\n\nOppure premi prima Contorni e bordi, per trovare i dettagli che i punti interi non possono mostrare. Le linee scure e sottili diventano punto scritto, ideale per disegni, cartoni animati e loghi. I bordi obliqui diventano più lisci con tre quarti di punto e quarti di punto. Attiva o disattiva ciascuno, o chiedine meno o di più, e tieni premuti i pulsanti sull’immagine per confrontare con la foto o con i soli punti interi.';
 
   @override
   String get helpEditText =>
@@ -1329,6 +1329,74 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tooManyStitches => 'Sono troppi punti per uno schema.';
+
+  @override
+  String get outlinesAndEdges => 'Contorni e bordi';
+
+  @override
+  String get outlinesAndEdgesMenu => 'Contorni e bordi…';
+
+  @override
+  String get withOutlines => 'contorni';
+
+  @override
+  String get withEdges => 'bordi lisci';
+
+  @override
+  String get findOutlines => 'Contorni a punto scritto';
+
+  @override
+  String get findOutlinesHint =>
+      'Le linee scure e sottili diventano punto scritto. Ideale per disegni, cartoni animati e loghi.';
+
+  @override
+  String get smoothEdges => 'Bordi obliqui più lisci';
+
+  @override
+  String get smoothEdgesHint =>
+      'Usa tre quarti di punto e quarti di punto. Alcune app, come Pattern Keeper, seguono solo i punti interi.';
+
+  @override
+  String get fewer => 'Meno';
+
+  @override
+  String strengthOf(int strength, int strongest) {
+    return '$strength di $strongest';
+  }
+
+  @override
+  String get withoutDetails => 'Senza';
+
+  @override
+  String get detailsExplained =>
+      'Trova nella foto i dettagli che i punti interi non possono mostrare. Attiva o disattiva ciascuno per vedere la differenza. Potrai sempre cambiare tutto a mano più tardi.';
+
+  @override
+  String detailsFound(int lines, int squares) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines punti scritti',
+      one: '1 punto scritto',
+      zero: 'Nessun punto scritto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      squares,
+      locale: localeName,
+      other: '$squares quadretti divisi',
+      one: '1 quadretto diviso',
+      zero: 'nessun quadretto diviso',
+    );
+    return '$_temp0, $_temp1';
+  }
+
+  @override
+  String get fewPixels =>
+      'Con così pochi pixel per punto si trova poco. Quadretti più grandi funzionano meglio.';
+
+  @override
+  String get tooFewPixels =>
+      'Ci sono troppo pochi pixel per punto per trovare qualcosa. Torna indietro e scegli quadretti più grandi.';
 
   @override
   String get removeConfetti => 'Togli i punti isolati';

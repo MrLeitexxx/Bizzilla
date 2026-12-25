@@ -68,6 +68,31 @@ class DetailPainter {
     paintLines(canvas, visible, scale);
   }
 
+  /// Everything, on a canvas that uses pixels of the photo. [grid] tells which
+  /// of those each square covers, and [scale] is the size of one on screen.
+  void paintOnPhoto(
+    Canvas canvas,
+    Rect visible,
+    double scale,
+    SquareGrid grid,
+  ) {
+    final (width, height) = (grid.stitchWidth, grid.stitchHeight);
+    canvas
+      ..save()
+      ..scale(width, height);
+    paint(
+      canvas,
+      Rect.fromLTRB(
+        visible.left / width,
+        visible.top / height,
+        visible.right / width,
+        visible.bottom / height,
+      ),
+      scale * width,
+    );
+    canvas.restore();
+  }
+
   /// Calls [draw] for every square with part stitches that can be seen.
   void eachSquare(
     Rect visible,
@@ -86,13 +111,17 @@ class DetailPainter {
   }
 
   void paintParts(Canvas canvas, Rect visible) {
-    final paint = Paint();
+    // Smooth edges alone would let the background through beside the next
+    // square, so there are sharp ones below them.
+    final sharp = Paint()..isAntiAlias = false;
+    final smooth = Paint();
     eachSquare(visible, (x, y, quarters) {
       for (final shape in shapesOf(quarters)) {
-        canvas.drawPath(
-          pathOf(shape, x, y),
-          paint..color = colorOnScreen(colorOf(shape.color)),
-        );
+        final path = pathOf(shape, x, y);
+        final color = colorOnScreen(colorOf(shape.color));
+        canvas
+          ..drawPath(path, sharp..color = color)
+          ..drawPath(path, smooth..color = color);
       }
     });
   }

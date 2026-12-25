@@ -469,10 +469,11 @@ class _EditScreenState extends State<EditScreen> {
 
     _paintBareFabric(canvas, visible, scale);
     paintLoosePiece(canvas, _area, _pieces);
-    _paintLines(canvas, visible, scale, details);
     if (_tools.showGrid) {
       paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
+    // The grid would hide them.
+    _paintLines(canvas, visible, scale, details);
     paintSelection(canvas, _area, scale);
   }
 
@@ -614,16 +615,27 @@ class _EditScreenState extends State<EditScreen> {
           width: 340,
           child: ValueListenableBuilder(
             valueListenable: _hovered,
-            builder: (context, hovered, _) => Text(
-              hovered != null
-                  ? describeColor(hovered)
-                  : _area.piece != null
-                  ? texts.placeHint
-                  : _tools.hint,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            builder: (context, hovered, _) {
+              final style = Theme.of(context).textTheme.bodySmall;
+              return Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Always as high as two lines, or the pattern would change
+                  // its size with the text.
+                  ExcludeSemantics(child: Text('\n', style: style)),
+                  Text(
+                    hovered != null
+                        ? describeColor(hovered)
+                        : _area.piece != null
+                        ? texts.placeHint
+                        : _tools.hint,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: style,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ],
@@ -634,6 +646,7 @@ class _EditScreenState extends State<EditScreen> {
   Widget _tidyButtons() => Wrap(
     alignment: WrapAlignment.center,
     spacing: 8,
+    runSpacing: 8,
     children: [
       OutlinedButton(
         onPressed: _replaceRare,

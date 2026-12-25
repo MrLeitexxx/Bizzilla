@@ -7,6 +7,7 @@ import 'package:pdf/pdf.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
+import '../project/stitch_kind.dart' show backstitchWidth;
 import 'pdf_options.dart';
 import 'threads_in_use.dart';
 
@@ -305,7 +306,7 @@ class _PdfWriter {
         }
       }
     });
-    final radius = max(1, (scale * 0.16).round()) / 2;
+    final radius = max(1, (scale * backstitchWidth).round()) / 2;
     chart.backstitches.forEach((line, color) {
       final steps = max(1, (line.length * scale * 2).ceil());
       for (var i = 0; i <= steps; i++) {
@@ -397,7 +398,7 @@ class _PdfWriter {
             PdfLayout.threadTop +
             (i + 1) * PdfLayout.threadRow -
             1;
-        _backstitch(thread.color, 2, [(left, foot - 3, left + 66, foot - 3)]);
+        _backstitch(thread.color, 3, [(left, foot - 3, left + 66, foot - 3)]);
         _write(
           '$thread',
           left + 80,
@@ -598,7 +599,7 @@ class _PdfWriter {
     });
     if (lines.isEmpty) return;
     // Long lines may go on to another page.
-    final edge = square * 0.15;
+    final edge = square * 0.2;
     _page
       ..saveContext()
       ..drawRect(
@@ -609,7 +610,11 @@ class _PdfWriter {
       )
       ..clipPath();
     lines.forEach((color, lines) {
-      _backstitch(chart.palette[color - 1].color, max(1, square * 0.16), lines);
+      _backstitch(
+        chart.palette[color - 1].color,
+        max(1.5, square * backstitchWidth),
+        lines,
+      );
     });
     _page.restoreContext();
   }

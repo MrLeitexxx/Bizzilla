@@ -456,6 +456,7 @@ class _PatternScreenState extends State<PatternScreen> {
     ProjectImage shown,
   ) {
     final chart = shown.finished?.chart;
+    final details = DetailPainter.ofImage(shown);
     if (chart != null &&
         _tools.view != PatternView.colors &&
         scale >= PatternPainter.smallestScale) {
@@ -467,8 +468,8 @@ class _PatternScreenState extends State<PatternScreen> {
         selected: shown == _tools.image ? _tools.selected?.cell : null,
         highlight: const Color(0xffffe082),
       );
-    } else if (DetailPainter.ofImage(shown) case final details?) {
-      details.paint(canvas, visible, scale);
+    } else {
+      details?.paintParts(canvas, visible);
     }
     if (_session.tools.showGrid) {
       paintGrid(
@@ -478,6 +479,8 @@ class _PatternScreenState extends State<PatternScreen> {
         colorOnScreen(_session.tools.gridColor),
       );
     }
+    // The grid would hide them.
+    details?.paintLines(canvas, visible, scale);
   }
 
   Widget _controls({required bool wide}) {

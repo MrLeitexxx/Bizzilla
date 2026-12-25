@@ -5,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../project/session.dart';
+import '../project/stitch_kind.dart';
 import 'color_names.dart';
-
-/// How thick backstitches are, compared to a square.
-const backstitchWidth = 0.16;
 
 /// Lines in colours lighter than this get dark edges, to show on white.
 bool needsEdge(Rgb color) => color.intensity > 600;
@@ -132,7 +130,7 @@ class DetailPainter {
 
 /// Draws backstitches, never too thin to see.
 void paintLinePath(Canvas canvas, Path path, Rgb color, double scale) {
-  final width = max(backstitchWidth, 1.2 / scale);
+  final width = max(backstitchWidth, 3 / scale);
   final paint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;

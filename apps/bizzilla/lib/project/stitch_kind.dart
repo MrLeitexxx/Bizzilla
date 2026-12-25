@@ -5,6 +5,9 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 
+/// How thick backstitches are drawn, compared to a square.
+const backstitchWidth = 0.3;
+
 /// What the draw tool makes.
 enum StitchKind {
   full,

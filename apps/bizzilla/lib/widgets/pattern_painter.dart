@@ -31,6 +31,8 @@ class PatternPainter {
   /// The smallest size on screen at which symbols can be told apart.
   static const smallestScale = 8.0;
 
+  /// Backstitches are left out, because they go over the grid.
+  ///
   /// With [onColors], the symbols go over the chart's colours. Otherwise they
   /// are on white, with [selected] marked.
   void paint(
@@ -76,7 +78,6 @@ class PatternPainter {
       _blocks.remove(_blocks.keys.first)!.dispose();
     }
     _paintParts(canvas, visible, onColors ? null : (selected, highlight));
-    _details!.paintLines(canvas, visible, double.infinity);
   }
 
   /// Without [marking], they are filled with their colours. Otherwise only the

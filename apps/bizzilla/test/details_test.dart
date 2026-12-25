@@ -135,6 +135,40 @@ void main() {
     });
   }
 
+  for (final size in const [Size(1200, 800), Size(360, 720)]) {
+    testWidgets('the text never changes the room for the pattern, $size', (
+      tester,
+    ) async {
+      final session = (await tester.runAsync(_canvas))!;
+      for (final (language, scale) in [('en', 1.0), ('it', 1.0), ('en', 1.5)]) {
+        await showScreen(
+          tester,
+          Scaffold(body: EditScreen(session, Stage())),
+          size: size,
+          language: language,
+          textScale: scale,
+        );
+        await waitUntil(
+          tester,
+          () => find.byType(PhotoView).evaluate().isNotEmpty,
+        );
+        final tools = session.tools..tool = EditTool.draw;
+        final heights = <double>{};
+        for (final kind in StitchKind.values) {
+          for (final erasing in [false, true]) {
+            tools
+              ..kind = kind
+              ..erasing = erasing;
+            await tester.pump();
+            heights.add(tester.getSize(find.byType(PhotoView).last).height);
+          }
+        }
+        expect(heights, hasLength(1), reason: '$language $scale');
+      }
+      await stopSaving(tester, session);
+    });
+  }
+
   test('a line goes from corner to corner', () {
     expect(linesBetween(const Point(0, 0), const Point(3, 0)), hasLength(3));
     expect(linesBetween(const Point(4, 4), const Point(0, 2)), [

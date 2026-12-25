@@ -1,6 +1,6 @@
 # Roadmap: after 1.0
 
-Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0–8 are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md#8-phases).
+Requested 24 December 2026, and released in version 1.1.0 on 25 December 2026. Mostly ordered from least to most involved. Phases 0–8 are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md#8-phases).
 
 ☐ not started · ◐ in progress · ☑ done
 

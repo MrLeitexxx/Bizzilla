@@ -93,7 +93,7 @@ Asked for and released on 25 December 2026, because many symbols were another on
 
 A button in the Compare step shows the next pattern with details that full stitches can't show. Each has a switch and a slider from fewer to more, and the result can be compared with the photo and with full stitches only. Patterns made without that button stay as they were.
 
-- Thin dark lines become backstitch. They are taken out of the photo before the squares get their colours, so that they aren't stitched twice. It works best for drawings, cartoons and logos, with squares of 7 pixels or more. Lines wider than about half a square stay full stitches.
+- Thin dark lines become backstitch. They are taken out of the photo before the squares get their colours, so that they aren't stitched twice. It works best for drawings, cartoons and logos, with squares of 5 pixels or more. Small squares are enlarged before looking, so that thin curved lines can be followed. Lines wider than about half a square stay full stitches, unless the user asks for more.
 - Squares on a slanted edge become a three-quarter and a quarter stitch, if that is clearly better and both colours go on beside the square.
 - Half stitches are left out, because nothing in a photo shows where someone would want them. So are outlines that aren't in the photo.
 - Steps: ☑ calculations with tests, ☑ screen, ☑ help in the app, ☐ try it with real pictures, ☐ website

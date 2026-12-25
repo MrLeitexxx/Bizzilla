@@ -22,19 +22,16 @@ class Outlines {
   final Set<int> touched;
 }
 
-/// A line is at most this wide, compared to a square. Wider ones look better
-/// as full stitches.
-const _widest = 0.6;
-
 /// What to accept at each strength: how much darker than its surroundings a
-/// line must be, out of 255, and how long, in squares, together with the lines
-/// that it joins.
+/// line must be, out of 255, how long, in squares, together with the lines that
+/// it joins, and how wide, in squares. Wider ones look better as full stitches,
+/// and in a busy picture they are often no lines at all.
 const _limits = [
-  (depth: 80, length: 14.0),
-  (depth: 62, length: 9.0),
-  (depth: 46, length: 5.0),
-  (depth: 34, length: 3.0),
-  (depth: 24, length: 2.0),
+  (depth: 80, length: 14.0, width: 0.5),
+  (depth: 62, length: 9.0, width: 0.6),
+  (depth: 46, length: 5.0, width: 0.6),
+  (depth: 34, length: 3.0, width: 0.8),
+  (depth: 24, length: 2.0, width: 0.8),
 ];
 
 /// Finds drawn lines in [pixels]. A higher [strength], from 1 to 5, finds more
@@ -46,7 +43,7 @@ Outlines findOutlines(StitchPixels pixels, int strength) {
   final brightness = brightnessOf(image);
   // Lightening and then darkening the picture removes whatever is thin and
   // dark, and nothing else.
-  final reach = max(1, (_widest * side / 2).floor());
+  final reach = max(1, (limits.width * side / 2).floor());
   final around = spread(
     spread(brightness, width, height, reach, highest: true),
     width,
@@ -80,9 +77,7 @@ Outlines findOutlines(StitchPixels pixels, int strength) {
     final length = found.fold(0.0, (sum, line) => sum + line.length);
     if (length < limits.length) continue;
     // One colour for lines that belong together, however faint in places.
-    final color = _middleColor(image, [
-      for (final path in group) ...path.pixels,
-    ]);
+    final color = _colorOf(image, [for (final path in group) ...path.pixels]);
     for (final line in _withoutTriangles(found)) {
       lines[line] = color;
     }
@@ -204,22 +199,33 @@ Set<StitchLine> _fit(List<int> path, int width, int side) {
   return lines;
 }
 
-/// Leaves out corners where the [way] turns sharply back, unless the photo
-/// really has a point there.
+/// Leaves out corners where the [way] turns sharply back, or that stick out of
+/// a straight line, unless the photo really has a point there.
 void _smooth(
   List<(int, Point<int>)> way,
   double Function((int, Point<int>), (int, Point<int>)) cost,
 ) {
+  Point<int> stepTo(int k) => way[k].$2 - way[k - 1].$2;
+  bool isParallel(Point<int> a, Point<int> b) =>
+      a.x * b.y == a.y * b.x && a.x * b.x + a.y * b.y > 0;
   for (var k = 1; k < way.length - 1;) {
     final (a, b, c) = (way[k - 1], way[k], way[k + 1]);
-    final before = a.$2 - b.$2, after = c.$2 - b.$2;
+    final before = a.$2 - b.$2, after = c.$2 - b.$2, across = c.$2 - a.$2;
     final along = before.x * after.x + before.y * after.y;
     final isSharp = along > 0.7 * before.magnitude * after.magnitude;
-    final across = c.$2 - a.$2;
-    if (!isSharp ||
+    final isTooth =
+        along >= 0 &&
+        (k > 1 && isParallel(stepTo(k - 1), across) ||
+            k < way.length - 2 && isParallel(stepTo(k + 2), across));
+    final extra = isTooth
+        ? 1.6
+        : isSharp
+        ? 1
+        : 0;
+    if (extra == 0 ||
         across.x.abs() > 2 ||
         across.y.abs() > 2 ||
-        across.magnitude > 0 && cost(a, c) > cost(a, b) + cost(b, c) + 1) {
+        across.magnitude > 0 && cost(a, c) > cost(a, b) + cost(b, c) + extra) {
       k++;
       continue;
     }
@@ -273,13 +279,15 @@ Set<StitchLine> _withoutTriangles(Set<StitchLine> lines) {
   };
 }
 
-Rgb _middleColor(RgbImage image, List<int> pixels) {
-  int middle(int part) {
+/// The colour of a line through [pixels]. Where it's thin, the photo mixes it
+/// with what is beside it, so this looks at its darker pixels.
+Rgb _colorOf(RgbImage image, List<int> pixels) {
+  int dark(int part) {
     final values = [for (final i in pixels) image.bytes[i * 3 + part]]..sort();
-    return values[values.length ~/ 2];
+    return values[values.length ~/ 10];
   }
 
-  return Rgb(middle(0), middle(1), middle(2));
+  return Rgb(dark(0), dark(1), dark(2));
 }
 
 /// Gives the pixels in [holes] the colours around them, from the edges inwards.

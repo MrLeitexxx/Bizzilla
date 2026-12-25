@@ -82,6 +82,49 @@ void main() {
     });
   }
 
+  test('a thin round outline is found whole in a small photo', () {
+    // White on grey, 5 pixels per stitch, and the line only 2 pixels wide.
+    const middle = 150.0, radius = 100.0;
+    double fromMiddle(num x, num y) =>
+        sqrt(pow(x - middle, 2) + pow(y - middle, 2));
+    final photo = _draw(300, 300, (x, y) {
+      // Soft edges, as in any real picture.
+      final off = (fromMiddle(x + 0.5, y + 0.5) - radius).abs();
+      final ink = (1.5 - off).clamp(0.0, 1.0);
+      final base = fromMiddle(x + 0.5, y + 0.5) < radius ? 245 : 165;
+      final value = (base * (1 - ink) + 20 * ink).round();
+      return Rgb(value, value, value);
+    });
+    const colors = [Rgb(245, 245, 245), Rgb(165, 165, 165), Rgb(66, 66, 66)];
+    const all = [...colors, Rgb(20, 20, 20)];
+    final grid = SquareGrid.whole(300, 300, 5);
+    final plain = squareImage(photo, matchColors(photo, all), grid);
+    final pattern = addPhotoDetails(
+      plain,
+      photo,
+      grid,
+      all,
+      const PhotoDetails(outlines: 3),
+    );
+    final lines = pattern.backstitches.keys;
+    final ends = <(num, num), int>{};
+    for (final line in lines) {
+      for (final (x, y) in [(line.x1, line.y1), (line.x2, line.y2)]) {
+        expect(fromMiddle(x * 5, y * 5), closeTo(radius, 5));
+        ends.update((x, y), (n) => n + 1, ifAbsent: () => 1);
+      }
+    }
+    // No loose ends, and hardly longer than the circle itself.
+    expect(ends.values, everyElement(2));
+    final length = lines.fold(0.0, (sum, line) => sum + line.length) * 5;
+    expect(length, inInclusiveRange(2 * pi * radius * 0.97, 700));
+    // In the colour of the ink, not of its soft edges.
+    expect(
+      {for (final c in pattern.backstitches.values) pattern.palette[c - 1]},
+      {const StitchColor(Rgb(20, 20, 20))},
+    );
+  });
+
   test('an area without an outline, or a wide one, stays as it is', () {
     for (final line in [0, 14]) {
       final photo = _outlined(12, line);

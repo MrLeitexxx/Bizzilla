@@ -42,7 +42,7 @@ typedef _Result = ({StitchPattern pattern, ui.Image picture});
 
 class _OutlinesScreenState extends State<OutlinesScreen> {
   /// With fewer pixels per stitch than this, most details are too small.
-  static const _goodPixels = 7;
+  static const _goodPixels = 5;
 
   final _position = ViewPosition();
   late final _grid = _session.nextGrid;

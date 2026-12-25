@@ -4,18 +4,28 @@ import 'dart:typed_data';
 import 'rgb_image.dart';
 import 'square_grid.dart';
 
-/// A photo made smaller, so that every stitch has the same number of pixels.
-/// That makes work on large photos much faster.
+/// A photo made smaller or larger, so that every stitch has the same number of
+/// pixels. That makes work on large photos much faster, and in small ones it
+/// makes thin lines easier to follow.
 class StitchPixels {
   StitchPixels(this.image, this.side, this.columns, this.rows);
 
-  /// The most pixels along a side of a stitch. More don't give better results.
-  static const maxSide = 10;
+  /// The pixels along a side of a stitch, unless the pattern is very large.
+  /// More don't give better results.
+  static const goodSide = 10;
+
+  /// A photo isn't made larger than this many pixels.
+  static const _most = 5000000;
 
   /// The part of [photo] that [grid] covers.
   factory StitchPixels.of(RgbImage photo, SquareGrid grid) {
-    final side = min(maxSide, min(grid.stitchWidth, grid.stitchHeight).floor());
-    final image = _resize(photo, grid, grid.columns * side, grid.rows * side);
+    final own = min(grid.stitchWidth, grid.stitchHeight).floor();
+    final possible = sqrt(_most / (grid.columns * grid.rows)).floor();
+    final side = min(goodSide, max(own, possible));
+    final (width, height) = (grid.columns * side, grid.rows * side);
+    final image = side > own
+        ? _enlarge(photo, grid, width, height)
+        : _shrink(photo, grid, width, height);
     return StitchPixels(image, side, grid.columns, grid.rows);
   }
 
@@ -29,8 +39,42 @@ class StitchPixels {
       SquareGrid.exact(image.width, image.height, columns, rows);
 }
 
+/// Gives each new pixel a mixture of the four that are nearest to it.
+RgbImage _enlarge(RgbImage photo, SquareGrid grid, int width, int height) {
+  final SquareGrid(:coveredWidth, :coveredHeight) = grid;
+  final bytes = photo.bytes;
+  final result = Uint8List(width * height * 3);
+
+  /// Where the middle of new pixel [n] is, in 256ths of an old one.
+  int placeOf(int n, int from, int to) =>
+      ((2 * n + 1) * from * 128 ~/ to - 128).clamp(0, (from - 1) * 256);
+  final left = Int32List(width), right = Int32List(width);
+  final share = Int32List(width);
+  for (var x = 0; x < width; x++) {
+    final place = placeOf(x, coveredWidth, width);
+    left[x] = (place >> 8) * 3;
+    right[x] = min((place >> 8) + 1, coveredWidth - 1) * 3;
+    share[x] = place & 255;
+  }
+  for (var y = 0, to = 0; y < height; y++) {
+    final place = placeOf(y, coveredHeight, height);
+    final top = (place >> 8) * photo.width * 3;
+    final bottom = min((place >> 8) + 1, coveredHeight - 1) * photo.width * 3;
+    final low = place & 255, high = 256 - low;
+    for (var x = 0; x < width; x++) {
+      final b = share[x], a = 256 - b;
+      for (var l = left[x], r = right[x], end = l + 3; l < end; l++, r++) {
+        final above = bytes[top + l] * a + bytes[top + r] * b;
+        final below = bytes[bottom + l] * a + bytes[bottom + r] * b;
+        result[to++] = (above * high + below * low) >> 16;
+      }
+    }
+  }
+  return RgbImage(width, height, result);
+}
+
 /// Gives each new pixel the average of the ones that it covers.
-RgbImage _resize(RgbImage photo, SquareGrid grid, int width, int height) {
+RgbImage _shrink(RgbImage photo, SquareGrid grid, int width, int height) {
   final SquareGrid(:coveredWidth, :coveredHeight) = grid;
   if (width == photo.width && height == photo.height) return photo;
   final columns = _shares(coveredWidth, width);

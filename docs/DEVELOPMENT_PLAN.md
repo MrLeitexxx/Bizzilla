@@ -1,7 +1,7 @@
 # Bizzilla: development plan
 
 *A modern remake of [Cstitch](https://github.com/kleintom/Cstitch) by Tom Klein.*
-Status: all phases are done for Windows and Android, and version 1.0.0 was released on 24 December 2026, and 1.1.0 and 1.2.0 on 25 December 2026. What comes next is in [ROADMAP.md](ROADMAP.md).
+Status: all phases are done for Windows and Android, and version 1.0.0 was released on 24 December 2026, and 1.1.0, 1.2.0 and 1.3.0 on 25 December 2026. What comes next is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. The plan in brief
 

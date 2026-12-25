@@ -89,7 +89,7 @@ Asked for and released on 25 December 2026, because many symbols were another on
 
 ## Phase 15: outlines and edges from the photo
 
-☑ Done, in version 1.3.
+☑ Released in version 1.3.0 on 25 December 2026.
 
 A button in the Compare step shows the next pattern with details that full stitches can't show. Each has a switch and a slider from fewer to more, and the result can be compared with the photo and with full stitches only. Patterns made without that button stay as they were.
 

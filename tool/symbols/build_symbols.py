@@ -6,8 +6,10 @@ Run it from the main folder:
 
     python tool/symbols/build_symbols.py path/to/ttf
 
-Only add symbols at the end of a group. Never remove or change one, because
-saved projects refer to them by ID.
+Saved projects refer to symbols by ID, so none may ever disappear or change. To
+stop offering one, move it from BASE to RETIRED. To add one to BASE, make sure
+that it isn't another one turned or mirrored: a test in the stitch engine
+compares them all.
 """
 
 import math
@@ -27,18 +29,29 @@ FONT_FILE = "apps/bizzilla/assets/fonts/BizzillaSymbols.ttf"
 LIST_FILE = "packages/stitch_engine/lib/src/symbol_data.dart"
 EM = 2048
 
-# The easiest to tell apart come first, since most patterns need only those.
-# Characters that look like another one, such as O, I and l, are left out.
+# The easiest to tell apart come first, since most patterns need only those. No
+# two may look alike, not even if one is turned or mirrored: patterns are also
+# read sideways, and in poor light.
 BASE = (
-    "■●▲◆★♥+×▼○△□◇☆/\\♣♠◀▷▽=#%&"
-    "◐◑◒◓◧◨◩◪▣▤▥▦▧▨✚✖↑↓←→↔↕↗↘⇐⇒⇑⇓"
-    "∞ΣΩπ√∩∪⊂⊃∈∀∃≡≈≠∫∂♪♫☀☂☎✂✈✉☺☻☾♀♂⚓✿❄⌂⌘⚡☠☯✓✱✦❖?!@§¶"
-    "ABCDEFGHJKLMNPQRSTUVWXYZ"
-    "abdefghkmnpqrty23456789"
+    "■●▲★♥✚□○△☆☾⧓◐◩▤"
+    "◎♡✠✦✶❖✿❄✱♜♞♛⚄∴"
+    "⚙⚓☂☎✂✈✉☺☀☁♪♫⌂⌘⚡☠☯☢☮✓✎⏏⚑⚒"
+    "⇧↔↩↻⇆∞Ωπ√∫≡≈≠#%&?!@§¶€£"
+    "ABDEGHKLMNPQRSTXY246at"
+    "♀♅ΘΦΨξЖЮДא⚜⚛⚖☕♨☞❦"
+)
+# Offered until version 1.1. Only patterns that already have them use them.
+RETIRED = (
+    "▣▦♣♠↑Σ◆+×▼◇/\\◀▷▽=◑◒◓◧◨◪▥▧▨✖↓←→↕↗↘⇐⇒⇑⇓"
+    "∩∪⊂⊃∈∀∃∂☻♂CFJUVWZbdefghkmnpqry35789"
 )
 VARIANTS = ("disc", "ring", "corners")
 # These would look too much like another symbol.
-LEFT_OUT = {("●", "disc"), ("○", "disc"), ("☻", "disc")}
+LEFT_OUT = {
+    ("●", "disc"), ("○", "disc"), ("☻", "disc"), ("○", "ring"),
+}
+# Those of them that were offered until version 1.1.
+RETIRED_VARIANTS = {("○", "ring")}
 
 # Cstitch's own characters, in the order in which it numbers them. The first
 # is a blank square. Those that aren't in BASE are only used in patterns from
@@ -200,7 +213,7 @@ def draw(pen, shapes, character, variant):
 
 def main(folder):
     shapes = Shapes(folder)
-    for characters in (BASE, CSTITCH):
+    for characters in (BASE + RETIRED, CSTITCH):
         assert len(set(characters)) == len(characters), "A character is listed twice"
 
     symbols = [(f"{ord(c):04x}", ord(c), c, None) for c in BASE]
@@ -212,6 +225,13 @@ def main(folder):
             symbols.append((f"{ord(c):04x}-{variant}", code, c, variant))
             code += 1
     own = len(symbols)
+    symbols += [(f"{ord(c):04x}", ord(c), c, None) for c in RETIRED]
+    for variant in VARIANTS:
+        for c in BASE + RETIRED:
+            retired = c in RETIRED and (c, variant) not in LEFT_OUT
+            if retired or (c, variant) in RETIRED_VARIANTS:
+                symbols.append((f"{ord(c):04x}-{variant}", code, c, variant))
+                code += 1
     known = {id_ for id_, *_ in symbols}
     for variant in (None, "ring"):
         for c in CSTITCH:
@@ -280,8 +300,9 @@ def main(folder):
         out.write("\n".join(lines[:own]))
         out.write(
             "\n];\n\n"
-            "/// More symbols, only for patterns from Cstitch projects.\n"
-            "const cstitchSymbolData = <(String, int, String)>[\n"
+            "/// More symbols, only for patterns that have them already: those from\n"
+            "/// Cstitch projects, and from before version 1.2.\n"
+            "const olderSymbolData = <(String, int, String)>[\n"
         )
         out.write("\n".join(lines[own:]))
         out.write(
@@ -295,7 +316,7 @@ def main(folder):
             "  " + " ".join(ids[i : i + 8]) + "\n" for i in range(0, len(ids), 8)
         )
         out.write("];\n")
-    print(own, "symbols, and", len(symbols) - own, "for Cstitch projects")
+    print(own, "symbols, and", len(symbols) - own, "for older projects")
 
 
 main(sys.argv[1])

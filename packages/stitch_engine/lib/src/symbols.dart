@@ -15,8 +15,8 @@ class StitchSymbol {
   /// The outline as SVG path data, in a square of 10 by 10.
   final String path;
 
-  /// The symbols to choose from. The ones that are easiest to tell apart come
-  /// first.
+  /// The symbols to choose from. None is another one turned or mirrored. The
+  /// ones that are easiest to tell apart come first.
   static final all = List<StitchSymbol>.unmodifiable(symbolData.map(_read));
 
   static StitchSymbol _read((String, int, String) data) =>
@@ -26,7 +26,7 @@ class StitchSymbol {
   bool get isPlain => character.codeUnitAt(0) < 0xe000;
 
   static final _byId = {
-    for (final symbol in all.followedBy(cstitchSymbolData.map(_read)))
+    for (final symbol in all.followedBy(olderSymbolData.map(_read)))
       symbol.id: symbol,
   };
 

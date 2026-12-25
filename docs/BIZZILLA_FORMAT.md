@@ -84,7 +84,7 @@ The project's `id` never changes.
 | `palette` | The colours in use. `index` counts 1, 2, 3… without gaps |
 | `threads` | One thread, several for a blend, or none for a colour that isn't a known thread |
 | `code` | Text, not a number: DMC has `B5200` and `Ecru` |
-| `symbol` | May be missing. `path` is SVG path data in a square of 10 by 10 |
+| `symbol` | May be missing. `path` is SVG path data in a square of 10 by 10. New versions add symbols, so draw the `path` if you don't know the `id` |
 | `fullStitches` | One list per row, from the top. Each pair is `[how many, which colour]`, from the left. Colour 0 is bare fabric. Every row adds up to `width` |
 | `partStitches`, `backstitches` | Since 1.1, see below. Always empty in version 1.0 |
 | `ornaments` | Reserved for beads and knots, and always empty so far. If you find something here, tell the user that the chart has stitches you can't show |

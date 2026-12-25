@@ -136,6 +136,7 @@ What it teaches us:
 
 An `.xst` stores only a number for each symbol. Cstitch counts through a list of 242 characters, then the same list with a circle, then with corners. Your example's PDF shows that order, and samples from every page of it match ours.
 
+- Many of Cstitch's symbols are the same shape turned or mirrored. New Bizzilla patterns don't use those since version 1.2, but projects from Cstitch keep them, to match what was printed.
 - Bizzilla gives a colour with Cstitch's blank symbol another one, because apps can't read blank squares.
 - Cstitch drew the characters with whichever fonts the computer had. An old project made on another computer may have been printed with other symbols, so compare a few before continuing from paper.
 

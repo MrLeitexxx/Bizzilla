@@ -79,6 +79,14 @@ A new tool in the Edit step selects a rectangle. Its stitches can be moved, copi
 
 Ideas for later: lines from the middle of a square, beads and knots.
 
+## Version 1.2: symbols that can't be mistaken
+
+Asked for on 25 December 2026, because many symbols were another one turned.
+
+- ☑ 115 different shapes, and the same ones on a disc, in a circle or with corners for patterns with more colours
+- ☑ A test compares every two shapes, turned in steps of 15° and mirrored
+- ☑ Existing patterns, and those from Cstitch, keep their symbols, in case someone is already stitching. Versions 1.0 and 1.1 open new patterns, but show other symbols for the ones they don't know
+
 ## Not planned yet
 
 - Mark which threads you own

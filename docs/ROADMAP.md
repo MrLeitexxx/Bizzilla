@@ -6,7 +6,7 @@ Requested 24 December 2026. Mostly ordered from least to most involved. Phases 0
 
 | Phase | Feature | Size | Planned for |
 |---|---|---|---|
-| 9 | ◐ Crop, rotate and adjust the photo | Medium | 1.1 |
+| 9 | ☑ Crop, rotate and adjust the photo | Medium | 1.1 |
 | 10 | ☑ Exact finished size | Medium | 1.1 |
 | 11 | ☑ Remove confetti | Small to medium | 1.1 |
 | 12 | ☑ Start from a blank canvas | Medium | 1.1 |
@@ -33,7 +33,7 @@ Steps:
 - ☑ The calculations, in `stitch_engine`, with tests
 - ☑ The screen
 - ☑ Help, tests on small screens and with large text
-- ☐ Try it on a real phone
+- ☑ Try it on a real phone
 
 ## Phase 10: exact finished size
 

@@ -163,6 +163,23 @@ void main() {
             heights.add(tester.getSize(find.byType(PhotoView).last).height);
           }
         }
+        for (final tool in [EditTool.draw, EditTool.fill]) {
+          tools.tool = tool;
+          final byColor = <double>{};
+          for (final color in [
+            _red,
+            // One with a long name.
+            StitchColor(
+              ThreadList.of(ThreadBrand.dmc).closestTo(_blue.color).color,
+              ThreadBrand.dmc,
+            ),
+          ]) {
+            tools.color = color;
+            await tester.pump();
+            byColor.add(tester.getSize(find.byType(PhotoView).last).height);
+          }
+          expect(byColor, hasLength(1), reason: '$tool $language $scale');
+        }
         expect(heights, hasLength(1), reason: '$language $scale');
       }
       await stopSaving(tester, session);

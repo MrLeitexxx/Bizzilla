@@ -598,7 +598,7 @@ class _EditScreenState extends State<EditScreen> {
         switch (_tools.tool) {
           EditTool.detail => _detailControls(),
           EditTool.select => _areaControls(),
-          _ => _colorControls(),
+          _ => _colorControls(context, wide: wide),
         },
         // There is little room on a phone, and this is the first tool.
         if (!wide && _tools.tool == EditTool.move) _tidyButtons(),
@@ -659,7 +659,7 @@ class _EditScreenState extends State<EditScreen> {
     ],
   );
 
-  Widget _colorControls() => Wrap(
+  Widget _colorControls(BuildContext context, {required bool wide}) => Wrap(
     alignment: WrapAlignment.center,
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: 8,
@@ -679,9 +679,14 @@ class _EditScreenState extends State<EditScreen> {
           selected: {_tools.kind},
           onSelectionChanged: (selected) => _tools.kind = selected.single,
         ),
-      ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 220),
+      // The same for every colour, or a long name would move the other
+      // controls, and the pattern would change its size.
+      SizedBox(
+        width: 56 + MediaQuery.textScalerOf(context).scale(wide ? 164 : 80),
         child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+          ),
           icon: ColorSwatchBox(_tools.color.color, size: 24),
           label: Text(
             describeColor(_tools.color),

@@ -81,7 +81,7 @@ Ideas for later: lines from the middle of a square, beads and knots.
 
 ## Version 1.2: symbols that can't be mistaken
 
-Asked for on 25 December 2026, because many symbols were another one turned.
+Asked for and released on 25 December 2026, because many symbols were another one turned.
 
 - ☑ 115 different shapes, and the same ones on a disc, in a circle or with corners for patterns with more colours
 - ☑ A test compares every two shapes, turned in steps of 15° and mirrored

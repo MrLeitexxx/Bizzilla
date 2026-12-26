@@ -1,6 +1,6 @@
 # Roadmap: after 1.0
 
-Requested 24 December 2026, and released in version 1.1.0 on 25 December 2026. Mostly ordered from least to most involved. Phases 0–8 are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md#8-phases).
+Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a day later. Phases 16–27 were added on 27 December 2026: first the quick wins and opening OXS files, then the rest from least to most work. Phases 0–8 are in [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md#8-phases).
 
 ☐ not started · ◐ in progress · ☑ done
 
@@ -12,6 +12,19 @@ Requested 24 December 2026, and released in version 1.1.0 on 25 December 2026. M
 | 12 | ☑ Start from a blank canvas | Medium | 1.1 |
 | 13 | ☑ Select, copy, mirror and text | Large | 1.1 |
 | 14 | ☑ Backstitch and part stitches | Very large | 1.1 |
+| 15 | ☑ Outlines and edges from the photo | Large | 1.3 |
+| 16 | ☐ Highlight one colour | Small | |
+| 17 | ☐ Fabric colour | Small | |
+| 18 | ☐ Lines, rectangles and circles | Small to medium | |
+| 19 | ☐ Open OXS files | Medium | |
+| 20 | ☐ More thread brands | Small for each brand | |
+| 21 | ☐ Symmetry while drawing | Small to medium | |
+| 22 | ☐ Change the canvas size | Medium | |
+| 23 | ☐ Use only my threads | Medium | |
+| 24 | ☐ Saved motifs and borders | Medium | |
+| 25 | ☐ More lettering | Medium | |
+| 26 | ☐ French knots and beads | Medium to large | |
+| 27 | ☐ Blended threads | Large | |
 
 **For every phase**
 
@@ -77,7 +90,7 @@ A new tool in the Edit step selects a rectangle. Its stitches can be moved, copi
 - ☑ Projects still open in version 1.0. It doesn't show these stitches, but keeps them
 - ☐ Try the PDF in Pattern Keeper again. It only knows full stitches
 
-Ideas for later: lines from the middle of a square, beads and knots.
+Idea for later: lines from the middle of a square. Beads and knots are phase 26.
 
 ## Version 1.2: symbols that can't be mistaken
 
@@ -98,10 +111,106 @@ A button in the Compare step shows the next pattern with details that full stitc
 - Half stitches are left out, because nothing in a photo shows where someone would want them. So are outlines that aren't in the photo.
 - Steps: ☑ calculations with tests, ☑ screen, ☑ help in the app, ☑ try it with real pictures, ☑ website
 
+## Phase 16: highlight one colour
+
+Choose a thread, and everything else fades, so that it's easy to see where it is used. For the Edit and Pattern steps.
+
+- Shows full stitches, part stitches and backstitch of that colour.
+- Only changes what is on the screen, not the pattern.
+
+## Phase 17: fabric colour
+
+Choose the colour of the fabric next to its count, and see the design on it.
+
+- The project format and the OXS export already have a place for it. It is always white so far.
+- Bare squares show the fabric in every view and in saved pictures. The chart in the PDF stays white, so that it is easy to read and doesn't waste ink.
+- To decide: whether a photo's background can become bare fabric in one step.
+
+## Phase 18: lines, rectangles and circles
+
+With Draw, choose a shape and drag from one end to the other. Rectangles and circles can be an outline or filled.
+
+- The shape can be seen while dragging, and is one step to undo.
+- Works with full stitches, and with the eraser. Straight backstitch lines can already be drawn.
+
+## Phase 19: open OXS files
+
+Open a project also opens `.oxs` files from other cross stitch programs, and starts a new project from them. The original file stays as it is.
+
+- The project has no photo, so it works like a blank canvas: only the steps Edit and Pattern.
+- Reads full and part stitches, backstitch, thread names and numbers, and the fabric. Unknown threads keep their name and colour.
+- OXS doesn't store the drawings of symbols, so the pattern gets Bizzilla's own.
+- Says what it can't show, such as beads and knots before phase 26, rather than leaving it out silently.
+- Files come from strangers, so damaged and very large ones are refused with a clear message.
+- What Bizzilla exports must open again unchanged. Also test with files from several other programs.
+- The reader goes in `bizzilla_format`, so that the stitch tracker can use it too.
+
+## Phase 20: more thread brands
+
+DMC and Anchor are there now. Each brand needs a list of numbers, names and screen colours.
+
+- **First find out** which lists may be used in free software, and how good their colours are. Without such a list, a brand can't be added.
+- The number of colours, the colour chooser and matching to the nearest thread then work for every brand.
+
+## Phase 21: symmetry while drawing
+
+What you draw also appears mirrored left and right, top and bottom, or both. For ornaments, borders and snowflakes.
+
+- The middle can lie on a line or on a row of squares, and shows on the pattern.
+- Also works for part stitches, which turn to the right corner, for backstitch, and for the shapes of phase 18.
+
+## Phase 22: change the canvas size
+
+Add or take away rows and columns on each side of a pattern, or trim the bare fabric around it.
+
+- Warns before stitches are cut off.
+- Difficult part: the undo history counts squares along the rows, and the Detail tool needs to know which part of the photo a square came from. Older versions must still open the project correctly.
+
+## Phase 23: use only my threads
+
+Mark the threads you own, and make a pattern from only those.
+
+- A list of your threads by brand, with a search, and the number of skeins if you want.
+- In the Colours step: choose from all threads, or only your own.
+- In the Pattern step: a shopping list of what is missing.
+- The list belongs to the device, not to a project. It can be saved and opened as a file, to move it to another device.
+
+## Phase 24: saved motifs and borders
+
+Save a selected area as a motif, and place it in any project. A border repeats a motif around the edge.
+
+- Builds on Select and Copy. What is placed floats until the user presses Place.
+- Motifs can be saved and opened as files.
+- Any motifs that come with the app are our own, or free to use. None are copied from other programs.
+
+## Phase 25: more lettering
+
+- Text from the fonts on the device, turned into stitches, in any height
+- Letters in backstitch, for small text
+- The stitch letters there are now stay, because fonts are hard to read at small sizes
+
+## Phase 26: French knots and beads
+
+Small round stitches for eyes, berries and other details, anywhere on the corners, edges or middle of squares.
+
+- The project format has a reserved place for them, `ornaments`.
+- They need their own symbols, their own list with the number of each in the PDF, and a place in the OXS file.
+- Undo, copying, mirroring, turning and replacing colours take them into account.
+- Older versions open the project and keep them, but don't show them.
+
+## Phase 27: blended threads
+
+Stitch with one strand each of two colours, for shades that no single thread has.
+
+- The project format already allows several threads for a colour.
+- First by hand, as a colour to choose. Then as an option when choosing colours for a photo, with a limit on how many, because blends are more work to stitch.
+- Skeins, the thread list, the PDF and OXS count both threads.
+- To test: how Pattern Keeper reads a blend in the PDF.
+- After phase 23, so that blends can also use only your own threads.
+
 ## Not planned yet
 
 - Show the backup to Google Drive again. It is finished, but hidden since version 1.3.1 (26 December 2026, [GOOGLE_SETUP.md](GOOGLE_SETUP.md))
-- Mark which threads you own
 - The companion stitch tracker, a separate app ([section 6](DEVELOPMENT_PLAN.md#6-preparing-for-the-tracker))
 - Import of PCStitch and Pattern Maker files, mainly for the tracker ([FILE_FORMATS.md](FILE_FORMATS.md))
 - Linux: the code builds there, but nobody has tested it

@@ -121,7 +121,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteProjectMessage =>
-      'This deletes the project from this device. Copies elsewhere, such as backups in Google Drive, stay.';
+      'This deletes the project from this device. Copies elsewhere stay.';
 
   @override
   String get notDeleted => 'The project isn’t deleted';
@@ -1151,7 +1151,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpSavingText =>
-      'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nYou can back up your projects to your own Google Drive, from the cloud button on the start screen. This is optional. Everything else works without the internet.\n\nCameras often store where a photo was taken. Bizzilla removes that GPS location from its own copy when you open a photo, so your projects don’t reveal it. Your original file stays as it is.';
+      'A project holds everything: the original photo, all versions, and every step you can undo. Save it often.\n\nBizzilla also keeps an automatic copy while you work. If the app closes unexpectedly, that copy is on the start screen under Unsaved work.\n\nBizzilla works without the internet, so your projects are only on this device. To be safe, choose Save a copy in the menu of a project, and keep the copy on another device or a USB stick.\n\nCameras often store where a photo was taken. Bizzilla removes that GPS location from its own copy when you open a photo, so your projects don’t reveal it. Your original file stays as it is.';
 
   @override
   String get helpCstitch => 'Projects from Cstitch';

@@ -2,6 +2,8 @@
 
 The developer does this **once**. It is free and needs no payment card. People who use the app only choose their Google account.
 
+**The backup is hidden for now** (26 December 2026), also with these values. To bring it back, see `offersBackup` in `apps/bizzilla/lib/backup/google_auth.dart`, and put it back in the help.
+
 Without these steps the app works normally, but hides the backup to Google Drive.
 
 Google sometimes moves or renames pages. Use the search bar in the Google Cloud console if something isn't where this guide says.

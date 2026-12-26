@@ -9,6 +9,10 @@ import 'protected_file.dart';
 /// Gives access to files that this app created, and to no others.
 const driveScope = 'https://www.googleapis.com/auth/drive.file';
 
+/// Whether the app offers the backup to Google Drive. It is hidden for now, and
+/// nothing is uploaded. To try it, build with `--dart-define=DRIVE_BACKUP=true`.
+const offersBackup = bool.fromEnvironment('DRIVE_BACKUP');
+
 /// Something went wrong with a backup. The message is for the user.
 class BackupException implements Exception {
   const BackupException(this.message, {this.mayRetry = false});
@@ -32,6 +36,7 @@ abstract interface class GoogleAuth {
   /// Null if this build or platform has no Google Drive backup. The values
   /// come from `config/google.json`, see `docs/GOOGLE_SETUP.md`.
   static GoogleAuth? forThisDevice(Directory folder, http.Client client) {
+    if (!offersBackup) return null;
     const webId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
     const desktopId = String.fromEnvironment('GOOGLE_DESKTOP_CLIENT_ID');
     const desktopSecret = String.fromEnvironment(

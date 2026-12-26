@@ -100,6 +100,7 @@ A button in the Compare step shows the next pattern with details that full stitc
 
 ## Not planned yet
 
+- Show the backup to Google Drive again. It is finished, but hidden since 26 December 2026 ([GOOGLE_SETUP.md](GOOGLE_SETUP.md))
 - Mark which threads you own
 - The companion stitch tracker, a separate app ([section 6](DEVELOPMENT_PLAN.md#6-preparing-for-the-tracker))
 - Import of PCStitch and Pattern Maker files, mainly for the tracker ([FILE_FORMATS.md](FILE_FORMATS.md))

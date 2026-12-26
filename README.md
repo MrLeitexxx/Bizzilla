@@ -20,7 +20,7 @@ cd apps/bizzilla
 flutter run
 ```
 
-Backing up to Google Drive needs [values from Google](docs/GOOGLE_SETUP.md). Without them, the app hides it.
+The backup to Google Drive is hidden for now. It needs [values from Google](docs/GOOGLE_SETUP.md).
 
 Before sending a change, run these from the main folder:
 

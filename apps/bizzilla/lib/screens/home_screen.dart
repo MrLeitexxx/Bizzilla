@@ -17,9 +17,10 @@ import '../widgets/dialogs.dart';
 import 'backup_screen.dart';
 import 'canvas_dialog.dart';
 import 'help_screen.dart';
+import 'my_threads_screen.dart';
 import 'project_screen.dart';
 
-enum _MenuItem { language, help, about }
+enum _MenuItem { myThreads, language, help, about }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
@@ -140,6 +141,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _choose(_MenuItem item) async {
     switch (item) {
+      case _MenuItem.myThreads:
+        await showMyThreads(context, _storage);
       case _MenuItem.language:
         await _chooseLanguage();
       case _MenuItem.help:
@@ -223,6 +226,10 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: texts.more,
             onSelected: _choose,
             itemBuilder: (_) => [
+              PopupMenuItem(
+                value: _MenuItem.myThreads,
+                child: Text(texts.myThreads),
+              ),
               PopupMenuItem(value: _MenuItem.help, child: Text(texts.help)),
               PopupMenuItem(
                 value: _MenuItem.language,

@@ -271,6 +271,17 @@ class PhotoColors {
 
   ThreadBrand? get threadBrand =>
       ThreadBrand.values.where((b) => b.label == brand).firstOrNull;
+
+  /// Whether only threads were used that the user had then.
+  bool get onlyMine => extra[_onlyMine] == true;
+
+  /// Older versions don't know this field, and keep it.
+  static const _onlyMine = 'onlyMyThreads';
+
+  /// For [extra].
+  static Map<String, Object?> describe({required bool onlyMine}) => {
+    if (onlyMine) _onlyMine: true,
+  };
 }
 
 /// A pattern without symbols, which the user can edit.

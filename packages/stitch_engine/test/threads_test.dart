@@ -78,4 +78,28 @@ void main() {
       }
     }
   });
+
+  test('a part of a list still has a thread for every colour', () {
+    final two = ThreadList.dmc.only(['666', '310', 'nonsense']);
+    expect([
+      for (final t in two.threads) t.code,
+    ], unorderedEquals(['310', '666']));
+    // None of them is green or blue.
+    for (var value = 0; value < 1 << 24; value += 4099) {
+      expect(two.threads, contains(two.closestTo(Rgb.fromValue(value))));
+    }
+    expect(two.closestTo(const Rgb(250, 20, 20)).code, '666');
+    expect(ThreadList.dmc.only([]).threads, isEmpty);
+  });
+
+  test('finds threads by number or name', () {
+    List<String> codes(String text) => [
+      for (final t in ThreadList.dmc.search(text)) t.code,
+    ];
+    expect(codes('31'), containsAll(['31', '310']));
+    expect(codes('5'), contains('05'));
+    expect(codes(' BLACK '), contains('310'));
+    expect(codes(''), hasLength(ThreadList.dmc.threads.length));
+    expect(codes('xyz'), isEmpty);
+  });
 }

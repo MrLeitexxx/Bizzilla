@@ -16,6 +16,7 @@ import '../widgets/photo_view.dart';
 enum ColorSource {
   square,
   pattern,
+  mine,
   dmc(ThreadBrand.dmc),
   anchor(ThreadBrand.anchor),
   madeira(ThreadBrand.madeira),
@@ -31,6 +32,7 @@ enum ColorSource {
   String get label => switch (this) {
     square => texts.fromSquare,
     pattern => texts.fromPattern,
+    mine => texts.myThreads,
     dmc || anchor || madeira || cosmo => texts.brandThreads(brand!.label),
     picture => texts.fromPicture,
     free => texts.fromFree,
@@ -90,12 +92,22 @@ class _ColorChooserState extends State<_ColorChooser> {
   List<ColorSource> get _sources => [
     if (_squareColors.length > 1) ColorSource.square,
     ColorSource.pattern,
-    for (final source in ColorSource.values)
-      if (source.brand case final brand? when brand == (_restriction ?? brand))
-        source,
+    if (_mine.isNotEmpty) ColorSource.mine,
+    if (!_session.tools.onlyMine)
+      for (final source in ColorSource.values)
+        if (source.brand case final brand?
+            when brand == (_restriction ?? brand))
+          source,
     ColorSource.picture,
     if (_restriction == null) ColorSource.free,
   ];
+
+  /// The threads that the user has, as far as the restriction allows them.
+  late final _mine = [
+    for (final brand in ThreadBrand.values)
+      if (brand == (_restriction ?? brand))
+        _session.storage.myThreads.listOf(brand),
+  ].where((list) => list.threads.isNotEmpty).toList();
 
   ColorSource _firstSource() {
     if (_sources.contains(ColorSource.square)) return ColorSource.square;
@@ -169,7 +181,8 @@ class _ColorChooserState extends State<_ColorChooser> {
                 ColorSource.dmc ||
                 ColorSource.anchor ||
                 ColorSource.madeira ||
-                ColorSource.cosmo => _threads(ThreadList.of(_source.brand!)),
+                ColorSource.cosmo => _threads([ThreadList.of(_source.brand!)]),
+                ColorSource.mine => _threads(_mine),
                 ColorSource.picture => _pictureView(),
                 ColorSource.free => FreeColor(
                   _selected.color,
@@ -216,15 +229,10 @@ class _ColorChooserState extends State<_ColorChooser> {
     return colors.toList()..sort((a, b) => distance(a) - distance(b));
   }
 
-  Widget _threads(ThreadList list) {
-    final search = _search.trim().toLowerCase();
+  Widget _threads(List<ThreadList> lists) {
     final colors = [
-      for (final thread in list.threads)
-        if (thread.code.toLowerCase().startsWith(search) ||
-            // Some numbers start with a zero that people leave out.
-            thread.code.startsWith('0$search') ||
-            thread.name.toLowerCase().contains(search))
-          StitchColor(thread.color, thread.brand),
+      for (final thread in lists.expand((list) => list.search(_search)))
+        StitchColor(thread.color, thread.brand),
     ];
     return Column(
       children: [
@@ -233,7 +241,7 @@ class _ColorChooserState extends State<_ColorChooser> {
           children: [
             Expanded(
               child: TextField(
-                key: ValueKey(list.brand),
+                key: ValueKey(_source),
                 decoration: InputDecoration(
                   labelText: texts.numberOrName,
                   prefixIcon: Icon(Icons.search),

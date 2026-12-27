@@ -1194,7 +1194,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro.\n• Colori da usare: fili DMC, Anchor, Madeira o Cosmo, oppure colori qualsiasi.\n• Usa tutti i colori: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
+      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro.\n• Colori da usare: fili DMC, Anchor, Madeira o Cosmo, oppure colori qualsiasi.\n• Solo i miei fili: usa soltanto i fili che hai già. Premi il pulsante accanto per segnarli, oppure scegli I miei fili nel menu della schermata iniziale. La lista resta su questo dispositivo, e puoi salvarla in un file per portarla su un altro.\n• Usa tutti i colori: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
 
   @override
   String get helpCompareText =>
@@ -1206,7 +1206,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpPatternText =>
-      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco. Per vedere dove si trova un colore, tocca un punto e attiva Evidenzia un colore, la lampadina.\n\nUn nodino è un cerchio attorno al simbolo del suo colore, e una perlina è un doppio cerchio. Nel PDF hanno un elenco tutto loro.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, e per i nodini, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
+      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco. Per vedere dove si trova un colore, tocca un punto e attiva Evidenzia un colore, la lampadina.\n\nUn nodino è un cerchio attorno al simbolo del suo colore, e una perlina è un doppio cerchio. Nel PDF hanno un elenco tutto loro.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, e per i nodini, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nLista degli acquisti, sopra l’elenco, mostra quali di questi fili ti mancano. Spunta un filo quando ne hai abbastanza, oppure copia la lista per portarla con te.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
 
   @override
   String get helpSaving => 'Salvataggio e backup';
@@ -1704,6 +1704,149 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fabricColorMenu => 'Colore della tela…';
+
+  @override
+  String get myThreads => 'I miei fili';
+
+  @override
+  String get fromMyThreads => 'i miei fili';
+
+  @override
+  String get myThreadsHint =>
+      'Spunta i fili che hai. Il numero di matassine è facoltativo.';
+
+  @override
+  String get brand => 'Marca';
+
+  @override
+  String get onlyThoseIHave => 'Solo quelli che ho';
+
+  @override
+  String get onlyMyThreads => 'Solo i miei fili';
+
+  @override
+  String haveThreads(int count, String brand) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hai $count fili $brand',
+      one: 'Hai 1 filo $brand',
+      zero: 'Segna i fili $brand che hai',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useAllMine(String brand) {
+    return 'Usa tutti i miei colori $brand';
+  }
+
+  @override
+  String myBrand(String brand) {
+    return 'I miei $brand';
+  }
+
+  @override
+  String haveAll(String brand) {
+    return 'Ho tutti i fili $brand';
+  }
+
+  @override
+  String clearThreads(String brand) {
+    return 'Svuota la mia lista $brand…';
+  }
+
+  @override
+  String clearThreadsQuestion(String brand) {
+    return 'Svuotare la tua lista $brand?';
+  }
+
+  @override
+  String get clearThreadsMessage =>
+      'Non si può annullare. Le altre marche restano come sono.';
+
+  @override
+  String get saveThreads => 'Salva la lista in un file…';
+
+  @override
+  String get openThreads => 'Apri una lista…';
+
+  @override
+  String get notThreads =>
+      'In questo file non ci sono fili che Bizzilla conosce. Serve una riga per ogni filo, con la marca e il numero, come DMC,310.';
+
+  @override
+  String get addOrReplace =>
+      'Aggiungere i fili di questo file alla tua lista, o sostituire tutta la lista?';
+
+  @override
+  String get replaceMine => 'Sostituisci';
+
+  @override
+  String get addToMine => 'Aggiungi';
+
+  @override
+  String threadsRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sono stati letti $count fili.',
+      one: 'È stato letto 1 filo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadsUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe hanno fili che Bizzilla non conosce.',
+      one: '1 riga ha un filo che Bizzilla non conosce.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skeinsUnknown => 'Numero di matassine non indicato';
+
+  @override
+  String youHaveSkeins(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ne hai $count',
+      one: 'ne hai 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingList => 'Lista degli acquisti';
+
+  @override
+  String get shoppingHint =>
+      'Spunta un filo quando ne hai abbastanza. Così va anche nella lista dei tuoi fili.';
+
+  @override
+  String get copyList => 'Copia ciò che manca';
+
+  @override
+  String get copied => 'Copiato';
+
+  @override
+  String get toBuy => 'Da comprare';
+
+  @override
+  String get youHave => 'Questi li hai';
+
+  @override
+  String get beads => 'Perline';
+
+  @override
+  String beadsLike(String thread) {
+    return 'Un colore come $thread';
+  }
 
   @override
   String get canvasSize => 'Dimensioni della tela';

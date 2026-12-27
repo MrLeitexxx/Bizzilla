@@ -226,21 +226,39 @@ class EditTools extends ChangeNotifier {
   int? get pickedCell => _pickedCell;
   int? _pickedCell;
 
-  /// The only threads to use, or null for any colour.
+  /// The only brand of threads to use, or null for any colour.
   ThreadBrand? get restriction => _restriction;
-  set restriction(ThreadBrand? value) => _update(() {
-    _restriction = value;
+  set restriction(ThreadBrand? value) => restrictTo(value);
+
+  /// Whether to use only those threads of it that the user has.
+  bool get onlyMine =>
+      _onlyMine &&
+      _restriction != null &&
+      _session.storage.myThreads.hasAny(_restriction!);
+  bool _onlyMine = false;
+
+  void restrictTo(ThreadBrand? brand, {bool onlyMine = false}) => _update(() {
+    _restriction = brand;
+    _onlyMine = onlyMine;
     _color = restrict(_color);
   });
 
+  /// The only threads to use, or null for any colour.
+  ThreadList? get allowed => switch (_restriction) {
+    null => null,
+    final brand when onlyMine => _session.storage.myThreads.listOf(brand),
+    final brand => ThreadList.of(brand),
+  };
+
   /// The nearest colour that the restriction allows.
   StitchColor restrict(StitchColor color) {
-    final brand = _restriction;
-    if (brand == null || color.brand == brand) return color;
-    return StitchColor(
-      ThreadList.of(brand).closestTo(color.color).color,
-      brand,
-    );
+    final threads = allowed;
+    if (threads == null) return color;
+    if (color.brand == threads.brand &&
+        (!onlyMine || threads.withColor(color.color) != null)) {
+      return color;
+    }
+    return StitchColor(threads.closestTo(color.color).color, threads.brand);
   }
 
   void _update(void Function() change) {
@@ -285,6 +303,7 @@ class EditTools extends ChangeNotifier {
     if (image == null) return;
     final brand = image.colors!.threadBrand;
     _restriction = brand;
+    _onlyMine = image.colors!.onlyMine;
     final counts = [
       for (final MapEntry(:key, value: use) in pattern.uses().entries)
         (color: key, count: use.stitches),
@@ -573,14 +592,13 @@ class EditTools extends ChangeNotifier {
   /// Gives the marked squares more suitable colours.
   bool addDetail() {
     final grid = _session.gridOf(_image!.pattern!);
-    final brand = _restriction;
     final changed = _edit(
       (editor) => editor.addDetail(
         _session.photo,
         grid,
         marked,
         detailColors,
-        threads: brand == null ? null : ThreadList.of(brand),
+        threads: allowed,
       ),
     );
     clearMarks();

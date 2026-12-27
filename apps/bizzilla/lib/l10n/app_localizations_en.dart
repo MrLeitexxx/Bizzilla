@@ -1187,7 +1187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
+      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Only my threads: use just the threads you already have. Press the button beside it to mark them, or choose My threads in the menu of the start screen. The list stays on this device, and you can save it as a file to move it to another one.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
 
   @override
   String get helpCompareText =>
@@ -1199,7 +1199,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpPatternText =>
-      'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list. To see where a colour is, tap a stitch and turn on Highlight one colour, the light bulb.\n\nA French knot is a ring around the symbol of its colour, and a bead is a double ring. In the PDF, they have a list of their own.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, and French knots, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.';
+      'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list. To see where a colour is, tap a stitch and turn on Highlight one colour, the light bulb.\n\nA French knot is a ring around the symbol of its colour, and a bead is a double ring. In the PDF, they have a list of their own.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, and French knots, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nShopping list, above the list, shows which of these threads you still need. Tick a thread when you have enough of it, or copy the list to take it with you.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.';
 
   @override
   String get helpSaving => 'Saving and backup';
@@ -1696,6 +1696,149 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fabricColorMenu => 'Fabric colour…';
+
+  @override
+  String get myThreads => 'My threads';
+
+  @override
+  String get fromMyThreads => 'my threads';
+
+  @override
+  String get myThreadsHint =>
+      'Tick the threads you have. The number of skeins is optional.';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get onlyThoseIHave => 'Only those I have';
+
+  @override
+  String get onlyMyThreads => 'Only my threads';
+
+  @override
+  String haveThreads(int count, String brand) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You have $count $brand threads',
+      one: 'You have 1 $brand thread',
+      zero: 'Mark the $brand threads you have',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useAllMine(String brand) {
+    return 'Use all my $brand colours';
+  }
+
+  @override
+  String myBrand(String brand) {
+    return 'My $brand';
+  }
+
+  @override
+  String haveAll(String brand) {
+    return 'I have all $brand threads';
+  }
+
+  @override
+  String clearThreads(String brand) {
+    return 'Clear my $brand list…';
+  }
+
+  @override
+  String clearThreadsQuestion(String brand) {
+    return 'Clear your $brand list?';
+  }
+
+  @override
+  String get clearThreadsMessage =>
+      'This can’t be undone. Your other brands stay as they are.';
+
+  @override
+  String get saveThreads => 'Save the list as a file…';
+
+  @override
+  String get openThreads => 'Open a list…';
+
+  @override
+  String get notThreads =>
+      'No threads that Bizzilla knows were found in this file. It needs a line for each thread, with the brand and the number, such as DMC,310.';
+
+  @override
+  String get addOrReplace =>
+      'Add the threads in this file to your list, or replace the whole list with them?';
+
+  @override
+  String get replaceMine => 'Replace';
+
+  @override
+  String get addToMine => 'Add';
+
+  @override
+  String threadsRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count threads were read.',
+      one: '1 thread was read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadsUnknown(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines have threads that Bizzilla doesn’t know.',
+      one: '1 line has a thread that Bizzilla doesn’t know.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skeinsUnknown => 'Number of skeins not given';
+
+  @override
+  String youHaveSkeins(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'you have $count',
+      one: 'you have 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shoppingList => 'Shopping list';
+
+  @override
+  String get shoppingHint =>
+      'Tick a thread when you have enough of it. It then also goes on the list of your threads.';
+
+  @override
+  String get copyList => 'Copy what is missing';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get toBuy => 'To buy';
+
+  @override
+  String get youHave => 'You have these';
+
+  @override
+  String get beads => 'Beads';
+
+  @override
+  String beadsLike(String thread) {
+    return 'A colour like $thread';
+  }
 
   @override
   String get canvasSize => 'Canvas size';

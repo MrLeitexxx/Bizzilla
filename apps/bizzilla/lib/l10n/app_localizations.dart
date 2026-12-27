@@ -2005,7 +2005,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpColorsText.
   ///
   /// In en, this message translates to:
-  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
+  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Only my threads: use just the threads you already have. Press the button beside it to mark them, or choose My threads in the menu of the start screen. The list stays on this device, and you can save it as a file to move it to another one.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
   String get helpColorsText;
 
   /// No description provided for @helpCompareText.
@@ -2023,7 +2023,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpPatternText.
   ///
   /// In en, this message translates to:
-  /// **'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list. To see where a colour is, tap a stitch and turn on Highlight one colour, the light bulb.\n\nA French knot is a ring around the symbol of its colour, and a bead is a double ring. In the PDF, they have a list of their own.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, and French knots, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.'**
+  /// **'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list. To see where a colour is, tap a stitch and turn on Highlight one colour, the light bulb.\n\nA French knot is a ring around the symbol of its colour, and a bead is a double ring. In the PDF, they have a list of their own.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, and French knots, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nShopping list, above the list, shows which of these threads you still need. Tick a thread when you have enough of it, or copy the list to take it with you.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.'**
   String get helpPatternText;
 
   /// No description provided for @helpSaving.
@@ -2793,6 +2793,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fabric colour…'**
   String get fabricColorMenu;
+
+  /// No description provided for @myThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'My threads'**
+  String get myThreads;
+
+  /// No description provided for @fromMyThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'my threads'**
+  String get fromMyThreads;
+
+  /// No description provided for @myThreadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the threads you have. The number of skeins is optional.'**
+  String get myThreadsHint;
+
+  /// No description provided for @brand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get brand;
+
+  /// No description provided for @onlyThoseIHave.
+  ///
+  /// In en, this message translates to:
+  /// **'Only those I have'**
+  String get onlyThoseIHave;
+
+  /// No description provided for @onlyMyThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Only my threads'**
+  String get onlyMyThreads;
+
+  /// No description provided for @haveThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Mark the {brand} threads you have} =1{You have 1 {brand} thread} other{You have {count} {brand} threads}}'**
+  String haveThreads(int count, String brand);
+
+  /// No description provided for @useAllMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Use all my {brand} colours'**
+  String useAllMine(String brand);
+
+  /// No description provided for @myBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'My {brand}'**
+  String myBrand(String brand);
+
+  /// No description provided for @haveAll.
+  ///
+  /// In en, this message translates to:
+  /// **'I have all {brand} threads'**
+  String haveAll(String brand);
+
+  /// No description provided for @clearThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my {brand} list…'**
+  String clearThreads(String brand);
+
+  /// No description provided for @clearThreadsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear your {brand} list?'**
+  String clearThreadsQuestion(String brand);
+
+  /// No description provided for @clearThreadsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be undone. Your other brands stay as they are.'**
+  String get clearThreadsMessage;
+
+  /// No description provided for @saveThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the list as a file…'**
+  String get saveThreads;
+
+  /// No description provided for @openThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a list…'**
+  String get openThreads;
+
+  /// No description provided for @notThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'No threads that Bizzilla knows were found in this file. It needs a line for each thread, with the brand and the number, such as DMC,310.'**
+  String get notThreads;
+
+  /// No description provided for @addOrReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the threads in this file to your list, or replace the whole list with them?'**
+  String get addOrReplace;
+
+  /// No description provided for @replaceMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceMine;
+
+  /// No description provided for @addToMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addToMine;
+
+  /// No description provided for @threadsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thread was read.} other{{count} threads were read.}}'**
+  String threadsRead(int count);
+
+  /// No description provided for @threadsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line has a thread that Bizzilla doesn’t know.} other{{count} lines have threads that Bizzilla doesn’t know.}}'**
+  String threadsUnknown(int count);
+
+  /// No description provided for @skeinsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of skeins not given'**
+  String get skeinsUnknown;
+
+  /// No description provided for @youHaveSkeins.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{you have 1} other{you have {count}}}'**
+  String youHaveSkeins(int count);
+
+  /// No description provided for @shoppingList.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping list'**
+  String get shoppingList;
+
+  /// No description provided for @shoppingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick a thread when you have enough of it. It then also goes on the list of your threads.'**
+  String get shoppingHint;
+
+  /// No description provided for @copyList.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy what is missing'**
+  String get copyList;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @toBuy.
+  ///
+  /// In en, this message translates to:
+  /// **'To buy'**
+  String get toBuy;
+
+  /// No description provided for @youHave.
+  ///
+  /// In en, this message translates to:
+  /// **'You have these'**
+  String get youHave;
+
+  /// No description provided for @beads.
+  ///
+  /// In en, this message translates to:
+  /// **'Beads'**
+  String get beads;
+
+  /// No description provided for @beadsLike.
+  ///
+  /// In en, this message translates to:
+  /// **'A colour like {thread}'**
+  String beadsLike(String thread);
 
   /// No description provided for @canvasSize.
   ///

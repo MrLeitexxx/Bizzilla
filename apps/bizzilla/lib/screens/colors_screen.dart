@@ -10,6 +10,7 @@ import '../widgets/color_names.dart';
 import '../widgets/dialogs.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/stage.dart';
+import 'my_threads_screen.dart';
 
 /// Stage 1: choose how many colours to use, and which.
 class ColorsScreen extends StatefulWidget {
@@ -63,6 +64,17 @@ class _ColorsScreenState extends State<ColorsScreen> {
       return true;
     });
     if (done != null && mounted) widget.onCreated();
+  }
+
+  Future<void> _editMine() async {
+    await showMyThreads(context, _session.storage, _choice.brand);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setOnlyMine(bool value) async {
+    setState(() => _choice.onlyMine = value);
+    // There must be some to choose from.
+    if (value && !_choice.onlyMine) await _editMine();
   }
 
   VoidCallback? get _next =>
@@ -154,9 +166,37 @@ class _ColorsScreenState extends State<ColorsScreen> {
             onChanged: (brand) => setState(() => _choice.brand = brand),
           ),
           if (brand != null)
+            Row(
+              children: [
+                Expanded(
+                  child: SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(texts.onlyMyThreads),
+                    subtitle: Text(
+                      texts.haveThreads(
+                        _session.storage.myThreads.listOf(brand).threads.length,
+                        brand.label,
+                      ),
+                    ),
+                    value: _choice.onlyMine,
+                    onChanged: _setOnlyMine,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.checklist),
+                  tooltip: texts.myThreads,
+                  onPressed: _editMine,
+                ),
+              ],
+            ),
+          if (brand != null)
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(texts.useAllColors(brand.label)),
+              title: Text(
+                _choice.onlyMine
+                    ? texts.useAllMine(brand.label)
+                    : texts.useAllColors(brand.label),
+              ),
               value: _choice.usesAll,
               onChanged: (all) => setState(() => _choice.usesAll = all),
             ),

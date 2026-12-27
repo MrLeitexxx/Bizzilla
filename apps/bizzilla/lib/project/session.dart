@@ -67,9 +67,11 @@ class ProjectImage {
   }
 
   static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
-    (null, final brand) => texts.allBrandColors(brand ?? ''),
+    (null, final brand?) when !v.onlyMine => texts.allBrandColors(brand),
     (_, null) => texts.colorCount(v.colors.length),
-    (_, final brand?) => texts.brandColorCount(v.colors.length, brand),
+    (_, final brand?) =>
+      '${texts.brandColorCount(v.colors.length, brand)}'
+          '${v.onlyMine ? ', ${texts.fromMyThreads}' : ''}',
   };
 
   static String _describeDetails(PhotoDetails details) => [
@@ -103,6 +105,7 @@ class ProjectSession extends ChangeNotifier {
         final name => ThreadBrand.values.asNameMap()[name],
       }
       ..usesAll = storage.get<bool>('allColors') ?? false
+      ..onlyMine = storage.get<bool>('onlyMyThreads') ?? false
       ..count = (storage.get<int>('colorCount') ?? choice.count).clamp(
         0,
         ColorChoice.maxCount,
@@ -316,7 +319,7 @@ class ProjectSession extends ChangeNotifier {
   Map<OxsLeftOut, int> get leftOut => _leftOut;
   Map<OxsLeftOut, int> _leftOut = const {};
 
-  ColorChoice choice = ColorChoice();
+  late ColorChoice choice = ColorChoice(storage.myThreads);
 
   /// The photo as it was before [adjustment], or null if that did nothing.
   ({Uint8List file, bool asCstitch, int width, int height})? _unadjusted;
@@ -542,11 +545,16 @@ class ProjectSession extends ChangeNotifier {
     final count = choice.usesAll ? null : choice.count;
     final matching = choice.matching;
     final picked = count == null ? const <Rgb>[] : [...choice.picked];
+    final onlyMine = choice.onlyMine;
+    final mine = onlyMine
+        ? {for (final thread in choice.threads!.threads) thread.code}
+        : null;
     unawaited(storage.set('colorBrand', brand?.name ?? 'any'));
     unawaited(storage.set('allColors', count == null));
+    unawaited(storage.set('onlyMyThreads', onlyMine));
     unawaited(storage.set('colorCount', choice.count));
     final (colors, matched, rgba) = await runInBackground(
-      _choosing(photo, brand, count, picked, matching),
+      _choosing(photo, brand, mine, count, picked, matching),
       onProgress: onProgress,
       canceller: canceller,
     );
@@ -557,6 +565,7 @@ class ProjectSession extends ChangeNotifier {
       matching: matching,
       picked: picked,
       colors: colors,
+      extra: PhotoColors.describe(onlyMine: onlyMine),
     );
     _remember(version.id, matched);
     _pictures[version.id] = pictureFromRgba(photo.width, photo.height, rgba);
@@ -948,11 +957,13 @@ Project Function(OnProgress) _import(
 (List<Rgb>, MatchedImage, Uint8List) Function(OnProgress) _choosing(
   RgbImage photo,
   ThreadBrand? brand,
+  Set<String>? mine,
   int? count,
   List<Rgb> picked,
   ColorMatching matching,
 ) => (progress) {
-  final threads = brand == null ? null : ThreadList.of(brand);
+  final all = brand == null ? null : ThreadList.of(brand);
+  final threads = mine == null ? all : all!.only(mine);
   final colors = count == null
       ? threads!.colors
       : chooseColors(photo, count, picked: picked, threads: threads);

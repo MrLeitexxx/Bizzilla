@@ -152,6 +152,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `count` | Number of colours asked for, or null for all threads of the brand |
 | `matching` | How the nearest colour is found: `classic` adds up the differences in red, green and blue; `natural` uses distance in OKLab |
 | `picked` | Colours the user chose |
+| `onlyMyThreads` | Since 1.5, and missing if false. True if only threads were used that the user had then. Only for information |
 | `colors` | All colours the photo was matched with. If two are equally near, the first wins, so the order matters |
 | `hidden` | True if the user removed this version, but others depend on it |
 | `squareVersions` | The square versions made from this colour version |

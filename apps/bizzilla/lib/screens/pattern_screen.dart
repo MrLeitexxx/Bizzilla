@@ -28,6 +28,7 @@ import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
 import '../widgets/symbols.dart';
 import 'pdf_dialog.dart';
+import 'shopping_screen.dart';
 import 'symbol_chooser.dart';
 
 /// Keys for the pattern screen.
@@ -70,10 +71,11 @@ class _PatternScreenState extends State<PatternScreen> {
   /// How many lines of text the thread list needs: more if there are
   /// backstitches, and French knots or beads.
   int get _rowLines =>
-      1 +
+      (_textScale > 1.3 ? 2 : 1) +
       (_tools.chart!.backstitches.isEmpty ? 0 : 1) +
       (_tools.chart!.ornaments.isEmpty ? 0 : 1);
-  double get _rowHeight => 44 + 16.0 * _rowLines;
+  double get _rowHeight => 24 + _textScale * (20 + 16 * _rowLines);
+  double get _textScale => MediaQuery.textScalerOf(context).scale(1);
 
   @override
   void initState() {
@@ -603,6 +605,16 @@ class _PatternScreenState extends State<PatternScreen> {
           padding: const EdgeInsets.all(12),
           child: Text(
             '${texts.colorCount(threads.length)}\n${_finishedSize()}',
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: TextButton.icon(
+            icon: const Icon(Icons.shopping_cart_outlined),
+            label: Text(texts.shoppingList),
+            onPressed: () => unawaited(
+              showShoppingList(context, _session, _tools.finished!),
+            ),
           ),
         ),
         Expanded(

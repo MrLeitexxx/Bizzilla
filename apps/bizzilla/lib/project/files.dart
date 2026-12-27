@@ -66,7 +66,7 @@ Future<ProjectSession?> openRecent(
   BuildContext context,
   Storage storage,
   String path,
-) => _guard(context, _notAProject, () async {
+) => guard(context, _notAProject, () async {
   final bytes = await File(path).readAsBytes();
   if (!context.mounted) return null;
   return _openBytes(context, storage, bytes, path, savedPath: path);
@@ -77,7 +77,7 @@ Future<ProjectSession?> openUnsaved(
   BuildContext context,
   Storage storage,
   UnsavedProject copy,
-) => _guard(context, _notAProject, () async {
+) => guard(context, _notAProject, () async {
   final bytes = await copy.file.readAsBytes();
   if (!context.mounted) return null;
   return withProgress(
@@ -199,13 +199,13 @@ Future<ProjectSession?> _open(
   required Future<PlatformFile?> Function() pick,
   required Future<ProjectSession?> Function(PlatformFile file) open,
   required String problem,
-}) => _guard(context, problem, () async {
+}) => guard(context, problem, () async {
   final file = await pick();
   return file == null ? null : open(file);
 });
 
 /// Runs [action], and tells the user if it fails.
-Future<T?> _guard<T extends Object>(
+Future<T?> guard<T extends Object>(
   BuildContext context,
   String problem,
   Future<T?> Function() action,
@@ -326,7 +326,7 @@ Future<bool> reportSaving(
 
 /// Asks for a picture to choose colours from.
 Future<RgbImage?> pickPicture(BuildContext context) =>
-    _guard(context, _notAPhoto, () async {
+    guard(context, _notAPhoto, () async {
       final file = await FilePicker.pickFile(type: FileType.image);
       return file == null ? null : decodePhoto(await file.readAsBytes());
     });

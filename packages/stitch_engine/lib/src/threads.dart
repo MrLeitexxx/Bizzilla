@@ -36,8 +36,10 @@ class Thread {
 /// A maker's threads. The order matters: when two threads match a colour
 /// equally well, the first one wins.
 class ThreadList {
-  ThreadList._(this.brand, String csv) : threads = _parse(brand, csv);
-  ThreadList._of(this.brand, this.threads);
+  ThreadList._(this.brand, String csv)
+    : threads = _parse(brand, csv),
+      _isShort = false;
+  ThreadList._of(this.brand, this.threads, {this._isShort = false});
 
   static final dmc = ThreadList._(ThreadBrand.dmc, dmcCsv);
   static final anchor = ThreadList._(ThreadBrand.anchor, anchorCsv);
@@ -65,6 +67,15 @@ class ThreadList {
     ThreadBrand.cosmo => cosmo,
   };
 
+  /// Only the threads with these [codes], such as those that the user has.
+  ThreadList only(Iterable<String> codes) {
+    final wanted = codes.toSet();
+    return ThreadList._of(brand, isShort: true, [
+      for (final thread in threads)
+        if (wanted.contains(thread.code)) thread,
+    ]);
+  }
+
   /// The thread of [brand] with exactly this colour. Also finds those that
   /// only Cstitch has, or shows in this colour.
   static Thread? find(ThreadBrand brand, Rgb color) =>
@@ -77,6 +88,10 @@ class ThreadList {
 
   final ThreadBrand brand;
   final List<Thread> threads;
+
+  /// Whether there may be too few threads to look only at similar hues. Red
+  /// could become black then, although there is another red.
+  final bool _isShort;
 
   late final List<Rgb> colors = [for (final t in threads) t.color];
 
@@ -91,9 +106,25 @@ class ThreadList {
 
   Thread? withCode(String code) => _byCode[code];
 
+  /// Those whose number starts with [text], or whose name has it.
+  Iterable<Thread> search(String text) {
+    final wanted = text.trim().toLowerCase();
+    return threads.where(
+      (thread) =>
+          thread.code.toLowerCase().startsWith(wanted) ||
+          // Some numbers start with a zero that people leave out.
+          thread.code.startsWith('0$wanted') ||
+          thread.name.toLowerCase().contains(wanted),
+    );
+  }
+
+  late final _nearest = NearestColor(colors);
+
   /// The nearest thread with a similar hue, as Cstitch does it. The hue
-  /// matters more than the distance, so another thread may be nearer.
+  /// matters more than the distance, so another thread may be nearer. In a
+  /// part of a list, it's simply the nearest.
   Thread closestTo(Rgb color) {
+    if (_isShort) return this.threads[_nearest.indexOf(color)];
     final (threads, nearest) = _byFamily[color.family]!;
     return threads[nearest.indexOf(color)];
   }

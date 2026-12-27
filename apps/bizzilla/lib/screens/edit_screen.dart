@@ -815,24 +815,35 @@ class _EditScreenState extends State<EditScreen> {
           maxWidth: 24 + MediaQuery.textScalerOf(context).scale(120),
         ),
         child: IntrinsicWidth(
-          child: DropdownButton<ThreadBrand?>(
-            value: _tools.restriction,
+          child: DropdownButton<(ThreadBrand?, {bool mine})>(
+            value: (_tools.restriction, mine: _tools.onlyMine),
             isExpanded: true,
             underline: const SizedBox(),
             items: [
               DropdownMenuItem(
+                value: (null, mine: false),
                 child: Text(texts.anyThread, overflow: TextOverflow.ellipsis),
               ),
               for (final brand in ThreadBrand.values)
                 DropdownMenuItem(
-                  value: brand,
+                  value: (brand, mine: false),
                   child: Text(
                     texts.brandOnly(brand.label),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+              for (final brand in ThreadBrand.values)
+                if (_session.storage.myThreads.hasAny(brand))
+                  DropdownMenuItem(
+                    value: (brand, mine: true),
+                    child: Text(
+                      texts.myBrand(brand.label),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
             ],
-            onChanged: (brand) => _tools.restriction = brand,
+            onChanged: (chosen) =>
+                _tools.restrictTo(chosen!.$1, onlyMine: chosen.mine),
           ),
         ),
       ),

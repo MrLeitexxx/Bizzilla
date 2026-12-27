@@ -1,8 +1,14 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show ColorMatching;
 import 'package:stitch_engine/stitch_engine.dart';
 
+import 'my_threads.dart';
+
 /// What the user asked for on the colours screen.
 class ColorChoice {
+  ColorChoice(this._mine);
+
+  final MyThreads _mine;
+
   /// The threads to use, or null for any colour at all.
   ThreadBrand? brand = ThreadBrand.dmc;
 
@@ -11,17 +17,31 @@ class ColorChoice {
   set usesAll(bool value) => _all = value;
   bool _all = false;
 
+  /// Whether to use only threads that the user has.
+  bool get onlyMine => _onlyMine && brand != null && _mine.hasAny(brand!);
+  set onlyMine(bool value) => _onlyMine = value;
+  bool _onlyMine = false;
+
   int count = 80;
   ColorMatching matching = ColorMatching.classic;
 
-  ThreadList? get threads => brand == null ? null : ThreadList.of(brand!);
+  ThreadList? get threads => switch (brand) {
+    null => null,
+    final brand when onlyMine => _mine.listOf(brand),
+    final brand => ThreadList.of(brand),
+  };
 
-  /// Each brand has its own list, since each has its own threads.
-  final _picked = <ThreadBrand?, List<Rgb>>{};
+  /// Each has its own list, since each has its own threads.
+  final _picked = <(ThreadBrand?, bool), List<Rgb>>{};
 
   static const maxCount = 450;
 
-  List<Rgb> get picked => _picked[brand] ??= [];
+  List<Rgb> get picked {
+    final picked = _picked[(brand, onlyMine)] ??= [];
+    // The user may not have a thread any more.
+    if (onlyMine) picked.removeWhere((c) => threads!.withColor(c) == null);
+    return picked;
+  }
 
   /// Adds the thread nearest to [color], or the colour itself. Returns the
   /// colour, whether or not it was in the list already.

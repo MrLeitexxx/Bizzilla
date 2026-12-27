@@ -20,7 +20,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 20 | ☑ More thread brands | Medium | 1.5 |
 | 21 | ☑ Symmetry while drawing | Small to medium | 1.5 |
 | 22 | ☑ Change the canvas size | Medium | 1.5 |
-| 23 | ☐ Use only my threads | Medium | |
+| 23 | ☑ Use only my threads | Medium | 1.5 |
 | 24 | ☐ Saved motifs and borders | Medium | |
 | 25 | ☐ More lettering | Medium | |
 | 26 | ☑ French knots and beads | Medium to large | 1.4 |
@@ -194,12 +194,15 @@ Add or take away rows and columns on each side of a pattern, or trim the bare fa
 
 ## Phase 23: use only my threads
 
+☑ Done on 27 December 2026.
+
 Mark the threads you own, and make a pattern from only those.
 
 - A list of your threads by brand, with a search, and the number of skeins if you want.
-- In the Colours step: choose from all threads, or only your own.
-- In the Pattern step: a shopping list of what is missing.
-- The list belongs to the device, not to a project. It can be saved and opened as a file, to move it to another device.
+- In the Colours step: choose from all threads, or only your own. The Edit step then keeps to them too, and a list of colours can show only yours.
+- In the Pattern step: a shopping list of what is missing. Ticking a thread there also marks it as yours.
+- The list belongs to the device, not to a project. It can be saved and opened as a file, to move it to another device. That is a table with the columns brand, number, name and skeins (`.csv`), which spreadsheets can open and change too.
+- From a few threads, the nearest colour is chosen, rather than one of a similar hue as in Cstitch. Otherwise red could become black.
 
 ## Phase 24: saved motifs and borders
 

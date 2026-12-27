@@ -158,7 +158,7 @@ Open a project also opens `.oxs` files from other cross stitch programs, and sta
 
 ## Phase 20: more thread brands
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 DMC, Anchor, Madeira and Cosmo. The number of colours, the colour chooser and matching to the nearest thread work for every brand.
 
@@ -171,7 +171,7 @@ DMC, Anchor, Madeira and Cosmo. The number of colours, the colour chooser and ma
 
 ## Phase 21: symmetry while drawing
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 What you draw also appears mirrored left and right, top and bottom, or both. For ornaments, borders and snowflakes.
 
@@ -182,7 +182,7 @@ What you draw also appears mirrored left and right, top and bottom, or both. For
 
 ## Phase 22: change the canvas size
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 Add or take away rows and columns on each side of a pattern, or trim the bare fabric around it. It's in the menu of the Edit step, beside the fabric colour.
 
@@ -194,7 +194,7 @@ Add or take away rows and columns on each side of a pattern, or trim the bare fa
 
 ## Phase 23: use only my threads
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 Mark the threads you own, and make a pattern from only those.
 
@@ -206,7 +206,7 @@ Mark the threads you own, and make a pattern from only those.
 
 ## Phase 24: saved motifs and borders
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 Save a selected area as a motif, and place it in any project. A border repeats a motif around the edge.
 
@@ -218,7 +218,7 @@ Save a selected area as a motif, and place it in any project. A border repeats a
 
 ## Phase 25: more lettering
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 - Text from the fonts on the device, turned into stitches, with capitals from 5 to 100 stitches tall. Phones have few fonts, so the user can add font files too. Those belong to the device, not to a project.
 - The letters stand exactly between two rows, and the text moves by less than a stitch to where it's sharpest. A setting makes thin lines thicker, or thick ones thinner.
@@ -244,7 +244,7 @@ A bead has a colour of the pattern, not a bead number. Lists of beads would need
 
 ## Phase 27: blended threads
 
-☑ Done on 27 December 2026.
+☑ Released in version 1.5.0 on 27 December 2026.
 
 Stitch with one strand each of two colours, for shades that no single thread has.
 

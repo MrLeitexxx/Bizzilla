@@ -70,7 +70,7 @@ void main() {
         await waitUntil(tester, () => tools.settling.isEmpty);
       }
 
-      await press('Select, copy and insert');
+      await press('Select, copy and paste');
       await drag(at(1.5, 1.5), at(2.5, 3.5));
       expect(tools.area.area, const Rectangle(1, 1, 2, 3));
 
@@ -114,9 +114,17 @@ void main() {
     final session = (await tester.runAsync(_canvas))!;
     await showProject(tester, session);
     final tools = session.tools;
-    await tester.sendKeyEvent(LogicalKeyboardKey.digit6);
+    final insert = find.widgetWithText(OutlinedButton, 'Insert');
+    bool canInsert() => tester.widget<OutlinedButton>(insert).enabled;
+    // It is there whatever the tool is.
+    for (final tool in EditTool.values) {
+      tools.tool = tool;
+      await waitUntil(tester, () => true);
+      expect(canInsert(), isTrue);
+    }
+    tools.tool = EditTool.draw;
     await waitUntil(tester, () => true);
-    await tester.tap(find.text('Insert'));
+    await tester.tap(insert);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Text…'));
     await tester.pumpAndSettle();
@@ -127,6 +135,8 @@ void main() {
     await tester.tap(find.text('Use'));
     await tester.pumpAndSettle();
     expect(find.textContaining('then press Place'), findsOneWidget);
+    expect(tools.tool, EditTool.select);
+    expect(canInsert(), isFalse);
     // What isn't placed yet isn't lost by going on.
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);

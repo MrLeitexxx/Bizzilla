@@ -117,7 +117,12 @@ void main() {
         await waitUntil(tester, () => true);
       }
 
-      await press('Insert');
+      // On a phone it only has an icon.
+      final insert = find.byTooltip('Insert');
+      await tester.tap(
+        insert.evaluate().isEmpty ? find.text('Insert') : insert,
+      );
+      await tester.pumpAndSettle();
       await press('Motifs and borders…');
       final motifs = session.storage.motifs;
       await waitUntil(tester, () => motifs.all != null);

@@ -682,31 +682,22 @@ class _EditScreenState extends State<EditScreen> {
       spacing: 12,
       runSpacing: 8,
       children: [
-        SegmentedButton<EditTool>(
-          showSelectedIcon: false,
-          segments: [
-            for (final (tool, icon) in const [
-              (EditTool.move, Icons.pan_tool_outlined),
-              (EditTool.select, Icons.highlight_alt),
-              (EditTool.draw, Icons.edit_outlined),
-              (EditTool.fill, Icons.format_color_fill),
-              (EditTool.replace, Icons.find_replace),
-              (EditTool.detail, Icons.auto_fix_high),
-            ])
-              // Detail comes from the photo.
-              if (_hasPhoto || tool != EditTool.detail)
-                ButtonSegment(
-                  value: tool,
-                  icon: Icon(icon, semanticLabel: tool.label),
-                  tooltip: tool.label,
-                ),
-          ],
-          selected: {_tools.tool},
-          onSelectionChanged: (selected) => _tools.tool = selected.single,
-        ),
+        // The narrow button takes no extra line on a phone.
+        if (wide || isLowScreen(context)) ...[
+          _toolButtons(),
+          _insertButton(labelled: true),
+        ] else
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              Flexible(child: _toolButtons()),
+              _insertButton(labelled: false),
+            ],
+          ),
         switch (_tools.tool) {
           EditTool.detail => _detailControls(),
-          EditTool.select => _areaControls(),
+          EditTool.select => _areaControls(wide: wide),
           _ => _colorControls(context, wide: wide),
         },
         // There is little room on a phone, and this is the first tool.
@@ -723,6 +714,29 @@ class _EditScreenState extends State<EditScreen> {
         _hint(),
       ],
     ),
+  );
+
+  Widget _toolButtons() => SegmentedButton<EditTool>(
+    showSelectedIcon: false,
+    segments: [
+      for (final (tool, icon) in const [
+        (EditTool.move, Icons.pan_tool_outlined),
+        (EditTool.select, Icons.highlight_alt),
+        (EditTool.draw, Icons.edit_outlined),
+        (EditTool.fill, Icons.format_color_fill),
+        (EditTool.replace, Icons.find_replace),
+        (EditTool.detail, Icons.auto_fix_high),
+      ])
+        // Detail comes from the photo.
+        if (_hasPhoto || tool != EditTool.detail)
+          ButtonSegment(
+            value: tool,
+            icon: Icon(icon, semanticLabel: tool.label),
+            tooltip: tool.label,
+          ),
+    ],
+    selected: {_tools.tool},
+    onSelectionChanged: (selected) => _tools.tool = selected.single,
   );
 
   /// What the tool does, or what is under the mouse.
@@ -1032,7 +1046,7 @@ class _EditScreenState extends State<EditScreen> {
     );
   }
 
-  Widget _areaControls() {
+  Widget _areaControls({required bool wide}) {
     final hasPiece = _area.piece != null;
     final hasArea = hasPiece || _area.area != null;
     IconButton button(IconData icon, String label, VoidCallback? action) =>
@@ -1078,21 +1092,20 @@ class _EditScreenState extends State<EditScreen> {
             label: Text(texts.place),
             onPressed: _area.place,
           ),
-        ] else ...[
-          _insertButton(),
-          if (_area.area != null)
-            OutlinedButton(
-              onPressed: _removeConfetti,
-              child: Text(texts.removeConfettiMenu),
-            ),
-        ],
+        ] else if (!wide)
+          // Beside the pattern when there is room. It is always here, or the
+          // pattern would change its size as soon as something is selected.
+          OutlinedButton(
+            onPressed: _removeConfetti,
+            child: Text(texts.removeConfettiMenu),
+          ),
       ],
     );
   }
 
-  /// A menu, because on a phone two buttons would need another line as soon as
-  /// something is selected, and the pattern would change its size.
-  Widget _insertButton() => MenuAnchor(
+  /// What can be put in the pattern, whatever the tool is. What was inserted
+  /// before has to be placed first.
+  Widget _insertButton({required bool labelled}) => MenuAnchor(
     menuChildren: [
       MenuItemButton(
         leadingIcon: const Icon(Icons.text_fields),
@@ -1105,11 +1118,25 @@ class _EditScreenState extends State<EditScreen> {
         child: Text(texts.motifsMenu),
       ),
     ],
-    builder: (_, menu, _) => OutlinedButton.icon(
-      icon: const Icon(Icons.add),
-      label: Text(texts.insert),
-      onPressed: menu.isOpen ? menu.close : menu.open,
-    ),
+    builder: (_, menu, _) {
+      const icon = Icon(Icons.add);
+      final onPressed = _area.piece != null
+          ? null
+          : menu.isOpen
+          ? menu.close
+          : menu.open;
+      return labelled
+          ? OutlinedButton.icon(
+              icon: icon,
+              label: Text(texts.insert),
+              onPressed: onPressed,
+            )
+          : IconButton.outlined(
+              icon: icon,
+              tooltip: texts.insert,
+              onPressed: onPressed,
+            );
+    },
   );
 
   Widget _detailControls() {
@@ -1153,7 +1180,7 @@ class _EditScreenState extends State<EditScreen> {
     final uses = _tools.pattern.uses();
     final colors = uses.keys.toList()
       ..sort((a, b) => uses[b]!.stitches - uses[a]!.stitches);
-    return Column(
+    final top = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
@@ -1164,40 +1191,52 @@ class _EditScreenState extends State<EditScreen> {
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: _tidyButtons(),
         ),
-        Expanded(
-          child: Material(
-            type: MaterialType.transparency,
-            child: ListView.builder(
-              itemExtent: 60,
-              itemCount: colors.length,
-              itemBuilder: (_, i) {
-                final color = colors[i];
-                return ListTile(
-                  dense: true,
-                  selected: color == _tools.color,
-                  leading: ColorSwatchBox(color.color),
-                  title: Text(
-                    describeColor(color),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    describeUse(uses[color]!),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onTap: () => _tools.color = color,
-                  trailing: IconButton(
-                    icon: const Icon(Icons.swap_horiz),
-                    tooltip: texts.replaceThisColor,
-                    onPressed: () => _changeColor(color),
-                  ),
-                );
-              },
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Leaves room for the colours in a small window or with large text.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+            child: SingleChildScrollView(child: top),
+          ),
+          Expanded(
+            child: Material(
+              type: MaterialType.transparency,
+              child: ListView.builder(
+                itemExtent: 60,
+                itemCount: colors.length,
+                itemBuilder: (_, i) {
+                  final color = colors[i];
+                  return ListTile(
+                    dense: true,
+                    selected: color == _tools.color,
+                    leading: ColorSwatchBox(color.color),
+                    title: Text(
+                      describeColor(color),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      describeUse(uses[color]!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onTap: () => _tools.color = color,
+                    trailing: IconButton(
+                      icon: const Icon(Icons.swap_horiz),
+                      tooltip: texts.replaceThisColor,
+                      onPressed: () => _changeColor(color),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

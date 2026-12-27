@@ -8,6 +8,7 @@ import '../l10n/texts.dart';
 import 'area_tool.dart';
 import 'draw_shape.dart';
 import 'highlight.dart';
+import 'mirroring.dart';
 import 'session.dart';
 import 'stitch_kind.dart';
 
@@ -75,6 +76,52 @@ class EditTools extends ChangeNotifier {
   set shape(DrawShape value) => _update(() => _shape = value);
   DrawShape _shape = DrawShape.free;
 
+  /// Whether what the user draws or fills also appears mirrored.
+  Mirroring get mirroring => _mirroring;
+  set mirroring(Mirroring value) => _update(() {
+    _mirroring = value;
+    _placingMiddle = false;
+  });
+  Mirroring _mirroring = Mirroring.none;
+
+  /// Twice the position of the middle to mirror at, so that it can also lie in
+  /// the middle of a square. Null for the middle of the pattern.
+  Point<int>? _middle;
+  Point<int>? _middleBefore;
+
+  bool get isMiddleMoved => _middle != null;
+  void resetMiddle() => _update(() => _middle = null);
+
+  /// Whether the next tap or drag moves the middle, instead of drawing.
+  bool get placingMiddle => _placingMiddle;
+  bool _placingMiddle = false;
+  void placeMiddle() => _update(() => _placingMiddle = true);
+
+  void _moveMiddle(Offset point) {
+    int nearest(double at, int side) =>
+        (at * 2).round().clamp(1, max(1, side * 2 - 1));
+    _middle = Point(
+      nearest(point.dx, pattern.width),
+      nearest(point.dy, pattern.height),
+    );
+  }
+
+  Symmetry get symmetry {
+    final StitchPattern(:width, :height) = pattern;
+    final middle = _middle ?? Point(width, height);
+    return Symmetry(
+      width,
+      height,
+      x: _mirroring.hasSides ? middle.x : null,
+      y: _mirroring.hasTopAndBottom ? middle.y : null,
+    );
+  }
+
+  /// Whether the tool draws on both sides of a middle.
+  bool get mirrors =>
+      _mirroring != Mirroring.none &&
+      (_tool == EditTool.draw || _tool == EditTool.fill);
+
   /// The squares marked for detail.
   final marked = <int>{};
 
@@ -89,11 +136,11 @@ class EditTools extends ChangeNotifier {
   final partStroke = <int, int>{};
 
   /// The backstitches that the user is drawing, or taking out.
-  var lineStroke = const <StitchLine>[];
+  var lineStroke = const <StitchLine>{};
   final erasedLines = <StitchLine>{};
 
   /// Where the user is putting a French knot or a bead, or taking them out.
-  StitchPoint? ornamentStroke;
+  var ornamentStroke = const <StitchPoint>{};
   final erasedOrnaments = <StitchPoint>{};
 
   /// Where the drag started that draws a line or part stitches.
@@ -107,7 +154,9 @@ class EditTools extends ChangeNotifier {
   final settling = <int, StitchColor?>{};
 
   /// How to use the tool, as it's set now.
-  String get hint => _tool != EditTool.draw
+  String get hint => _placingMiddle
+      ? texts.middleHint
+      : _tool != EditTool.draw
       ? _tool.hint
       : _kind == StitchKind.full
       ? (_shape == DrawShape.free ? _tool.hint : texts.shapeHint)
@@ -123,6 +172,7 @@ class EditTools extends ChangeNotifier {
   set tool(EditTool value) => _update(() {
     if (value == _tool) return;
     _erasing = false;
+    _placingMiddle = false;
     area
       ..place()
       ..clear();
@@ -234,6 +284,8 @@ class EditTools extends ChangeNotifier {
     marked.clear();
     _clearStroke();
     settling.clear();
+    _middle = null;
+    _placingMiddle = false;
     _pickedCell = null;
     if (image == null) return;
     final brand = image.colors!.threadBrand;
@@ -284,6 +336,12 @@ class EditTools extends ChangeNotifier {
   }
 
   void tap(Offset point) {
+    if (_placingMiddle) {
+      return _update(() {
+        _moveMiddle(point);
+        _placingMiddle = false;
+      });
+    }
     final cell = cellAt(point);
     if (cell == null) return;
     switch (_tool) {
@@ -294,7 +352,7 @@ class EditTools extends ChangeNotifier {
       case EditTool.draw:
         _tapDraw(point, cell);
       case EditTool.fill:
-        _edit((editor) => editor.fill(cell, ink));
+        _edit((editor) => editor.fillAll(symmetry.cells([cell]), ink));
       case EditTool.replace:
         if (colorAt(point) case final old?) replaceColor(old, ink);
       case EditTool.detail:
@@ -304,20 +362,24 @@ class EditTools extends ChangeNotifier {
 
   void _tapDraw(Offset point, int cell) {
     if (_kind.isPart) {
-      final corners = {cell: _kind.cornersAt(point)};
-      _paint([cell], (editor) => editor.paintParts(corners, ink));
+      final corners = symmetry.parts({cell: _kind.cornersAt(point)});
+      _paint(corners.keys, (editor) => editor.paintParts(corners, ink));
     } else if (_kind == StitchKind.full) {
-      _edit((editor) => editor.paint([cell], ink));
+      _edit((editor) => editor.paint(symmetry.cells([cell]), ink));
     } else if (_kind.ornament case final kind?) {
       if (_erasing) {
         final place = _ornamentNear(point);
-        if (place != null) _edit((editor) => editor.removeOrnaments([place]));
+        if (place == null) return;
+        final places = symmetry.points([place]);
+        _edit((editor) => editor.removeOrnaments(places));
       } else {
-        _putOrnament(_placeAt(point), kind);
+        _putOrnaments(symmetry.points([_placeAt(point)]), kind);
       }
     } else if (_erasing) {
       final line = lineAt(pattern.backstitches.keys, point, _lineReach);
-      if (line != null) _edit((editor) => editor.drawLines([line], null));
+      if (line == null) return;
+      final lines = symmetry.lines([line]);
+      _edit((editor) => editor.drawLines(lines, null));
     }
   }
 
@@ -328,8 +390,8 @@ class EditTools extends ChangeNotifier {
   StitchPoint? _ornamentNear(Offset point) =>
       ornamentAt(pattern.ornaments.keys, point, 0.4);
 
-  void _putOrnament(StitchPoint place, OrnamentKind kind) =>
-      _edit((editor) => editor.putOrnament(place, kind, _color));
+  void _putOrnaments(Iterable<StitchPoint> places, OrnamentKind kind) =>
+      _edit((editor) => editor.putOrnaments(places, kind, _color));
 
   /// How far from a line the eraser still takes it, in squares.
   static const _lineReach = 0.35;
@@ -341,39 +403,42 @@ class EditTools extends ChangeNotifier {
           Point(point.dx.floor(), point.dy.floor());
       final first = square(start);
       final last = even ? _shape.evenEnd(first, square(to)) : square(to);
-      shapeStroke = _shape.between(first, last);
+      shapeStroke = symmetry.rows(_shape.between(first, last));
       shapeSize = Point(
         (last.x - first.x).abs() + 1,
         (last.y - first.y).abs() + 1,
       );
     } else if (_kind == StitchKind.full) {
-      stroke.addAll(_between(from, to));
+      stroke.addAll(symmetry.cells(_between(from, to)));
     } else if (_kind.isPart) {
       // They all face the same way as the first.
       final corners = _kind.cornersAt(start);
-      for (final cell in _between(from, to)) {
-        partStroke[cell] = corners;
-      }
+      final drawn = symmetry.parts({
+        for (final cell in _between(from, to)) cell: corners,
+      });
+      drawn.forEach((cell, corners) {
+        partStroke[cell] = (partStroke[cell] ?? 0) | corners;
+      });
     } else if (_erasing) {
       final steps = max(1, ((to - from).distance * 4).ceil());
       for (var i = 0; i <= steps; i++) {
         final point = Offset.lerp(from, to, i / steps)!;
         if (_kind == StitchKind.line) {
           final line = lineAt(pattern.backstitches.keys, point, _lineReach);
-          if (line != null) erasedLines.add(line);
+          if (line != null) erasedLines.addAll(symmetry.lines([line]));
         } else if (_ornamentNear(point) case final place?) {
-          erasedOrnaments.add(place);
+          erasedOrnaments.addAll(symmetry.points([place]));
         }
       }
     } else if (_kind.ornament != null) {
       // Goes along until the user lets go.
-      ornamentStroke = _placeAt(to);
+      ornamentStroke = symmetry.points([_placeAt(to)]);
     } else {
       Point<int> corner(Offset point) => Point(
         point.dx.round().clamp(0, pattern.width),
         point.dy.round().clamp(0, pattern.height),
       );
-      lineStroke = linesBetween(corner(start), corner(to));
+      lineStroke = symmetry.lines(linesBetween(corner(start), corner(to)));
     }
   }
 
@@ -383,24 +448,32 @@ class EditTools extends ChangeNotifier {
     shapeStroke = const {};
     shapeSize = null;
     partStroke.clear();
-    lineStroke = const [];
+    lineStroke = const {};
     erasedLines.clear();
-    ornamentStroke = null;
+    ornamentStroke = const {};
     erasedOrnaments.clear();
   }
 
   /// Whether dragging draws, rather than moves the picture.
-  bool get drags => switch (_tool) {
-    EditTool.select || EditTool.draw || EditTool.detail => true,
-    _ => false,
-  };
+  bool get drags =>
+      _placingMiddle ||
+      switch (_tool) {
+        EditTool.select || EditTool.draw || EditTool.detail => true,
+        _ => false,
+      };
 
   /// The marks before the current drag, in case it's cancelled.
   Set<int>? _markedBefore;
 
   /// With [even], shapes are as wide as they are tall.
   void drag(Offset from, Offset to, {bool even = false}) {
-    if (_tool == EditTool.select) {
+    if (_placingMiddle) {
+      if (_start == null) {
+        _start = from;
+        _middleBefore = _middle;
+      }
+      _moveMiddle(to);
+    } else if (_tool == EditTool.select) {
       area.drag(from, to);
     } else if (_tool == EditTool.detail) {
       _markedBefore ??= {...marked};
@@ -412,6 +485,12 @@ class EditTools extends ChangeNotifier {
   }
 
   void endDrag() {
+    if (_placingMiddle) {
+      return _update(() {
+        _placingMiddle = false;
+        _start = null;
+      });
+    }
     area.endDrag();
     _markedBefore = null;
     final color = ink;
@@ -423,9 +502,10 @@ class EditTools extends ChangeNotifier {
       final corners = {...partStroke};
       _clearStroke();
       _paint(corners.keys, (editor) => editor.paintParts(corners, color));
-    } else if (ornamentStroke case final place?) {
+    } else if (ornamentStroke.isNotEmpty) {
+      final places = ornamentStroke;
       _clearStroke();
-      _putOrnament(place, _kind.ornament!);
+      _putOrnaments(places, _kind.ornament!);
       notifyListeners();
     } else if (erasedOrnaments.isNotEmpty) {
       final places = [...erasedOrnaments];
@@ -433,7 +513,7 @@ class EditTools extends ChangeNotifier {
       _edit((editor) => editor.removeOrnaments(places));
       notifyListeners();
     } else {
-      final lines = _erasing ? [...erasedLines] : lineStroke;
+      final lines = _erasing ? {...erasedLines} : lineStroke;
       _clearStroke();
       if (lines.isNotEmpty) {
         _edit((editor) => editor.drawLines(lines, color));
@@ -466,6 +546,7 @@ class EditTools extends ChangeNotifier {
   }
 
   void cancelDrag() => _update(() {
+    if (_placingMiddle && _start != null) _middle = _middleBefore;
     area.cancelDrag();
     _clearStroke();
     if (_markedBefore case final before?) {

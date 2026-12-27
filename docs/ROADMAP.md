@@ -18,7 +18,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 18 | ☑ Lines, rectangles and circles | Small to medium | 1.4 |
 | 19 | ☑ Open OXS files | Medium | 1.4 |
 | 20 | ☑ More thread brands | Medium | 1.5 |
-| 21 | ☐ Symmetry while drawing | Small to medium | |
+| 21 | ☑ Symmetry while drawing | Small to medium | 1.5 |
 | 22 | ☐ Change the canvas size | Medium | |
 | 23 | ☐ Use only my threads | Medium | |
 | 24 | ☐ Saved motifs and borders | Medium | |
@@ -171,10 +171,14 @@ DMC, Anchor, Madeira and Cosmo. The number of colours, the colour chooser and ma
 
 ## Phase 21: symmetry while drawing
 
+☑ Done on 27 December 2026.
+
 What you draw also appears mirrored left and right, top and bottom, or both. For ornaments, borders and snowflakes.
 
-- The middle can lie on a line or on a row of squares, and shows on the pattern.
-- Also works for part stitches, which turn to the right corner, for backstitch, and for the shapes of phase 18.
+- The middle can lie on a line or on a row of squares, and shows on the pattern. A tap or a drag moves it.
+- Also works for part stitches, which turn to the right corner, for backstitch, French knots and beads, for the shapes of phase 18, and for Fill and the eraser.
+- Everything a stroke draws is one step to undo.
+- It isn't saved in the file. Another pattern starts with its own middle.
 
 ## Phase 22: change the canvas size
 

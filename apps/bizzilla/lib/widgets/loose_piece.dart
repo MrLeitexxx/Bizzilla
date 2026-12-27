@@ -124,14 +124,41 @@ void paintSelection(Canvas canvas, AreaTool tool, double scale) {
   };
   if (area == null) return;
   final rect = _rectOf(area);
+  _paintDashes(canvas, scale, Colors.black, [
+    (rect.topLeft, rect.topRight),
+    (rect.topRight, rect.bottomRight),
+    (rect.bottomRight, rect.bottomLeft),
+    (rect.bottomLeft, rect.topLeft),
+  ]);
+}
+
+/// The lines at which what the user draws is mirrored.
+void paintMiddle(Canvas canvas, Symmetry symmetry, double scale) {
+  final Symmetry(:x, :y, :width, :height) = symmetry;
+  _paintDashes(canvas, scale, const Color(0xffc2006b), [
+    if (x != null) (Offset(x / 2, 0), Offset(x / 2, height.toDouble())),
+    if (y != null) (Offset(0, y / 2), Offset(width.toDouble(), y / 2)),
+  ]);
+}
+
+/// Dashes on white, which show on every colour.
+void _paintDashes(
+  Canvas canvas,
+  double scale,
+  Color color,
+  List<(Offset, Offset)> sides,
+) {
   final line = Paint()
     ..style = PaintingStyle.stroke
     ..strokeWidth = 2.5 / scale;
-  canvas.drawRect(rect, line..color = Colors.white);
+  final under = Path(), path = Path();
   // Short dashes on small areas, and never too many on large ones.
-  final dash = max(6 / scale, (rect.width + rect.height) / 400);
-  final path = Path();
-  void side(Offset from, Offset to) {
+  final whole = sides.fold(0.0, (sum, s) => sum + (s.$2 - s.$1).distance);
+  final dash = max(6 / scale, whole / 800);
+  for (final (from, to) in sides) {
+    under
+      ..moveTo(from.dx, from.dy)
+      ..lineTo(to.dx, to.dy);
     final length = (to - from).distance;
     for (var at = 0.0; at < length; at += 2 * dash) {
       path
@@ -145,10 +172,7 @@ void paintSelection(Canvas canvas, AreaTool tool, double scale) {
         );
     }
   }
-
-  side(rect.topLeft, rect.topRight);
-  side(rect.topRight, rect.bottomRight);
-  side(rect.bottomRight, rect.bottomLeft);
-  side(rect.bottomLeft, rect.topLeft);
-  canvas.drawPath(path, line..color = Colors.black);
+  canvas
+    ..drawPath(under, line..color = Colors.white)
+    ..drawPath(path, line..color = color);
 }

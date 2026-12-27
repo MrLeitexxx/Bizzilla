@@ -9,6 +9,7 @@ import '../l10n/texts.dart';
 import '../project/area_tool.dart';
 import '../project/draw_shape.dart';
 import '../project/edit_tools.dart';
+import '../project/mirroring.dart';
 import '../project/session.dart';
 import '../project/stitch_kind.dart';
 import '../widgets/color_names.dart';
@@ -520,6 +521,7 @@ class _EditScreenState extends State<EditScreen> {
     // The grid would hide them.
     _paintLines(canvas, visible, scale, details);
     paintSelection(canvas, _area, scale);
+    if (_tools.mirrors) paintMiddle(canvas, _tools.symmetry, scale);
   }
 
   /// The part stitches and lines, with the changes that the user is making.
@@ -591,7 +593,7 @@ class _EditScreenState extends State<EditScreen> {
       },
     );
     paintLooseLines(canvas, _area, scale);
-    if (_tools.ornamentStroke case final place?) {
+    for (final place in _tools.ornamentStroke) {
       paintOrnament(
         canvas,
         offsetOf(place),
@@ -761,6 +763,8 @@ class _EditScreenState extends State<EditScreen> {
     children: [
       if (_tools.tool == EditTool.draw) _kindButtons(wide: wide),
       if (_tools.tool == EditTool.draw) _shapeButton(),
+      if (_tools.tool == EditTool.draw || _tools.tool == EditTool.fill)
+        _mirrorButton(),
       // The same for every colour, or a long name would move the other
       // controls, and the pattern would change its size.
       SizedBox(
@@ -909,6 +913,83 @@ class _EditScreenState extends State<EditScreen> {
           ),
       ],
       child: _menuButton(Icon(_iconOf(_tools.shape), color: color), color),
+    );
+  }
+
+  static Widget _mirrorIcon(Mirroring mirroring, [Color? color]) =>
+      switch (mirroring) {
+        Mirroring.none => Icon(Icons.block, color: color),
+        Mirroring.sides => Icon(Icons.flip, color: color),
+        Mirroring.topAndBottom => RotatedBox(
+          quarterTurns: 1,
+          child: Icon(Icons.flip, color: color),
+        ),
+        Mirroring.both => Icon(Icons.border_inner, color: color),
+      };
+
+  /// Whether to draw on both sides of a middle, and where that is.
+  Widget _mirrorButton() {
+    final mirroring = _tools.mirroring;
+    final isOn = mirroring != Mirroring.none;
+    final scheme = Theme.of(context).colorScheme;
+    PopupMenuItem<VoidCallback> item(
+      Widget icon,
+      String label,
+      VoidCallback action, {
+      bool? selected,
+      bool enabled = true,
+    }) => PopupMenuItem(
+      value: action,
+      enabled: enabled,
+      child: Semantics(
+        selected: selected,
+        child: Row(
+          spacing: 12,
+          children: [
+            icon,
+            Expanded(child: Text(label)),
+            if (selected ?? false) const Icon(Icons.check),
+          ],
+        ),
+      ),
+    );
+    return PopupMenuButton<VoidCallback>(
+      tooltip: texts.symmetryNamed(mirroring.label),
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        for (final way in Mirroring.values)
+          item(
+            _mirrorIcon(way),
+            way.label,
+            () => _tools.mirroring = way,
+            selected: way == mirroring,
+          ),
+        const PopupMenuDivider(),
+        item(
+          const Icon(Icons.open_with),
+          texts.moveMiddle,
+          _tools.placeMiddle,
+          enabled: isOn,
+        ),
+        item(
+          const Icon(Icons.center_focus_strong),
+          texts.resetMiddle,
+          _tools.resetMiddle,
+          enabled: isOn && _tools.isMiddleMoved,
+        ),
+      ],
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: isOn ? scheme.secondaryContainer : null,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        child: isOn
+            ? _menuButton(
+                _mirrorIcon(mirroring, scheme.onSecondaryContainer),
+                scheme.onSecondaryContainer,
+              )
+            : _menuButton(_mirrorIcon(Mirroring.sides)),
+      ),
     );
   }
 

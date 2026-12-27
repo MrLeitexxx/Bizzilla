@@ -148,8 +148,21 @@ class PatternEditor {
 
   /// Puts a French knot or a bead at [point], instead of any that is there.
   bool putOrnament(StitchPoint point, OrnamentKind kind, StitchColor color) =>
-      point.fits(pattern.width, pattern.height) &&
-      _apply(ornaments: {point: Ornament(kind, _valueOf(color))});
+      putOrnaments([point], kind, color);
+
+  bool putOrnaments(
+    Iterable<StitchPoint> points,
+    OrnamentKind kind,
+    StitchColor color,
+  ) {
+    final inside = [
+      for (final point in points)
+        if (point.fits(pattern.width, pattern.height)) point,
+    ];
+    if (inside.isEmpty) return false;
+    final ornament = Ornament(kind, _valueOf(color));
+    return _apply(ornaments: {for (final point in inside) point: ornament});
+  }
 
   bool removeOrnaments(Iterable<StitchPoint> points) =>
       _apply(ornaments: {for (final point in points) point: null});
@@ -228,32 +241,37 @@ class PatternEditor {
 
   /// Fills the area around [cell] that has the same colour. Squares that only
   /// touch at a corner aren't connected.
-  bool fill(int cell, StitchColor? color) {
+  bool fill(int cell, StitchColor? color) => fillAll([cell], color);
+
+  /// Fills the areas around several squares in one step.
+  bool fillAll(Iterable<int> starts, StitchColor? color) {
     final StitchPattern(:width, :cells, :partStitches) = pattern;
-    RangeError.checkValidIndex(cell, cells);
-    final old = cells[cell];
-    final oldParts = partStitches[cell];
     final value = _valueOf(color);
-    if (value == old && oldParts == null) return false;
-    final found = {cell};
-    final toVisit = [cell];
-    while (toVisit.isNotEmpty) {
-      final at = toVisit.removeLast();
-      final x = at % width;
-      for (final next in [
-        if (x > 0) at - 1,
-        if (x < width - 1) at + 1,
-        if (at >= width) at - width,
-        if (at + width < cells.length) at + width,
-      ]) {
-        if (cells[next] == old &&
-            partStitches[next] == oldParts &&
-            found.add(next)) {
-          toVisit.add(next);
+    final found = <int>{};
+    for (final start in starts) {
+      RangeError.checkValidIndex(start, cells);
+      final old = cells[start];
+      final oldParts = partStitches[start];
+      if (value == old && oldParts == null || !found.add(start)) continue;
+      final toVisit = [start];
+      while (toVisit.isNotEmpty) {
+        final at = toVisit.removeLast();
+        final x = at % width;
+        for (final next in [
+          if (x > 0) at - 1,
+          if (x < width - 1) at + 1,
+          if (at >= width) at - width,
+          if (at + width < cells.length) at + width,
+        ]) {
+          if (cells[next] == old &&
+              partStitches[next] == oldParts &&
+              found.add(next)) {
+            toVisit.add(next);
+          }
         }
       }
     }
-    return _applyWhole({for (final at in found) at: value});
+    return found.isNotEmpty && _applyWhole({for (final at in found) at: value});
   }
 
   /// Replaces colours everywhere, all in one step.

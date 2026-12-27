@@ -35,4 +35,5 @@ export 'src/shapes.dart';
 export 'src/square.dart' show SquareMethod, maxSquareSize, squareImage;
 export 'src/square_grid.dart';
 export 'src/symbols.dart';
+export 'src/symmetry.dart';
 export 'src/threads.dart';

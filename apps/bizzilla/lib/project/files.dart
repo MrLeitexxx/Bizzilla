@@ -221,8 +221,6 @@ Future<T?> _guard<T extends Object>(
 }
 
 String _describeLeftOut(OxsLeftOut kind, int count) => switch (kind) {
-  OxsLeftOut.knots => texts.leftOutKnots(count),
-  OxsLeftOut.beads => texts.leftOutBeads(count),
   OxsLeftOut.otherStitches => texts.leftOutOther(count),
   OxsLeftOut.outside => texts.leftOutOutside(count),
   OxsLeftOut.notes => texts.leftOutNotes(count),

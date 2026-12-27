@@ -37,6 +37,11 @@ String look(StitchPattern pattern) => [
   for (final line
       in pattern.backstitches.keys.toList()..sort(StitchLine.compare))
     '$line ${_name(pattern.palette[pattern.backstitches[line]! - 1])}',
+  for (final point
+      in pattern.ornaments.keys.toList()..sort(StitchPoint.compare))
+    if (pattern.ornaments[point] case final ornament?)
+      '$point ${ornament.kind.name} '
+          '${_name(pattern.palette[ornament.color - 1])}',
 ].join('\n');
 
 void main() {
@@ -109,6 +114,75 @@ void main() {
       ..paintParts({8: tl}, green)
       ..drawLines([StitchLine(0, 0, 0, 1)], blue);
     expect(findRareColors(e.pattern, 2).map((r) => r.color), [green]);
+  });
+
+  test('knots and beads are put on, replaced, recoloured and removed', () {
+    final (a, b) = (StitchPoint(0, 0.5), StitchPoint(4, 3));
+    expect(e.putOrnament(a, OrnamentKind.knot, red), isTrue);
+    expect(e.putOrnament(a, OrnamentKind.knot, red), isFalse);
+    expect(e.putOrnament(StitchPoint(4.5, 0), OrnamentKind.knot, red), isFalse);
+    e.putOrnament(b, OrnamentKind.bead, blue);
+    expect(look(e.pattern), '$a knot red\n$b bead blue');
+    expect(e.pattern.hasDetails, isTrue);
+    expect(e.pattern.stitchCounts(), isEmpty);
+    expect(
+      (e.pattern.uses()[red]!.knots, e.pattern.uses()[blue]!.beads),
+      (1, 1),
+    );
+    // Stitches go under them.
+    e
+      ..paint([0, 11], green)
+      ..paint([0, 11], null)
+      ..putOrnament(a, OrnamentKind.bead, red)
+      ..replaceColors({red: green});
+    expect(look(e.pattern), '$a bead green\n$b bead blue');
+    e.replaceColors({blue: null});
+    expect(look(e.pattern), '$a bead green');
+    expect(e.removeOrnaments([a, b]), isTrue);
+    expect(e.removeOrnaments([a, b]), isFalse);
+    expect(e.pattern.hasStitches, isFalse);
+    while (e.undo()) {}
+    expect(e.pattern.hasStitches, isFalse);
+    while (e.redo()) {}
+    expect(e.pattern.hasStitches, isFalse);
+    e.undo();
+    expect(look(e.pattern), '$a bead green');
+  });
+
+  test('colours in knots and beads are never rare', () {
+    e
+      ..paint([0, 1, 2, 3, 4, 5], red)
+      ..paint([7], blue)
+      ..paint([8], green)
+      ..putOrnament(StitchPoint(1, 1), OrnamentKind.knot, blue);
+    expect(findRareColors(e.pattern, 2).map((r) => r.color), [green]);
+  });
+
+  test('a piece takes its knots and beads along', () {
+    e
+      ..paint([5], red)
+      ..putOrnament(StitchPoint(1.5, 1), OrnamentKind.knot, blue)
+      ..putOrnament(StitchPoint(3, 2), OrnamentKind.bead, green)
+      ..putOrnament(StitchPoint(3.5, 2), OrnamentKind.bead, green);
+    const area = Rectangle(1, 1, 2, 1);
+    final piece = Piece.of(e.pattern, area);
+    String only(Piece piece) =>
+        look(piece.pattern).split('\n').skip(1).join('\n');
+    expect(only(piece), '(0.5, 0) knot blue\n(2, 1) bead green');
+    expect(only(piece.mirrored()), '(1.5, 0) knot blue\n(0, 1) bead green');
+    expect(only(piece.flipped()), '(2, 0) bead green\n(0.5, 1) knot blue');
+    expect(only(piece.turned()), '(1, 0.5) knot blue\n(0, 2) bead green');
+    final before = look(e.pattern);
+    e.place(piece, 3, 0, from: area);
+    // The bead falls outside now.
+    expect(look(e.pattern), '''
+3: red
+(3.5, 0) knot blue
+(3.5, 2) bead green''');
+    e.undo();
+    expect(look(e.pattern), before);
+    e.clear(area);
+    expect(look(e.pattern), '(3.5, 2) bead green');
   });
 
   group('a piece', () {
@@ -189,7 +263,7 @@ void main() {
     for (var round = 0; round < 40; round++) {
       final e = PatternEditor(StitchPattern.empty(8, 6));
       for (var i = 0; i < 40; i++) {
-        switch (random.nextInt(8)) {
+        switch (random.nextInt(10)) {
           case 0:
             e.paint([for (var k = 0; k < 6; k++) cell()], any());
           case 1:
@@ -212,6 +286,16 @@ void main() {
             );
           case 7:
             random.nextBool() ? e.undo() : e.redo();
+          case final what:
+            final point = StitchPoint(
+              random.nextInt(17) / 2,
+              random.nextInt(13) / 2,
+            );
+            if (any() case final color?) {
+              e.putOrnament(point, OrnamentKind.values[what - 8], color);
+            } else {
+              e.removeOrnaments([point, ...e.pattern.ornaments.keys.take(2)]);
+            }
         }
       }
       final (chart, history) = chartFromEditor(e);
@@ -247,7 +331,8 @@ void main() {
     e
       ..paint([0], red)
       ..paintParts({1: tl}, blue)
-      ..drawLines([StitchLine(0, 0, 0, 1)], green);
+      ..drawLines([StitchLine(0, 0, 0, 1)], green)
+      ..putOrnament(StitchPoint(1, 1), OrnamentKind.bead, green);
     final (draft, _) = chartFromEditor(e);
     final pattern = makePattern(draft);
     expect(pattern.palette, hasLength(3));
@@ -258,6 +343,10 @@ void main() {
       () => e.paintParts({1: tl}, green),
       () => e.drawLines([StitchLine(0, 0, 0, 1)], red),
       () => e.drawLines([StitchLine(0, 0, 0, 1)], null),
+      () => e.putOrnament(StitchPoint(1, 1), OrnamentKind.knot, green),
+      () => e.putOrnament(StitchPoint(1, 1), OrnamentKind.bead, red),
+      () => e.putOrnament(StitchPoint(1, 2), OrnamentKind.bead, green),
+      () => e.removeOrnaments([StitchPoint(1, 1)]),
     ]) {
       change();
       final (changed, _) = chartFromEditor(e);

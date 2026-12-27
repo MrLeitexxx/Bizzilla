@@ -2,12 +2,15 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart';
+import 'package:flutter/widgets.dart' show Matrix4;
 import 'package:image/image.dart' as image;
 import 'package:pdf/pdf.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
-import '../project/stitch_kind.dart' show backstitchWidth;
+import '../project/stitch_kind.dart'
+    show backstitchWidth, ornamentRadius, ornamentSymbolRadius;
+import '../project/stitched_size.dart' show formatNumber;
 import 'pdf_options.dart';
 import 'threads_in_use.dart';
 
@@ -33,7 +36,8 @@ Future<Uint8List> makePdf(
     ..titlePage(options.includePhoto ? photo : null)
     ..picturePage(finishedSize)
     ..threadPages()
-    ..backstitchPages();
+    ..backstitchPages()
+    ..ornamentPages();
   if (writer.layout.hasMap) writer.mapPage();
   final parts = writer.layout.chartPages;
   for (final (i, part) in parts.indexed) {
@@ -54,6 +58,7 @@ class _PdfWriter {
         chart.height,
         threadsInUse(chart).where((t) => t.count > 0).length,
         lineColorCount: chart.backstitches.values.toSet().length,
+        ornamentCount: chart.ornaments.values.toSet().length,
       ) {
     _text = PdfTtfFont(_document, fonts.text);
     _symbolFont = PdfTtfFont(_document, fonts.symbols);
@@ -279,7 +284,7 @@ class _PdfWriter {
     );
   }
 
-  /// Adds part stitches and backstitches to a picture in which each square is
+  /// Adds everything but full stitches to a picture in which each square is
   /// [scale] pixels wide.
   void _paintDetails(Uint8List bytes, int width, int height, int scale) {
     void dot(int x, int y, int color) {
@@ -318,6 +323,24 @@ class _PdfWriter {
           }
         }
       }
+    });
+    chart.ornaments.forEach((point, ornament) {
+      final color = chart.palette[ornament.color - 1].color;
+      final edge = Rgb.fromValue(color).intensity > 300 ? 0x404040 : 0xc0c0c0;
+      void disc(double radius, int color) {
+        final (x, y) = (point.x * scale, point.y * scale);
+        for (var py = (y - radius).floor(); py < y + radius; py++) {
+          for (var px = (x - radius).floor(); px < x + radius; px++) {
+            final (dx, dy) = (px + 0.5 - x, py + 0.5 - y);
+            if (dx * dx + dy * dy <= radius * radius) dot(px, py, color);
+          }
+        }
+      }
+
+      final radius = max(1.0, scale * ornamentRadius);
+      if (scale >= 4) disc(radius + 1, edge);
+      disc(radius, color);
+      if (scale >= 4 && ornament.kind == OrnamentKind.bead) disc(0.9, edge);
     });
   }
 
@@ -415,6 +438,121 @@ class _PdfWriter {
         );
       }
     }
+  }
+
+  /// French knots and beads, also in a list of their own.
+  void ornamentPages() {
+    const left = PdfLayout.margin;
+    final right = _width - PdfLayout.margin;
+    final counts = <Ornament, int>{};
+    for (final ornament in chart.ornaments.values) {
+      counts.update(ornament, (count) => count + 1, ifAbsent: () => 1);
+    }
+    final rows = [
+      for (final kind in OrnamentKind.values)
+        for (final thread in _allThreads)
+          for (final MapEntry(key: ornament, value: count) in counts.entries)
+            if (ornament.kind == kind && ornament.color == thread.cell)
+              (ornament, thread, count),
+    ];
+    for (var page = 0; page < layout.ornamentPages; page++) {
+      _newPage();
+      _write(texts.knotsAndBeads, left, PdfLayout.margin + 12, size: 14);
+      const heading = PdfLayout.margin + PdfLayout.threadTop - 6;
+      _write(texts.threadOrBeadColor, left + 180, heading, size: 9);
+      _write(texts.howMany, right, heading, size: 9, align: 1);
+      _line(left, heading + 4, right, heading + 4, 0.8, _black);
+      final first = page * layout.threadsPerPage;
+      for (final (i, (ornament, thread, count))
+          in rows.skip(first).take(layout.threadsPerPage).indexed) {
+        final foot =
+            PdfLayout.margin +
+            PdfLayout.threadTop +
+            (i + 1) * PdfLayout.threadRow -
+            1;
+        _ornament(ornament, left + 11, foot - 3, 15);
+        _page
+          ..setFillColor(_pdfColor(thread.color))
+          ..setStrokeColor(_grey)
+          ..setLineWidth(0.4)
+          ..drawRect(left + 40, _up(foot + 1), 26, 9.5)
+          ..fillAndStrokePath();
+        _write(
+          switch (ornament) {
+            Ornament(kind: OrnamentKind.knot) => texts.frenchKnot,
+            Ornament(size: final size?) =>
+              '${texts.bead}, ${formatNumber(size.toDouble())} mm',
+            _ => texts.bead,
+          },
+          left + 80,
+          foot,
+          size: 9,
+          maxWidth: 95,
+        );
+        _write(
+          '$thread',
+          left + 180,
+          foot,
+          size: 9,
+          maxWidth: right - left - 240,
+        );
+        _write('$count', right, foot, size: 9, align: 1);
+      }
+    }
+  }
+
+  /// Draws a French knot, or a bead with a double edge, as on a chart with
+  /// squares of [square] points. The symbol is a drawing instead of text, so
+  /// that apps don't take it for a full stitch.
+  void _ornament(Ornament ornament, double x, double y, double square) {
+    final color = chart.palette[ornament.color - 1].color;
+    final behind = options.coloring == ChartColoring.behind;
+    final ink = !behind || Rgb.fromValue(color).intensity > 380
+        ? _black
+        : const PdfColor(1, 1, 1);
+    // Light edges would be hard to see on paper.
+    final edge = options.coloring != ChartColoring.border
+        ? ink
+        : Rgb.fromValue(color).intensity > 600
+        ? _grey
+        : _pdfColor(color);
+    final radius = square * ornamentSymbolRadius;
+    final isBead = ornament.kind == OrnamentKind.bead;
+    _page
+      ..setFillColor(behind ? _pdfColor(color) : const PdfColor(1, 1, 1))
+      ..setStrokeColor(edge)
+      ..setLineWidth(square * 0.05)
+      ..drawEllipse(x, _up(y), radius, radius)
+      ..fillAndStrokePath();
+    if (isBead) {
+      final inner = radius - square * 0.1;
+      _page
+        ..drawEllipse(x, _up(y), inner, inner)
+        ..strokePath();
+    }
+    // Symbols are ten units wide and count down from the top.
+    final size = square * (isBead ? 0.38 : 0.44);
+    _page
+      ..saveContext()
+      ..setTransform(
+        Matrix4.identity()
+          ..translateByDouble(x - size / 2, _up(y - size / 2), 0, 1)
+          ..scaleByDouble(size / 10, -size / 10, 1, 1),
+      )
+      ..setFillColor(ink)
+      ..drawShape(_symbols[ornament.color - 1].path)
+      ..fillPath()
+      ..restoreContext();
+  }
+
+  void _ornaments(ChartPart part, double left, double top) {
+    final square = layout.square;
+    chart.ornaments.forEach((point, ornament) {
+      final (x, y) = (point.x - part.left, point.y - part.top);
+      // Those between two pages are on both.
+      if (x < 0 || y < 0 || x > part.columns || y > part.rows) return;
+      _ornament(ornament, left + x * square, top + y * square, square);
+    });
   }
 
   /// Draws lines in [color], with dark edges if it's hard to see on paper.
@@ -533,6 +671,7 @@ class _PdfWriter {
     }
     _parts(part, left, top);
     _backstitches(part, left, top);
+    _ornaments(part, left, top);
     _middleMarks(part, left, top, width, height);
   }
 

@@ -35,9 +35,16 @@ Chart chart({String id = 'c1', String title = 'Boat', List<int>? cells}) =>
       cells: Uint16List.fromList(cells ?? [1, 1, 2, 0, 0, 3]),
       partStitches: {3: Quarters.of(PartStitch.slash, 2).painted(1, 3)},
       backstitches: {StitchLine(1, 2, 0, 0.5): 1},
-      ornaments: const [
+      ornaments: {
+        StitchPoint(1.5, 0): const Ornament(OrnamentKind.knot, 2),
+        StitchPoint(0, 2): const Ornament(OrnamentKind.bead, 1, size: 3),
+      },
+      otherOrnaments: const [
         {
-          'bead': [0, 0.5],
+          'kind': 'sequin',
+          'points': [
+            [0, 0.5],
+          ],
         },
       ],
       extra: const {
@@ -97,6 +104,12 @@ BizzillaFile project() => BizzillaFile(
           Uint16List.fromList([1, 3, 3]),
           partStitches: {3: (Quarters.none, Quarters.of(PartStitch.slash, 3))},
           backstitches: {StitchLine(0, 0, 1, 1): (2, 0)},
+          ornaments: {
+            StitchPoint(1, 1): (
+              const Ornament(OrnamentKind.bead, 3, size: 2.5),
+              null,
+            ),
+          },
         ),
       ],
       undone: [
@@ -169,6 +182,14 @@ void main() {
     expect(h.done.single.after, [3, 3, 1]);
     expect(h.done.single.partStitches.keys, [3]);
     expect(h.done.single.backstitches, {StitchLine(1, 1, 0, 0): (2, 0)});
+    expect(h.done.single.ornaments, {
+      StitchPoint(1.0, 1): (
+        const Ornament(OrnamentKind.bead, 3, size: 2.5),
+        null,
+      ),
+    });
+    expect(c.ornaments, chart().ornaments);
+    expect(c.otherOrnaments, chart().otherOrnaments);
   });
 
   test('matches the format in the guide', () {

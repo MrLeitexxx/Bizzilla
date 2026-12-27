@@ -34,7 +34,7 @@ All JSON is UTF-8. Colours are written as `"#RRGGBB"`. IDs contain only letters,
 ```json
 {
   "format": "bizzilla",
-  "version": { "major": 1, "minor": 1 },
+  "version": { "major": 1, "minor": 2 },
   "id": "5d2c…",
   "title": "Fishing boat",
   "charts": [
@@ -90,7 +90,7 @@ The project's `id` never changes.
 | `fullStitches` | One list per row, from the top. Each pair is `[how many, which colour]`, from the left. Colour 0 is bare fabric. Every row adds up to `width` |
 | `partStitches`, `backstitches` | Since 1.1, see below. Always empty in version 1.0 |
 | `author`, `copyright` | Since 1.4, and only in patterns from an OXS file that names them. Keep them |
-| `ornaments` | Reserved for beads and knots, and always empty so far. If you find something here, tell the user that the chart has stitches you can't show |
+| `ornaments` | Since 1.4, see below. French knots and beads. Always empty in older versions |
 
 In the example, the first row has four black stitches and two lemon ones. The second starts with one square of bare fabric.
 
@@ -117,6 +117,26 @@ Both are lists of groups, one for each colour. Every group has the same `color`,
 - **A line** is `[x1, y1, x2, y2]`, in squares from the top left corner of the chart. Fractions are allowed.
 - Backstitches are usually made with one strand, whatever `strands` says. That number is for full stitches.
 - **Match colours by `color` and `threads`.** A colour that is also in the palette has the symbol from there. A colour that is missing from the palette belongs to the chart all the same: version 1.0 removes colours without full stitches from the palette when it saves.
+
+### French knots and beads
+
+`ornaments` is a list of groups too, one for each colour, kind and size:
+
+```json
+"ornaments": [
+  { "threads": [{ "brand": "DMC", "code": "310", "name": "Black", "strands": 2 }],
+    "color": "#000000",
+    "symbol": { "id": "triangle", "path": "M0 10 L5 0 L10 10 Z" },
+    "kind": "knot",
+    "points": [[3, 0.5], [4, 1]] }
+]
+```
+
+- **`kind`** is `knot` for a French knot, or `bead`. Later versions can add others. If you don't know one, keep it as it is, and tell the user that the chart has something you can't show.
+- **A point** is `[x, y]`, in squares from the top left corner of the chart, like the ends of lines. Fractions are allowed: `[0.5, 0.5]` is the middle of the first square. There is at most one ornament at a point.
+- **`size`** is the size of a bead in millimetres, and missing if the pattern doesn't say.
+- They go on top of everything else, and leave the stitches under them as they are.
+- The colour of a bead can belong to a thread. It then says what the bead should look like.
 
 ## project.json
 
@@ -158,6 +178,8 @@ Since 1.1, a step that also changes part stitches or lines has the type `details
 
 - `partStitches`: `[square, before, after]`, where `before` and `after` list the colours of the four corners in the order `tl`, `tr`, `bl`, `br`
 - `backstitches`: `[[x1, y1, x2, y2], before, after]`
+
+Since 1.4, a step that also changes French knots or beads has the type `ornaments`. It has the same fields as `details`, and `ornaments`: `[[x, y], before, after]`, where `before` and `after` are `[kind, colour]`, `[kind, colour, size]`, or `null` for none.
 
 ## Writing files
 

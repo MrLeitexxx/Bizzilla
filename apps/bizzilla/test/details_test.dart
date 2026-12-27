@@ -15,6 +15,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import 'helpers.dart';
 
 const _red = StitchColor(Rgb(255, 0, 0));
+const _green = StitchColor(Rgb(0, 200, 0));
 const _blue = StitchColor(Rgb(0, 0, 255));
 
 Future<ProjectSession> _canvas() async => ProjectSession.blank(
@@ -52,8 +53,18 @@ void main() {
       }
 
       Future<void> choose(StitchKind kind) async {
-        await tester.ensureVisible(find.byTooltip(kind.label));
-        await tester.tap(find.byTooltip(kind.label));
+        final menu = find.byTooltip('Stitch: ${tools.kind.label}');
+        if (menu.evaluate().isEmpty) {
+          await tester.ensureVisible(find.byTooltip(kind.label));
+          await tester.tap(find.byTooltip(kind.label));
+        } else {
+          // There is no room for the buttons.
+          await tester.ensureVisible(menu);
+          await tester.tap(menu);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          await tester.tap(find.text(kind.label).last);
+        }
         await tester.pump(const Duration(seconds: 1));
         expect(tools.kind, kind);
       }
@@ -93,6 +104,41 @@ void main() {
       expect(tools.pattern.backstitches, isEmpty);
       tools.undo();
       expect(tools.pattern.backstitches, hasLength(3));
+
+      tools.erasing = false;
+      await tester.pump();
+      await choose(StitchKind.knot);
+      expect(find.textContaining('Tap the middle'), findsOneWidget);
+      await tap(at(4.1, 8.4));
+      await tap(at(19.95, 11.9));
+      await choose(StitchKind.bead);
+      // It goes where the user lets go.
+      await drag(at(8, 8), at(12.55, 8.95));
+      expect(tools.pattern.ornaments, {
+        StitchPoint(4, 8.5): isA<Ornament>().having(
+          (o) => o.kind,
+          'kind',
+          OrnamentKind.knot,
+        ),
+        StitchPoint(20, 12): isA<Ornament>(),
+        StitchPoint(12.5, 9): isA<Ornament>().having(
+          (o) => o.kind,
+          'kind',
+          OrnamentKind.bead,
+        ),
+      });
+      // The eraser takes both, but no lines.
+      tools.erasing = true;
+      await tester.pump();
+      expect(find.textContaining('Tap a knot'), findsOneWidget);
+      await tap(at(4.1, 8.6));
+      expect(tools.pattern.ornaments, hasLength(2));
+      await drag(at(10.5, 9), at(14.5, 9));
+      expect(tools.pattern.ornaments.keys, [StitchPoint(20, 12)]);
+      await drag(at(1.5, 6), at(6.5, 6));
+      expect(tools.pattern.backstitches, hasLength(3));
+      tools.undo();
+      expect(tools.pattern.ornaments, hasLength(2));
       expect(tester.takeException(), isNull);
       await stopSaving(tester, session);
     });
@@ -204,8 +250,10 @@ void main() {
       (editor) =>
           editor.paint([21], _red) &&
           editor.paintParts({21: 1 << topRight}, _blue) &&
-          editor.drawLines([StitchLine(5, 5, 6, 5)], _blue),
+          editor.drawLines([StitchLine(5, 5, 6, 5)], _blue) &&
+          editor.putOrnament(StitchPoint(1.5, 1.5), OrnamentKind.knot, _green),
     );
+    expect(tools.colorAt(const Offset(1.4, 1.6)), _green);
     expect(tools.colorAt(const Offset(1.2, 1.2)), _red);
     expect(tools.colorAt(const Offset(1.8, 1.2)), _blue);
     expect(tools.colorAt(const Offset(5.5, 5.05)), _blue);
@@ -214,7 +262,10 @@ void main() {
       ..tool = EditTool.replace
       ..color = _red
       ..tap(const Offset(5.5, 5));
+    expect(tools.pattern.uses().keys, [_red, _green]);
+    tools.tap(const Offset(1.5, 1.5));
     expect(tools.pattern.uses().keys, [_red]);
+    expect(tools.pattern.ornaments, hasLength(1));
     expect(tools.pattern.partStitches, isEmpty);
     // Selecting takes them along.
     tools
@@ -237,7 +288,9 @@ void main() {
           editor.drawLines(
             linesBetween(const Point(1, 1), const Point(4, 1)),
             _blue,
-          ),
+          ) &&
+          editor.putOrnament(StitchPoint(5, 5), OrnamentKind.knot, _blue) &&
+          editor.putOrnament(StitchPoint(6, 5), OrnamentKind.bead, _green),
     );
     await showProject(tester, session);
     await waitUntil(tester, () => true);
@@ -251,7 +304,12 @@ void main() {
       tester,
       () => find.textContaining('3 stitches').evaluate().isNotEmpty,
     );
-    expect(find.textContaining('3 backstitches'), findsOneWidget);
+    expect(
+      find.textContaining('3 backstitches, 1 French knot, about 1 skein'),
+      findsOneWidget,
+    );
+    // Beads need no thread.
+    expect(find.text('1 bead'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await stopSaving(tester, session);
   });

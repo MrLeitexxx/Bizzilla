@@ -12,9 +12,6 @@ import 'oxs.dart';
 
 /// Things in an OXS file that a [Chart] can't hold.
 enum OxsLeftOut {
-  knots,
-  beads,
-
   /// Such as sequins, buttons and stitches over several squares.
   otherStitches,
 
@@ -119,6 +116,7 @@ class _OxsReader {
   final _full = <int>[];
   final _parts = <({int x, int y, int corners, int color})>[];
   final _lines = <({num x1, num y1, num x2, num y2, int color})>[];
+  final _ornaments = <({num x, num y, Ornament ornament})>[];
   final _leftOut = <OxsLeftOut, int>{};
 
   static const _maxSide = 0xffff, _maxColor = 0xffff;
@@ -313,6 +311,15 @@ class _OxsReader {
     ));
   }
 
+  /// Such as `knot`, `bead` or `bead3mm`. Null for anything else.
+  static Ornament? _ornamentOf(String kind, int color) {
+    if (kind == 'knot') return Ornament(OrnamentKind.knot, color);
+    if (!kind.startsWith('bead')) return null;
+    final written = RegExp(r'^bead([0-9]{1,3}(\.[0-9]+)?)mm$').firstMatch(kind);
+    final size = num.parse(written?[1] ?? '0');
+    return Ornament(OrnamentKind.bead, color, size: size > 0 ? size : null);
+  }
+
   void _readObject(XmlStartElementEvent tag) {
     final kind = tag.text('objecttype').toLowerCase();
     final x = _number(tag, 'x1'), y = _number(tag, 'y1');
@@ -333,10 +340,14 @@ class _OxsReader {
       if (kind == 'fullcross' && x == column && y == row) {
         return _addFull(column, row, _color(tag));
       }
+      if (_ornamentOf(kind, _color(tag)) case final ornament?) {
+        if (ornament.color > 0) {
+          _ornaments.add((x: x, y: y, ornament: ornament));
+        }
+        return;
+      }
     }
     _leave(switch (kind) {
-      'knot' => OxsLeftOut.knots,
-      _ when kind.startsWith('bead') => OxsLeftOut.beads,
       'minikey' || 'copylabel' => OxsLeftOut.notes,
       _ => OxsLeftOut.otherStitches,
     });
@@ -356,6 +367,10 @@ class _OxsReader {
       for (final line in _lines) {
         right = max(right, max(line.x1, line.x2).ceil());
         bottom = max(bottom, max(line.y1, line.y2).ceil());
+      }
+      for (final (:x, :y, ornament: _) in _ornaments) {
+        right = max(right, x.ceil());
+        bottom = max(bottom, y.ceil());
       }
       width ??= right;
       height ??= bottom;
@@ -400,6 +415,17 @@ class _OxsReader {
         _leave(OxsLeftOut.outside);
       }
     }
+    final ornaments = <StitchPoint, Ornament>{};
+    for (final (:x, :y, :ornament) in _ornaments) {
+      final point = StitchPoint(x, y);
+      final own = ornament.withColor(_numberOf(ornament.color));
+      if (!point.fits(width, height)) {
+        _leave(OxsLeftOut.outside);
+      } else if ((ornaments[point] ??= own) != own) {
+        // Two different ones in the same place.
+        _leave(OxsLeftOut.otherStitches);
+      }
+    }
     return OxsFile(
       Chart(
         id: newId(),
@@ -415,6 +441,7 @@ class _OxsReader {
         cells: cells,
         partStitches: partStitches,
         backstitches: backstitches,
+        ornaments: ornaments,
         extra: {
           if (_author.isNotEmpty) authorField: _author,
           if (_copyright.isNotEmpty) copyrightField: _copyright,
@@ -463,7 +490,13 @@ class _OxsReader {
         color: part.color,
       );
     }
-    if (_lines.any((l) => [l.x1, l.y1, l.x2, l.y2].any((at) => at < 1))) return;
+    if (_lines.any((l) => [l.x1, l.y1, l.x2, l.y2].any((at) => at < 1)) ||
+        _ornaments.any((o) => o.x < 1 || o.y < 1)) {
+      return;
+    }
+    for (final (i, (:x, :y, :ornament)) in _ornaments.indexed) {
+      _ornaments[i] = (x: x - 1, y: y - 1, ornament: ornament);
+    }
     for (final (i, line) in _lines.indexed) {
       _lines[i] = (
         x1: line.x1 - 1,

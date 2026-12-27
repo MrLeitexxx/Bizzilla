@@ -155,6 +155,7 @@ class PdfLayout {
     this.height,
     this.colorCount, {
     required this.lineColorCount,
+    required this.ornamentCount,
     required this.landscape,
   });
 
@@ -165,6 +166,7 @@ class PdfLayout {
     int height,
     int colorCount, {
     int lineColorCount = 0,
+    int ornamentCount = 0,
   }) {
     PdfLayout turned({required bool landscape}) => PdfLayout._(
       options,
@@ -172,6 +174,7 @@ class PdfLayout {
       height,
       colorCount,
       lineColorCount: lineColorCount,
+      ornamentCount: ornamentCount,
       landscape: landscape,
     );
     switch (options.direction) {
@@ -193,6 +196,9 @@ class PdfLayout {
 
   /// How many colours the stitches have, and the backstitches.
   final int colorCount, lineColorCount;
+
+  /// How many different French knots and beads there are.
+  final int ornamentCount;
   final bool landscape;
 
   static const margin = 36.0;
@@ -246,12 +252,14 @@ class PdfLayout {
       (pageHeight - 2 * margin - threadTop - footer) ~/ threadRow;
   late final int threadPages = (colorCount / threadsPerPage).ceil();
   late final int backstitchPages = (lineColorCount / threadsPerPage).ceil();
+  late final int ornamentPages = (ornamentCount / threadsPerPage).ceil();
 
   bool get hasMap => options.includeMap && chartPages.length > 1;
 
   /// The pages before the chart: the title, the picture, the threads and the
   /// map.
-  int get firstPages => 2 + threadPages + backstitchPages + (hasMap ? 1 : 0);
+  int get firstPages =>
+      2 + threadPages + backstitchPages + ornamentPages + (hasMap ? 1 : 0);
   int get pageCount => firstPages + chartPages.length;
 }
 

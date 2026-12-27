@@ -38,6 +38,7 @@ import 'threads.dart';
       pattern.cells,
       pattern.partStitches,
       pattern.backstitches,
+      pattern.ornaments,
     ))
       use.isUsed ? 1 : 0,
   ];
@@ -75,7 +76,10 @@ import 'threads.dart';
     backstitches: pattern.backstitches.map(
       (line, color) => MapEntry(line, numbers[color]),
     ),
-    ornaments: saved?.ornaments ?? const [],
+    ornaments: pattern.ornaments.map(
+      (point, o) => MapEntry(point, o.withColor(numbers[o.color])),
+    ),
+    otherOrnaments: saved?.otherOrnaments ?? const [],
     extra: saved?.extra ?? const {},
   );
   if (saved != null) chart = chart.revisedFrom(saved);
@@ -88,6 +92,7 @@ import 'threads.dart';
         e.after,
         partStitches: e.partStitches,
         backstitches: e.backstitches,
+        ornaments: e.ornaments,
       ),
   ];
   return (
@@ -113,6 +118,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
         chart.cells,
         partStitches: chart.partStitches,
         backstitches: chart.backstitches,
+        ornaments: chart.ornaments,
       ),
     );
   }
@@ -129,6 +135,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
         e.after,
         partStitches: e.partStitches,
         backstitches: e.backstitches,
+        ornaments: e.ornaments,
       ),
   ];
   return PatternEditor(
@@ -142,6 +149,9 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
       ),
       backstitches: chart.backstitches.map(
         (line, color) => MapEntry(line, numberOf(color)),
+      ),
+      ornaments: chart.ornaments.map(
+        (point, o) => MapEntry(point, o.withColor(numberOf(o.color))),
       ),
     ),
     done: convert(history.done),

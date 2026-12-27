@@ -152,6 +152,7 @@ class _PdfDialogState extends State<_PdfDialog> {
       widget.chart.height,
       widget.colorCount,
       lineColorCount: widget.chart.backstitches.values.toSet().length,
+      ornamentCount: widget.chart.ornaments.values.toSet().length,
     );
     final theme = Theme.of(context);
     return AlertDialog(

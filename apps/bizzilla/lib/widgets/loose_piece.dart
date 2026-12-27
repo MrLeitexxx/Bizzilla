@@ -84,11 +84,14 @@ void paintLoosePiece(
   _onPiece(canvas, tool, (details, whole) => details.paintParts(canvas, whole));
 }
 
-/// Draws the backstitches that are moving, which go over everything.
+/// Draws the backstitches, knots and beads that are moving, which go over
+/// everything.
 void paintLooseLines(Canvas canvas, AreaTool tool, double scale) => _onPiece(
   canvas,
   tool,
-  (details, whole) => details.paintLines(canvas, whole, scale),
+  (details, whole) => details
+    ..paintLines(canvas, whole, scale)
+    ..paintOrnaments(canvas, whole, scale),
 );
 
 void _onPiece(

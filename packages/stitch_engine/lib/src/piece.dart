@@ -1,7 +1,8 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:bizzilla_format/bizzilla_format.dart' show Quarters, StitchLine;
+import 'package:bizzilla_format/bizzilla_format.dart'
+    show Quarters, StitchLine, StitchPoint;
 
 import 'pattern.dart';
 
@@ -24,7 +25,8 @@ class Piece {
 
   Piece._(this.pattern);
 
-  /// Copies [area] of [pattern], and the backstitches that lie inside it.
+  /// Copies [area] of [pattern], with the backstitches, French knots and beads
+  /// that lie inside it.
   factory Piece.of(StitchPattern pattern, Rectangle<int> area) => Piece._(
     StitchPattern(
       area.width,
@@ -56,6 +58,12 @@ class Piece {
               line.x2 - area.left,
               line.y2 - area.top,
             ): color,
+      },
+      ornaments: {
+        for (final MapEntry(key: point, value: ornament)
+            in pattern.ornaments.entries)
+          if (isPointInside(point, area))
+            StitchPoint(point.x - area.left, point.y - area.top): ornament,
       },
     ),
   );
@@ -138,6 +146,10 @@ class Piece {
           final (x2, y2) = move(line.x2, line.y2);
           return MapEntry(StitchLine(x1, y1, x2, y2), color);
         }),
+        ornaments: pattern.ornaments.map((point, ornament) {
+          final (x, y) = move(point.x, point.y);
+          return MapEntry(StitchPoint(x, y), ornament);
+        }),
       ),
     );
   }
@@ -155,3 +167,7 @@ class Piece {
 bool isInside(StitchLine line, Rectangle<int> area) =>
     area.containsPoint(Point(line.x1, line.y1)) &&
     area.containsPoint(Point(line.x2, line.y2));
+
+/// Whether [point] is in [area] or on its edge.
+bool isPointInside(StitchPoint point, Rectangle<int> area) =>
+    area.containsPoint(Point(point.x, point.y));

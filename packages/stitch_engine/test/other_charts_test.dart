@@ -89,11 +89,17 @@ void main() {
         palette: [color(1), color(2), color(3), color(4)],
         cells: Uint16List.fromList([3, 0]),
         partStitches: {1: Quarters.of(1, 4)},
+        ornaments: {
+          StitchPoint(2, 1): const Ornament(OrnamentKind.bead, 2, size: 3),
+        },
       ),
     );
-    expect(chart.palette.map((c) => c.color), [3, 4]);
-    expect(chart.cells, [1, 0]);
-    expect(chart.partStitches, {1: Quarters.of(1, 2)});
+    expect(chart.palette.map((c) => c.color), [2, 3, 4]);
+    expect(chart.ornaments, {
+      StitchPoint(2, 1): const Ornament(OrnamentKind.bead, 1, size: 3),
+    });
+    expect(chart.cells, [2, 0]);
+    expect(chart.partStitches, {1: Quarters.of(1, 3)});
   });
 
   test('a colour that the file has twice becomes one', () {

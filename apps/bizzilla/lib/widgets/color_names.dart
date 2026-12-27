@@ -16,10 +16,12 @@ String describeColor(StitchColor color) => switch (color.thread) {
   null => hexOf(color.color),
 };
 
-/// Such as `120 stitches, 14 backstitches`.
+/// Such as `120 stitches, 14 backstitches, 3 French knots`.
 String describeUse(ColorUse use) => [
-  if (use.stitches > 0 || use.lines == 0) texts.stitchCount(use.stitches),
+  if (use.stitches > 0 || !use.isUsed) texts.stitchCount(use.stitches),
   if (use.lines > 0) texts.backstitchCount(use.lines),
+  if (use.knots > 0) texts.knotCount(use.knots),
+  if (use.beads > 0) texts.beadCount(use.beads),
 ].join(', ');
 
 /// A small square of the colour.

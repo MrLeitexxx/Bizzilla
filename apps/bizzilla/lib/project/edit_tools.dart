@@ -92,6 +92,10 @@ class EditTools extends ChangeNotifier {
   var lineStroke = const <StitchLine>[];
   final erasedLines = <StitchLine>{};
 
+  /// Where the user is putting a French knot or a bead, or taking them out.
+  StitchPoint? ornamentStroke;
+  final erasedOrnaments = <StitchPoint>{};
+
   /// Where the drag started that draws a line or part stitches.
   Offset? _start;
 
@@ -109,6 +113,8 @@ class EditTools extends ChangeNotifier {
       ? (_shape == DrawShape.free ? _tool.hint : texts.shapeHint)
       : _kind.isPart
       ? texts.partHint
+      : _kind.ornament != null
+      ? (_erasing ? texts.eraseOrnamentHint : texts.ornamentHint)
       : _erasing
       ? texts.eraseLineHint
       : texts.lineHint;
@@ -255,15 +261,16 @@ class EditTools extends ChangeNotifier {
     return y * pattern.width + x;
   }
 
-  /// The colour of the stitch at a position: a backstitch, or what is in that
-  /// corner of the square.
+  /// The colour of the stitch at a position: a knot, a bead or a backstitch,
+  /// or else what is in that corner of the square.
   StitchColor? colorAt(Offset point) {
     final cell = cellAt(point);
     if (cell == null) return null;
-    final line = lineAt(pattern.backstitches.keys, point, 0.1);
-    final color = line == null
-        ? pattern.quartersOf(cell)[cornerAt(point)]
-        : pattern.backstitches[line]!;
+    final StitchPattern(:backstitches, :ornaments) = pattern;
+    final color =
+        ornaments[ornamentAt(ornaments.keys, point, ornamentRadius)]?.color ??
+        backstitches[lineAt(backstitches.keys, point, 0.1)] ??
+        pattern.quartersOf(cell)[cornerAt(point)];
     return color == 0 ? null : pattern.palette[color - 1];
   }
 
@@ -301,11 +308,28 @@ class EditTools extends ChangeNotifier {
       _paint([cell], (editor) => editor.paintParts(corners, ink));
     } else if (_kind == StitchKind.full) {
       _edit((editor) => editor.paint([cell], ink));
+    } else if (_kind.ornament case final kind?) {
+      if (_erasing) {
+        final place = _ornamentNear(point);
+        if (place != null) _edit((editor) => editor.removeOrnaments([place]));
+      } else {
+        _putOrnament(_placeAt(point), kind);
+      }
     } else if (_erasing) {
       final line = lineAt(pattern.backstitches.keys, point, _lineReach);
       if (line != null) _edit((editor) => editor.drawLines([line], null));
     }
   }
+
+  StitchPoint _placeAt(Offset point) =>
+      ornamentPlace(point, pattern.width, pattern.height);
+
+  /// The eraser takes the knot or bead that a tap would replace.
+  StitchPoint? _ornamentNear(Offset point) =>
+      ornamentAt(pattern.ornaments.keys, point, 0.4);
+
+  void _putOrnament(StitchPoint place, OrnamentKind kind) =>
+      _edit((editor) => editor.putOrnament(place, kind, _color));
 
   /// How far from a line the eraser still takes it, in squares.
   static const _lineReach = 0.35;
@@ -334,9 +358,16 @@ class EditTools extends ChangeNotifier {
       final steps = max(1, ((to - from).distance * 4).ceil());
       for (var i = 0; i <= steps; i++) {
         final point = Offset.lerp(from, to, i / steps)!;
-        final line = lineAt(pattern.backstitches.keys, point, _lineReach);
-        if (line != null) erasedLines.add(line);
+        if (_kind == StitchKind.line) {
+          final line = lineAt(pattern.backstitches.keys, point, _lineReach);
+          if (line != null) erasedLines.add(line);
+        } else if (_ornamentNear(point) case final place?) {
+          erasedOrnaments.add(place);
+        }
       }
+    } else if (_kind.ornament != null) {
+      // Goes along until the user lets go.
+      ornamentStroke = _placeAt(to);
     } else {
       Point<int> corner(Offset point) => Point(
         point.dx.round().clamp(0, pattern.width),
@@ -354,6 +385,8 @@ class EditTools extends ChangeNotifier {
     partStroke.clear();
     lineStroke = const [];
     erasedLines.clear();
+    ornamentStroke = null;
+    erasedOrnaments.clear();
   }
 
   /// Whether dragging draws, rather than moves the picture.
@@ -390,6 +423,15 @@ class EditTools extends ChangeNotifier {
       final corners = {...partStroke};
       _clearStroke();
       _paint(corners.keys, (editor) => editor.paintParts(corners, color));
+    } else if (ornamentStroke case final place?) {
+      _clearStroke();
+      _putOrnament(place, _kind.ornament!);
+      notifyListeners();
+    } else if (erasedOrnaments.isNotEmpty) {
+      final places = [...erasedOrnaments];
+      _clearStroke();
+      _edit((editor) => editor.removeOrnaments(places));
+      notifyListeners();
     } else {
       final lines = _erasing ? [...erasedLines] : lineStroke;
       _clearStroke();

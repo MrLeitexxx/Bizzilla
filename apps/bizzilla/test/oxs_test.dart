@@ -40,7 +40,11 @@ void main() {
     final storage = temporaryStorage();
     await const Fabric(LengthUnit.inch, 14).save(storage);
     final session = await ProjectSession.fromProject(
-      _file(),
+      _file(
+        body:
+            '<object x1="3.5" y1="6" palindex="2" objecttype="bead3mm"/>'
+            '<object x1="0" y1="1" palindex="1" objecttype="knot"/>',
+      ),
       'C:/Patterns/Owl.oxs',
       storage,
       savedPath: 'C:/Patterns/Owl.oxs',
@@ -71,6 +75,10 @@ void main() {
       'Madeira 2400',
     ]);
     expect(chart.palette.every((c) => c.symbol != null), isTrue);
+    expect(chart.ornaments, {
+      StitchPoint(3.5, 6): const Ornament(OrnamentKind.bead, 2, size: 3),
+      StitchPoint(0, 1): const Ornament(OrnamentKind.knot, 1),
+    });
 
     final again = await ProjectSession.fromProject(
       (await session.encode()).bytes,
@@ -80,6 +88,7 @@ void main() {
     version = again.project.versions.single;
     expect(again.project.isBlank, isTrue);
     expect(version.patterns.single.editor.canUndo, isTrue);
+    expect(version.patterns.single.editor.pattern.ornaments, chart.ornaments);
     expect(version.patterns.single.editor.pattern.palette.map(describeColor), [
       'DMC 310 Black',
       'Madeira 2400 Coal',
@@ -109,9 +118,9 @@ void main() {
     );
   });
 
-  for (final (language, title, knots) in [
-    ('en', 'Some things can’t be shown', '• 2 French knots'),
-    ('it', 'Alcune cose non si possono mostrare', '• 2 punti nodini'),
+  for (final (language, title, missing) in [
+    ('en', 'Some things can’t be shown', '• 2 other special stitches'),
+    ('it', 'Alcune cose non si possono mostrare', '• 2 altri punti speciali'),
   ]) {
     testWidgets('says what is missing or wrong, $language', (tester) async {
       final storage = temporaryStorage();
@@ -123,17 +132,17 @@ void main() {
         textScale: 1.5,
       );
       final context = tester.element(find.byType(Scaffold));
-      const knot = '<object x1="1" y1="1" palindex="1" objecttype="knot"/>';
+      const flower = '<object x1="1" y1="1" palindex="1" objecttype="queen"/>';
       final good = File('${storage.folder.path}/a.oxs')
         ..writeAsBytesSync(
           _file(
-            body: '$knot$knot',
+            body: '$flower$flower',
             title: 'Owl & Cat'.replaceAll('&', '&amp;'),
           ),
         );
       final opening = openRecent(context, storage, good.path);
       await waitUntil(tester, () => find.text(title).evaluate().isNotEmpty);
-      expect(find.textContaining(knots), findsOneWidget);
+      expect(find.textContaining(missing), findsOneWidget);
       await tester.tap(find.text('OK'));
       ProjectSession? session;
       opening.then((opened) => session = opened);

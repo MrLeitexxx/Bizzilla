@@ -24,6 +24,8 @@ class ChartHistory {
     }
   }
 
+  static const _types = {'stitches', 'details', 'ornaments'};
+
   /// Returns null if the steps can't be used: because another app has changed
   /// the chart since, or because a newer app added steps of an unknown type.
   static ChartHistory? fromJson(Object? json, Chart chart) {
@@ -33,7 +35,7 @@ class ChartHistory {
       ...o.list('done', JsonObject.from),
       ...o.list('undone', JsonObject.from),
     ]) {
-      if (!const {'stitches', 'details'}.contains(item.get<String>('type'))) {
+      if (!_types.contains(item.get<String>('type'))) {
         return null;
       }
     }
@@ -44,7 +46,7 @@ class ChartHistory {
       (item) =>
           item is int ? item : throw FormatException('Bad colour number', item),
     );
-    // Version 1.0 doesn't list the colours of part stitches and backstitches.
+    // Older versions don't list the colours of stitches they don't know.
     for (final color in chart.palette.skip(chartColors.length)) {
       final known = palette.indexWhere((other) => other.key == color.key);
       if (known < 0) palette.add(color);
@@ -97,6 +99,7 @@ class HistoryEdit {
     this.after, {
     this.partStitches = const {},
     this.backstitches = const {},
+    this.ornaments = const {},
   }) {
     if (cells.length != before.length || cells.length != after.length) {
       throw const FormatException('A step is incomplete');
@@ -159,6 +162,18 @@ class HistoryEdit {
           },
         ),
       ),
+      ornaments: Map.fromEntries(
+        o.list(
+          'ornaments',
+          (item) => switch (item) {
+            [final point, final before, final after] => MapEntry(
+              _point(point, chart),
+              (_ornament(before), _ornament(after)),
+            ),
+            _ => throw FormatException('Bad step in the history', item),
+          },
+        ),
+      ),
     );
   }
 
@@ -180,6 +195,27 @@ class HistoryEdit {
     throw FormatException('Bad backstitch', json);
   }
 
+  static StitchPoint _point(Object? json, Chart chart) {
+    final point = StitchPoint.fromJson(json);
+    if (point.fits(chart.width, chart.height)) return point;
+    throw FormatException('Bad point', json);
+  }
+
+  static Ornament? _ornament(Object? json) {
+    if (json == null) return null;
+    if (json case [final String kind, final int color, ...final rest]
+        when color > 0 && rest.length <= 1) {
+      if (OrnamentKind.values.asNameMap()[kind] case final kind?) {
+        return Ornament(
+          kind,
+          color,
+          size: Ornament.checkSize(rest.firstOrNull),
+        );
+      }
+    }
+    throw FormatException('Bad knot or bead', json);
+  }
+
   final Int32List cells;
   final Uint16List before;
   final Uint16List after;
@@ -190,6 +226,9 @@ class HistoryEdit {
   /// The colours of backstitches before and after. 0 if there was none.
   final Map<StitchLine, (int, int)> backstitches;
 
+  /// French knots and beads before and after. Null if there was none.
+  final Map<StitchPoint, (Ornament?, Ornament?)> ornaments;
+
   Iterable<int> get _colors => [
     ...before,
     ...after,
@@ -198,7 +237,15 @@ class HistoryEdit {
       ...after.colors,
     ],
     for (final (before, after) in backstitches.values) ...[before, after],
+    for (final (before, after) in ornaments.values) ...[
+      ?before?.color,
+      ?after?.color,
+    ],
   ];
+
+  static List<Object>? _ornamentToJson(Ornament? ornament) => ornament == null
+      ? null
+      : [ornament.kind.name, ornament.color, ?ornament.size];
 
   Map<String, Object?> _toJson() {
     final order = List.generate(cells.length, (i) => i)
@@ -214,11 +261,12 @@ class HistoryEdit {
         runs.add([cells[i], 1, before[i], after[i]]);
       }
     }
-    if (partStitches.isEmpty && backstitches.isEmpty) {
+    if (partStitches.isEmpty && backstitches.isEmpty && ornaments.isEmpty) {
       return {'type': 'stitches', 'runs': runs};
     }
     return {
-      'type': 'details',
+      // Older versions skip a history with a type they don't know.
+      'type': ornaments.isEmpty ? 'details' : 'ornaments',
       'runs': runs,
       'partStitches': [
         for (final MapEntry(key: cell, value: (before, after))
@@ -230,6 +278,12 @@ class HistoryEdit {
             in backstitches.entries)
           [line.toJson(), before, after],
       ],
+      if (ornaments.isNotEmpty)
+        'ornaments': [
+          for (final MapEntry(key: point, value: (before, after))
+              in ornaments.entries)
+            [point.toJson(), _ornamentToJson(before), _ornamentToJson(after)],
+        ],
     };
   }
 }

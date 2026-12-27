@@ -57,7 +57,10 @@ Chart chartFromElsewhere(Chart chart) {
     backstitches: chart.backstitches.map(
       (line, color) => MapEntry(line, changes[color]),
     ),
-    ornaments: chart.ornaments,
+    ornaments: chart.ornaments.map(
+      (point, o) => MapEntry(point, o.withColor(changes[o.color])),
+    ),
+    otherOrnaments: chart.otherOrnaments,
     extra: chart.extra,
   );
 }

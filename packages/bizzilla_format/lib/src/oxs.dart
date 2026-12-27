@@ -159,6 +159,16 @@ Uint8List encodeOxs(
       'objecttype': 'quarter',
     });
   }
+  for (final point
+      in chart.ornaments.keys.toList()..sort(StitchPoint.compare)) {
+    final Ornament(:kind, :color, :size) = chart.ornaments[point]!;
+    tag('object', {
+      'x1': point.x,
+      'y1': point.y,
+      'palindex': color,
+      'objecttype': size == null ? kind.name : '${kind.name}${size}mm',
+    });
+  }
   out.write('</ornaments_inc_knots_and_beads>\n<commentboxes/>\n</chart>\n');
   return utf8.encode('$out');
 }

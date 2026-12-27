@@ -258,28 +258,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String leftOutKnots(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count punti nodini',
-      one: '1 punto nodini',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String leftOutBeads(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count perline',
-      one: '1 perlina',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String leftOutOther(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1223,7 +1201,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpStartText =>
-      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.\n\nPuoi anche iniziare senza una foto. Premi Tela vuota nella schermata iniziale, scegli una misura e disegna il tuo schema. Ha solo i passaggi Modifica e Schema.\n\nApri un progetto apre anche schemi di altri programmi di punto croce, se sono file OXS. Inizia così un nuovo progetto senza foto, e il file originale resta com’è. Lo schema riceve i simboli di Bizzilla. Bizzilla non può ancora mostrare perline e punti nodini, e ti avvisa se ce ne sono.';
+      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.\n\nPuoi anche iniziare senza una foto. Premi Tela vuota nella schermata iniziale, scegli una misura e disegna il tuo schema. Ha solo i passaggi Modifica e Schema.\n\nApri un progetto apre anche schemi di altri programmi di punto croce, se sono file OXS. Inizia così un nuovo progetto senza foto, e il file originale resta com’è. Lo schema riceve i simboli di Bizzilla. Se c’è qualcosa che Bizzilla non può mostrare, come i bottoni, ti avvisa.';
 
   @override
   String get helpColorsText =>
@@ -1235,11 +1213,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
-      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco. Per vedere dove si trova un colore, tocca un punto e attiva Evidenzia un colore, la lampadina.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
+      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco. Per vedere dove si trova un colore, tocca un punto e attiva Evidenzia un colore, la lampadina.\n\nUn nodino è un cerchio attorno al simbolo del suo colore, e una perlina è un doppio cerchio. Nel PDF hanno un elenco tutto loro.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, e per i nodini, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
 
   @override
   String get helpSaving => 'Salvataggio e backup';
@@ -1644,6 +1622,56 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get eraseLineHint =>
       'Tocca una linea per toglierla, oppure trascina su più linee';
+
+  @override
+  String get frenchKnot => 'Punto nodini';
+
+  @override
+  String get bead => 'Perlina';
+
+  @override
+  String get ornamentHint =>
+      'Tocca il centro, il bordo o l’angolo di un quadretto. Oppure trascina fino al punto giusto e lascia';
+
+  @override
+  String get eraseOrnamentHint =>
+      'Tocca un nodino o una perlina per toglierli, oppure trascina su più elementi';
+
+  @override
+  String stitchNamed(String name) {
+    return 'Punto: $name';
+  }
+
+  @override
+  String knotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nodini',
+      one: '1 nodino',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String beadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perline',
+      one: '1 perlina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get knotsAndBeads => 'Punto nodini e perline';
+
+  @override
+  String get threadOrBeadColor => 'Filo, o colore della perlina';
+
+  @override
+  String get howMany => 'Quantità';
 
   @override
   String get length => 'Lunghezza';

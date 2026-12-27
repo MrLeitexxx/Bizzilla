@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../project/highlight.dart';
+import '../project/stitch_kind.dart' show offsetOf, ornamentSymbolRadius;
 import 'color_names.dart';
 import 'detail_painter.dart';
 import 'symbols.dart';
@@ -21,7 +22,7 @@ class PatternPainter {
   List<StitchSymbol> _symbols = const [];
   final _blocks = <int, ui.Paragraph>{};
 
-  /// Single symbols, for part stitches: by number, and their colour.
+  /// Single symbols, for all but full stitches: by number, and their colour.
   final _single = <(int, Color), ui.Paragraph>{};
   DetailPainter? _details;
 
@@ -33,7 +34,8 @@ class PatternPainter {
   /// The smallest size on screen at which symbols can be told apart.
   static const smallestScale = 8.0;
 
-  /// Backstitches are left out, because they go over the grid.
+  /// Backstitches, knots and beads are left out, because they go over the
+  /// grid. See [paintOrnaments].
   ///
   /// With [onColors], the symbols go over the chart's colours. Otherwise they
   /// are on white, with [selected] marked. With [highlight], the symbols of
@@ -107,21 +109,62 @@ class PatternPainter {
         canvas
           ..drawPath(path, Paint()..color = fill)
           ..drawPath(path, edge);
-        final ink = _inkOf(shape.color);
-        final symbol = _single[(shape.color, ink)] ??= _layOutText(
-          _symbols[shape.color - 1].character,
-          ink,
-        );
         final (dx, dy) = shape.center;
-        final size = shape.symbolSize;
-        canvas
-          ..save()
-          ..translate(x + dx - size / 2, y + dy - size / 2)
-          ..scale(size / _fontSize)
-          ..drawParagraph(symbol, Offset.zero)
-          ..restore();
+        _paintSymbol(
+          canvas,
+          Offset(x + dx, y + dy),
+          shape.symbolSize,
+          shape.color,
+        );
       }
     });
+  }
+
+  /// French knots and beads with the symbol of their colour, for after the
+  /// backstitches. [paint] has to come first.
+  void paintOrnaments(
+    Canvas canvas,
+    Rect visible, {
+    int? selected,
+    required Color mark,
+  }) => _details!.eachOrnament(visible, (place, ornament) {
+    final color = ornament.color;
+    final middle = offsetOf(place);
+    final ink = _inkOf(color);
+    final isBead = ornament.kind == OrnamentKind.bead;
+    canvas.drawCircle(
+      middle,
+      ornamentSymbolRadius,
+      Paint()
+        ..color = _onColors
+            ? colorOnScreen(_details!.colorOf(color))
+            : selected == color
+            ? mark
+            : Colors.white,
+    );
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = ink
+      ..strokeWidth = 0.05;
+    canvas.drawCircle(middle, ornamentSymbolRadius, edge);
+    if (isBead) canvas.drawCircle(middle, ornamentSymbolRadius - 0.1, edge);
+    _paintSymbol(canvas, middle, isBead ? 0.38 : 0.44, color);
+  });
+
+  /// The symbol of a colour around [middle], in [size] compared to a full
+  /// stitch.
+  void _paintSymbol(Canvas canvas, Offset middle, double size, int color) {
+    final ink = _inkOf(color);
+    final symbol = _single[(color, ink)] ??= _layOutText(
+      _symbols[color - 1].character,
+      ink,
+    );
+    canvas
+      ..save()
+      ..translate(middle.dx - size / 2, middle.dy - size / 2)
+      ..scale(size / _fontSize)
+      ..drawParagraph(symbol, Offset.zero)
+      ..restore();
   }
 
   /// The colour of a symbol.

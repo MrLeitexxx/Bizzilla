@@ -18,6 +18,7 @@ const red = ChartColor(
 Chart chart({
   Map<int, Quarters> parts = const {},
   Map<StitchLine, int> lines = const {},
+  Map<StitchPoint, Ornament> ornaments = const {},
 }) => Chart(
   id: 'c',
   width: 3,
@@ -26,6 +27,7 @@ Chart chart({
   cells: Uint16List.fromList([1, 0, 0, 0, 0, 0]),
   partStitches: parts,
   backstitches: lines,
+  ornaments: ornaments,
 );
 
 /// As a file, changed by [change], and back.
@@ -134,6 +136,181 @@ void main() {
     }, again)!;
     expect(history.chartColors, [1, 2]);
     expect(history.palette, hasLength(2));
+  });
+
+  group('knots and beads', () {
+    const knot = Ornament(OrnamentKind.knot, 2);
+    const bead = Ornament(OrnamentKind.bead, 1);
+    final all = {
+      StitchPoint(3, 2): bead,
+      StitchPoint(0.5, 0.5): knot,
+      StitchPoint(0, 0): knot,
+      StitchPoint(1, 1): const Ornament(OrnamentKind.bead, 1, size: 3),
+    };
+
+    test('are written with their colours', () {
+      final json = chart(ornaments: all).toJson()['ornaments']! as List;
+      expect(json, [
+        {
+          ...black.toJson(),
+          'kind': 'bead',
+          'points': [
+            [3, 2],
+          ],
+        },
+        {
+          ...black.toJson(),
+          'kind': 'bead',
+          'size': 3,
+          'points': [
+            [1, 1],
+          ],
+        },
+        {
+          ...red.toJson(),
+          'kind': 'knot',
+          'points': [
+            [0, 0],
+            [0.5, 0.5],
+          ],
+        },
+      ]);
+      expect(reopened(chart(ornaments: all)).ornaments, all);
+    });
+
+    test('keep a colour that an older version left out', () {
+      final again = reopened(
+        chart(ornaments: all),
+        (json) => (json['palette'] as List).removeLast(),
+      );
+      expect(again.palette.last.color, 0xff0000);
+      expect(again.ornaments, all);
+    });
+
+    test('are counted apart from stitches', () {
+      final uses = chart(ornaments: all).countUses();
+      expect((uses[1].stitches, uses[1].beads, uses[1].knots), (1, 2, 0));
+      expect((uses[2].stitches, uses[2].beads, uses[2].knots), (0, 0, 2));
+      expect(uses[2].isUsed, isTrue);
+    });
+
+    test('of a later version stay as they are', () {
+      final later = {
+        'kind': 'sequin',
+        'points': [
+          [9, 9],
+        ],
+      };
+      final again = reopened(
+        chart(ornaments: all),
+        (json) => (json['ornaments'] as List).add(later),
+      );
+      expect(again.otherOrnaments, [later]);
+      expect((again.toJson()['ornaments']! as List).last, later);
+      expect(again.copyWith(title: 'x').otherOrnaments, [later]);
+    });
+
+    test('that are wrong are refused', () {
+      for (final (points, size) in <(Object?, Object?)>[
+        (null, null),
+        ([null], null),
+        (
+          [
+            [4, 0],
+          ],
+          null,
+        ),
+        (
+          [
+            [0, -0.5],
+          ],
+          null,
+        ),
+        (
+          [
+            [0, 0, 0],
+          ],
+          null,
+        ),
+        (
+          [
+            [0, '0'],
+          ],
+          null,
+        ),
+        (<Object?>[], 'large'),
+        (<Object?>[], 0),
+      ]) {
+        expect(
+          () => reopened(chart(), (json) {
+            json['ornaments'] = [
+              {...red.toJson(), 'kind': 'bead', 'points': points, 'size': size},
+            ];
+          }),
+          throwsFormatException,
+          reason: '$points $size',
+        );
+      }
+      for (final step in <Object?>[
+        null,
+        [
+          [0, 0],
+          null,
+        ],
+        [
+          [9, 0],
+          null,
+          null,
+        ],
+        [
+          [0, 0],
+          ['knot', 0],
+          null,
+        ],
+        [
+          [0, 0],
+          ['knot', 2],
+          null,
+        ],
+        [
+          [0, 0],
+          ['cat', 1],
+          null,
+        ],
+        [
+          [0, 0],
+          ['bead', 1, -1],
+          null,
+        ],
+      ]) {
+        expect(
+          () => ChartHistory.fromJson(
+            {
+              'chartRevision': 1,
+              'palette': [black.toJson()],
+              'chartColors': [1],
+              'done': [
+                {
+                  'type': 'ornaments',
+                  'runs': <Object?>[],
+                  'ornaments': [step],
+                },
+              ],
+              'undone': <Object?>[],
+            },
+            Chart(
+              id: 'c',
+              width: 1,
+              height: 1,
+              palette: const [black],
+              cells: Uint16List(1),
+            ),
+          ),
+          throwsFormatException,
+          reason: '$step',
+        );
+      }
+    });
   });
 
   test('wrong details are refused', () {

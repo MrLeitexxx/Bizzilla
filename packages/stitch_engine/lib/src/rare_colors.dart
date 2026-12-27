@@ -16,8 +16,9 @@ List<RareColor> findRareColors(StitchPattern pattern, int threshold) {
   if (common.isEmpty) return const [];
   final rare = [
     for (final MapEntry(key: color, value: n) in counts.entries)
-      // Lines are only ever there because the user drew them.
-      if (n <= threshold && uses[color]!.lines == 0)
+      // Lines, knots and beads are only there because someone wanted them.
+      if (n <= threshold &&
+          uses[color]!.lines + uses[color]!.knots + uses[color]!.beads == 0)
         (color: color, count: n, replacement: _closest(color.color, common)),
   ];
   return rare

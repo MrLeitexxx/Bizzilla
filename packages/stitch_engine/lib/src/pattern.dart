@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart'
-    show ChartThread, ColorUse, Quarters, StitchLine;
+    show ChartThread, ColorUse, Ornament, Quarters, StitchLine, StitchPoint;
 
 import 'rgb.dart';
 import 'threads.dart';
@@ -59,8 +59,10 @@ class StitchPattern {
     this.cells, {
     Map<int, Quarters>? partStitches,
     Map<StitchLine, int>? backstitches,
+    Map<StitchPoint, Ornament>? ornaments,
   }) : partStitches = partStitches ?? {},
-       backstitches = backstitches ?? {} {
+       backstitches = backstitches ?? {},
+       ornaments = ornaments ?? {} {
     if (width < 1 || height < 1 || cells.length != width * height) {
       throw ArgumentError(
         'A $width x $height pattern does not fit ${cells.length} stitches',
@@ -92,6 +94,9 @@ class StitchPattern {
   /// The colour of each line, as its position in [palette] plus 1.
   final Map<StitchLine, int> backstitches;
 
+  /// French knots and beads.
+  final Map<StitchPoint, Ornament> ornaments;
+
   int cellAt(int x, int y) {
     RangeError.checkValidIndex(x, null, 'x', width);
     RangeError.checkValidIndex(y, null, 'y', height);
@@ -113,6 +118,7 @@ class StitchPattern {
       cells,
       partStitches,
       backstitches,
+      ornaments,
     );
     return {
       for (final (i, color) in palette.indexed)
@@ -126,7 +132,11 @@ class StitchPattern {
       if (use.stitches > 0) color: use.stitches,
   };
 
-  bool get hasDetails => partStitches.isNotEmpty || backstitches.isNotEmpty;
+  /// Whether there is anything besides full stitches.
+  bool get hasDetails =>
+      partStitches.isNotEmpty ||
+      backstitches.isNotEmpty ||
+      ornaments.isNotEmpty;
 
   bool get hasStitches => hasDetails || cells.any((cell) => cell != 0);
 
@@ -137,5 +147,6 @@ class StitchPattern {
     Uint16List.fromList(cells),
     partStitches: {...partStitches},
     backstitches: {...backstitches},
+    ornaments: {...ornaments},
   );
 }

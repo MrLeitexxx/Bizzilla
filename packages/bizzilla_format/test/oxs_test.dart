@@ -45,6 +45,7 @@ Map<String, Object?> content(Chart chart) => Chart(
   cells: chart.cells,
   partStitches: chart.partStitches,
   backstitches: chart.backstitches,
+  ornaments: chart.ornaments,
   extra: chart.extra,
 ).toJson();
 
@@ -134,6 +135,28 @@ void main() {
     expect(chart.backstitches, {StitchLine(1.5, 0, 4, 3): 2});
   });
 
+  test('reads French knots and beads', () {
+    final result = decodeOxs(
+      file('''
+<fullstitches><stitch x="0" y="0" palindex="1"/></fullstitches>
+<ornaments_inc_knots_and_beads>
+<object objecttype="knot" palindex="2" x1="1" y1="0,5"/>
+<object objecttype="knot" palindex="2" x1="1" y1="0,5"/>
+<object x1="3.6875" y1="3" palindex="7" objecttype="bead3mm"/>
+<object x1="0" y1="0" palindex="1" objecttype="Bead"/>
+<object x1="2" y1="0" palindex="1" objecttype="bead0mm"/>
+<object x1="2" y1="1" palindex="0" objecttype="bead"/>
+</ornaments_inc_knots_and_beads>'''),
+    );
+    expect(result.leftOut, isEmpty);
+    expect(result.chart.ornaments, {
+      StitchPoint(1, 0.5): const Ornament(OrnamentKind.knot, 2),
+      StitchPoint(3.6875, 3): const Ornament(OrnamentKind.bead, 3, size: 3),
+      StitchPoint(0, 0): const Ornament(OrnamentKind.bead, 1),
+      StitchPoint(2, 0): const Ornament(OrnamentKind.bead, 1),
+    });
+  });
+
   test('says what it leaves out', () {
     final result = decodeOxs(
       file('''
@@ -146,18 +169,17 @@ void main() {
 <ornaments_inc_knots_and_beads>
 <object x1="1" y1="1" palindex="1" objecttype="knot"/>
 <object x1="1" y1="1" palindex="1" objecttype="bead"/>
-<object x1="1" y1="1" palindex="1" objecttype="bead3mm"/>
+<object x1="9" y1="1" palindex="1" objecttype="bead"/>
 <object x1="1" y1="1" palindex="1" objecttype="queen3x3"/>
 </ornaments_inc_knots_and_beads>
 <commentboxes><commentbox boxwords="Hello"/></commentboxes>'''),
     );
     expect(result.leftOut, {
-      OxsLeftOut.outside: 1,
+      OxsLeftOut.outside: 2,
       OxsLeftOut.doneMarks: 1,
       OxsLeftOut.asBackstitch: 1,
-      OxsLeftOut.knots: 1,
-      OxsLeftOut.beads: 2,
-      OxsLeftOut.otherStitches: 1,
+      // One is a bead in the place of a knot.
+      OxsLeftOut.otherStitches: 2,
       OxsLeftOut.notes: 1,
     });
     expect(result.chart.backstitches, hasLength(1));
@@ -171,7 +193,11 @@ void main() {
 </fullstitches>
 <backstitches>
 <backstitch x1="1" y1="1" x2="5" y2="4" palindex="1"/>
-</backstitches>''');
+</backstitches>
+<ornaments_inc_knots_and_beads>
+<object x1="1.5" y1="4" palindex="1" objecttype="knot"/>
+</ornaments_inc_knots_and_beads>''');
+    expect(fromOne.ornaments.keys, [StitchPoint(0.5, 3)]);
     expect(fromOne.cells, [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
     expect(fromOne.backstitches.keys, [StitchLine(0, 0, 4, 3)]);
 
@@ -315,6 +341,17 @@ void main() {
               random.nextInt(width),
               9 + random.nextInt(8),
             ): 1 + random.nextInt(3),
+        },
+        ornaments: {
+          for (var j = 0; j < 12; j++)
+            StitchPoint(
+              random.nextInt(width * 2 + 1) / 2,
+              random.nextInt(8) / 2,
+            ): Ornament(
+              OrnamentKind.values[j % 2],
+              1 + random.nextInt(3),
+              size: j % 4 == 1 ? 2.5 : null,
+            ),
         },
         extra: {'author': 'Me'},
       );

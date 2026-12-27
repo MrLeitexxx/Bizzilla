@@ -23,7 +23,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 23 | ☐ Use only my threads | Medium | |
 | 24 | ☐ Saved motifs and borders | Medium | |
 | 25 | ☐ More lettering | Medium | |
-| 26 | ☐ French knots and beads | Medium to large | |
+| 26 | ☑ French knots and beads | Medium to large | 1.4 |
 | 27 | ☐ Blended threads | Large | |
 
 **For every phase**
@@ -90,7 +90,7 @@ A new tool in the Edit step selects a rectangle. Its stitches can be moved, copi
 - ☑ Projects still open in version 1.0. It doesn't show these stitches, but keeps them
 - ☐ Try the PDF in Pattern Keeper again. It only knows full stitches
 
-Idea for later: lines from the middle of a square. Beads and knots are phase 26.
+Idea for later: lines from the middle of a square. French knots and beads came with phase 26.
 
 ## Version 1.2: symbols that can't be mistaken
 
@@ -149,7 +149,8 @@ Open a project also opens `.oxs` files from other cross stitch programs, and sta
 - The project has no photo, so it works like a blank canvas: only the steps Edit and Pattern.
 - Reads full and part stitches, backstitch, thread names and numbers, and the fabric. Unknown threads keep their name and colour.
 - OXS doesn't store the drawings of symbols, so the pattern gets Bizzilla's own.
-- Says what it can't show, such as beads and knots before phase 26, rather than leaving it out silently.
+- Reads French knots and beads since phase 26.
+- Says what it can't show, such as buttons, rather than leaving it out silently.
 - Files come from strangers, so damaged and very large ones are refused with a clear message.
 - DMC and Anchor threads get the colours of Bizzilla's own lists, because every program shows them a little differently.
 - What Bizzilla exports opens again unchanged. Also tested with files from the programs of Ursa Software and DP Software, Embroiderly and two converters.
@@ -203,12 +204,18 @@ Save a selected area as a motif, and place it in any project. A border repeats a
 
 ## Phase 26: French knots and beads
 
+☑ Built on 27 December 2026, before the phases above it because it was asked for. Not released yet.
+
 Small round stitches for eyes, berries and other details, anywhere on the corners, edges or middle of squares.
 
-- The project format has a reserved place for them, `ornaments`.
-- They need their own symbols, their own list with the number of each in the PDF, and a place in the OXS file.
-- Undo, copying, mirroring, turning and replacing colours take them into account.
-- Older versions open the project and keep them, but don't show them.
+- Two more kinds of stitch for the Draw tool. A tap puts one there, and a drag shows it until the finger lets go. The eraser takes both.
+- They use the symbols of their colours: a knot in a ring, and a bead in a double one. On the pattern without symbols, a bead has a hole.
+- The PDF has a list of its own with the number of each. On the chart they are drawings instead of text, so that tracker apps don't take them for full stitches.
+- Undo, copying, mirroring, turning, highlighting and replacing colours take them into account.
+- OXS files are read and written with them, also with the size of beads.
+- Older versions open the project and keep them, but don't show them. Tested with version 1.3.1. Undo steps from before are lost if an older version saves the project.
+
+A bead has a colour of the pattern, not a bead number. Lists of beads would need the same permission as those of phase 20. Beads from another program's file keep their number.
 
 ## Phase 27: blended threads
 

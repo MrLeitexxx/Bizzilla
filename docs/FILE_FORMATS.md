@@ -115,6 +115,7 @@ Real files differ from the description in ways that the reader allows for:
 - The same thread twice in the list of colours, or colours that no stitch uses.
 - No size, or no fabric in the list of colours.
 - Text that isn't UTF-8.
+- French knots and beads anywhere in a square, not only on corners and in the middle. Sizes such as `bead3mm` are kept. Two in the same place become one, and the user is told.
 
 If squares count from 1, the last ones would be outside the pattern and nothing would be at 0. Then everything moves by one. We haven't seen such a file yet.
 

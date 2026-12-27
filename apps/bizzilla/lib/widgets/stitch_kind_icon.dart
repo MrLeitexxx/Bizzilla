@@ -39,6 +39,16 @@ class _KindPainter extends CustomPainter {
     const middle = Offset(0.5, 0.5);
     void leg(double x, double y) =>
         canvas.drawLine(Offset(x, y), middle, thread);
+    if (kind.ornament != null) {
+      kind == StitchKind.knot
+          ? canvas.drawCircle(middle, 0.27, Paint()..color = color)
+          : canvas.drawCircle(
+              middle,
+              0.2,
+              thread..style = PaintingStyle.stroke,
+            );
+      return;
+    }
     if (kind == StitchKind.line) {
       canvas.drawLine(const Offset(0, 1), const Offset(1, 1), thread);
       canvas.drawLine(const Offset(1, 1), const Offset(1, 0), thread);

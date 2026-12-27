@@ -8,6 +8,7 @@ import '../project/highlight.dart';
 import '../project/session.dart';
 import '../project/stitch_kind.dart';
 import 'color_names.dart';
+import 'ornaments.dart';
 
 /// Lines in colours lighter than this get dark edges, to show on white.
 bool needsEdge(Rgb color) => color.intensity > 600;
@@ -18,12 +19,13 @@ Path pathOf(DetailShape shape, double x, double y) => Path()
   ], true);
 
 /// Draws what a picture with one pixel for each stitch can't show: part
-/// stitches and backstitches. One unit is one square of [width] in a row.
+/// stitches, backstitches, French knots and beads. One unit is one square of [width] in a row.
 class DetailPainter {
   const DetailPainter({
     required this.width,
     required this.partStitches,
     required this.backstitches,
+    required this.ornaments,
     required this._colorOf,
     this.highlight,
   });
@@ -33,6 +35,7 @@ class DetailPainter {
         width: pattern.width,
         partStitches: pattern.partStitches,
         backstitches: pattern.backstitches,
+        ornaments: pattern.ornaments,
         colorOf: (color) => pattern.palette[color - 1].color,
         highlight: highlight,
       );
@@ -42,6 +45,7 @@ class DetailPainter {
         width: chart.width,
         partStitches: chart.partStitches,
         backstitches: chart.backstitches,
+        ornaments: chart.ornaments,
         colorOf: (color) => Rgb.fromValue(chart.palette[color - 1].color),
         highlight: highlight,
       );
@@ -49,7 +53,9 @@ class DetailPainter {
   /// For the picture of [image]. Null if that shows everything already.
   static DetailPainter? ofImage(ProjectImage image, [Highlight? highlight]) {
     if (image.finished?.chart case final chart?) {
-      return chart.partStitches.isEmpty && chart.backstitches.isEmpty
+      return chart.partStitches.isEmpty &&
+              chart.backstitches.isEmpty &&
+              chart.ornaments.isEmpty
           ? null
           : DetailPainter.ofChart(chart, highlight);
     }
@@ -62,6 +68,7 @@ class DetailPainter {
   final int width;
   final Map<int, Quarters> partStitches;
   final Map<StitchLine, int> backstitches;
+  final Map<StitchPoint, Ornament> ornaments;
 
   final Rgb Function(int color) _colorOf;
 
@@ -78,6 +85,7 @@ class DetailPainter {
   void paint(Canvas canvas, Rect visible, double scale) {
     paintParts(canvas, visible);
     paintLines(canvas, visible, scale);
+    paintOrnaments(canvas, visible, scale);
   }
 
   /// Everything, on a canvas that uses pixels of the photo. [grid] tells which
@@ -177,6 +185,43 @@ class DetailPainter {
     );
     if (last != null) paintLinePath(canvas, last, colorOf(shown!), scale);
   }
+
+  /// Calls [draw] for every French knot and bead that can be seen, the
+  /// highlighted ones last.
+  void eachOrnament(
+    Rect visible,
+    void Function(StitchPoint place, Ornament ornament) draw,
+  ) {
+    final near = visible.inflate(1);
+    final last = <MapEntry<StitchPoint, Ornament>>[];
+    for (final entry in ornaments.entries) {
+      if (!near.contains(offsetOf(entry.key))) continue;
+      if (entry.value.color == highlight?.color) {
+        last.add(entry);
+      } else {
+        draw(entry.key, entry.value);
+      }
+    }
+    for (final MapEntry(:key, :value) in last) {
+      draw(key, value);
+    }
+  }
+
+  void paintOrnaments(
+    Canvas canvas,
+    Rect visible,
+    double scale, {
+    Set<StitchPoint> except = const {},
+  }) => eachOrnament(visible, (place, ornament) {
+    if (except.contains(place)) return;
+    paintOrnament(
+      canvas,
+      offsetOf(place),
+      ornament.kind,
+      colorOf(ornament.color),
+      scale,
+    );
+  });
 }
 
 /// Draws backstitches, never too thin to see.

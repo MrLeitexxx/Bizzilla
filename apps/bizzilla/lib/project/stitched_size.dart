@@ -111,10 +111,11 @@ class Fabric {
 }
 
 /// How many full stitches take about as much thread as [use]. Backstitches are
-/// made with one strand instead of two.
+/// made with one strand instead of two. A French knot needs about two
+/// centimetres, and beads aren't made of thread.
 double threadFor(ColorUse use) {
   const perSquare = 1 / (2 * sqrt2 + 2);
-  return use.full + use.quarters / 4 + use.length * perSquare;
+  return use.full + use.quarters / 4 + use.length * perSquare + use.knots * 2;
 }
 
 /// About how many skeins [stitches] need, on fabric with [countPerInch]

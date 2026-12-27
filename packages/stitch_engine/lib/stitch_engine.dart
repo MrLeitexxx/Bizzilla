@@ -4,9 +4,12 @@ library;
 export 'package:bizzilla_format/bizzilla_format.dart'
     show
         ColorUse,
+        Ornament,
+        OrnamentKind,
         PartStitch,
         Quarters,
         StitchLine,
+        StitchPoint,
         bottomLeft,
         bottomRight,
         topLeft,

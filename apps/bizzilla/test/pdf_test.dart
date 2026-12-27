@@ -131,6 +131,46 @@ void main() {
     }
   });
 
+  test('French knots and beads go in the PDF', () async {
+    const colors = [ChartColor(color: 0), ChartColor(color: 0xffffff)];
+    final chart = makePattern(
+      Chart(
+        id: 'c',
+        width: 70,
+        height: 3,
+        palette: colors,
+        cells: Uint16List(210)..[0] = 1,
+        ornaments: {
+          StitchPoint(0, 0): const Ornament(OrnamentKind.knot, 1),
+          StitchPoint(0.5, 0): const Ornament(OrnamentKind.knot, 1),
+          // On the edge between two pages, and at the end.
+          StitchPoint(60, 3): const Ornament(OrnamentKind.bead, 2, size: 2.5),
+          StitchPoint(70, 3): const Ornament(OrnamentKind.bead, 2),
+        },
+      ),
+    );
+    expect(
+      [
+        for (final t in threadsInUse(chart))
+          (t.count, t.use.knots, t.use.beads),
+      ],
+      [(1, 2, 0), (0, 0, 2)],
+    );
+    for (final coloring in ChartColoring.values) {
+      final options = PdfOptions(coloring: coloring);
+      final pdf = await makePdf(chart, options, (
+        text: _font('DejaVuSans.ttf'),
+        symbols: _font('BizzillaSymbols.ttf'),
+      ), finishedSize: '1 × 1 cm');
+      final layout = PdfLayout(options, 70, 3, 1, ornamentCount: 3);
+      expect(layout.ornamentPages, 1);
+      expect(
+        RegExp(r'/Type\s*/Page\b').allMatches(latin1.decode(pdf)),
+        hasLength(layout.pageCount),
+      );
+    }
+  });
+
   test('part stitches and backstitches go in the PDF', () async {
     ChartColor thread(String code) => ChartColor(
       color: ThreadList.dmc.withCode(code)!.color.value,

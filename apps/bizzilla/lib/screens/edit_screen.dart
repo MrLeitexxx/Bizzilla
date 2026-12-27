@@ -17,6 +17,7 @@ import '../widgets/fabric_color.dart';
 import '../widgets/grid.dart';
 import '../widgets/highlight_button.dart';
 import '../widgets/loose_piece.dart';
+import '../widgets/ornaments.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
@@ -553,6 +554,7 @@ class _EditScreenState extends State<EditScreen> {
                 cell: pattern.quartersOf(cell).painted(corners, inkNumber),
             },
       backstitches: pattern.backstitches,
+      ornaments: pattern.ornaments,
       colorOf: (color) =>
           color > palette.length ? ink!.color : palette[color - 1].color,
       highlight: _tools.highlight,
@@ -577,7 +579,27 @@ class _EditScreenState extends State<EditScreen> {
             if (isInside(line, source)) line,
       },
     );
+    details.paintOrnaments(
+      canvas,
+      visible,
+      scale,
+      except: {
+        ..._tools.erasedOrnaments,
+        if (source != null)
+          for (final place in _tools.pattern.ornaments.keys)
+            if (isPointInside(place, source)) place,
+      },
+    );
     paintLooseLines(canvas, _area, scale);
+    if (_tools.ornamentStroke case final place?) {
+      paintOrnament(
+        canvas,
+        offsetOf(place),
+        _tools.kind.ornament!,
+        _tools.color.color,
+        scale,
+      );
+    }
     if (_tools.lineStroke.isEmpty) return;
     final path = Path();
     for (final StitchLine(:x1, :y1, :x2, :y2) in _tools.lineStroke) {
@@ -737,24 +759,7 @@ class _EditScreenState extends State<EditScreen> {
     spacing: 8,
     runSpacing: 8,
     children: [
-      if (_tools.tool == EditTool.draw)
-        ConstrainedBox(
-          // On a phone, narrow enough for the shape button to go beside it.
-          constraints: BoxConstraints(maxWidth: wide ? double.infinity : 240),
-          child: SegmentedButton<StitchKind>(
-            showSelectedIcon: false,
-            segments: [
-              for (final kind in StitchKind.values)
-                ButtonSegment(
-                  value: kind,
-                  icon: StitchKindIcon(kind),
-                  tooltip: kind.label,
-                ),
-            ],
-            selected: {_tools.kind},
-            onSelectionChanged: (selected) => _tools.kind = selected.single,
-          ),
-        ),
+      if (_tools.tool == EditTool.draw) _kindButtons(wide: wide),
       if (_tools.tool == EditTool.draw) _shapeButton(),
       // The same for every colour, or a long name would move the other
       // controls, and the pattern would change its size.
@@ -803,6 +808,67 @@ class _EditScreenState extends State<EditScreen> {
     ],
   );
 
+  /// The kinds of stitch side by side, or in a menu where there is no room for
+  /// buttons that are large enough for a finger.
+  Widget _kindButtons({required bool wide}) {
+    final width = 48.0 * StitchKind.values.length;
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth < width
+          ? _kindMenu()
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: wide ? double.infinity : width,
+              ),
+              child: SegmentedButton<StitchKind>(
+                showSelectedIcon: false,
+                segments: [
+                  for (final kind in StitchKind.values)
+                    ButtonSegment(
+                      value: kind,
+                      icon: StitchKindIcon(kind),
+                      tooltip: kind.label,
+                    ),
+                ],
+                selected: {_tools.kind},
+                onSelectionChanged: (selected) => _tools.kind = selected.single,
+              ),
+            ),
+    );
+  }
+
+  Widget _kindMenu() => PopupMenuButton<StitchKind>(
+    tooltip: texts.stitchNamed(_tools.kind.label),
+    initialValue: _tools.kind,
+    onSelected: (kind) => _tools.kind = kind,
+    itemBuilder: (_) => [
+      for (final kind in StitchKind.values)
+        PopupMenuItem(
+          value: kind,
+          child: Row(
+            spacing: 12,
+            children: [
+              ExcludeSemantics(child: StitchKindIcon(kind)),
+              Flexible(child: Text(kind.label)),
+            ],
+          ),
+        ),
+    ],
+    child: _menuButton(ExcludeSemantics(child: StitchKindIcon(_tools.kind))),
+  );
+
+  /// What opens a menu, with [icon] for what is chosen.
+  static Widget _menuButton(Widget icon, [Color? color]) => SizedBox(
+    height: 48,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(width: 8),
+        icon,
+        Icon(Icons.arrow_drop_down, color: color),
+      ],
+    ),
+  );
+
   static IconData _iconOf(DrawShape shape) => switch (shape) {
     DrawShape.free => Icons.gesture,
     DrawShape.line => Icons.horizontal_rule,
@@ -836,17 +902,7 @@ class _EditScreenState extends State<EditScreen> {
             ),
           ),
       ],
-      child: SizedBox(
-        height: 48,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(width: 8),
-            Icon(_iconOf(_tools.shape), color: color),
-            Icon(Icons.arrow_drop_down, color: color),
-          ],
-        ),
-      ),
+      child: _menuButton(Icon(_iconOf(_tools.shape), color: color), color),
     );
   }
 

@@ -2,7 +2,8 @@ import 'dart:collection';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:bizzilla_format/bizzilla_format.dart' show Quarters, StitchLine;
+import 'package:bizzilla_format/bizzilla_format.dart'
+    show Ornament, OrnamentKind, Quarters, StitchLine, StitchPoint;
 
 import 'choose_colors.dart';
 import 'match_colors.dart';
@@ -23,6 +24,7 @@ class StitchEdit {
     this.after, {
     this.partStitches = const {},
     this.backstitches = const {},
+    this.ornaments = const {},
   });
 
   final Int32List cells;
@@ -34,6 +36,9 @@ class StitchEdit {
 
   /// The colours of lines before and after. 0 if there was none.
   final Map<StitchLine, (int, int)> backstitches;
+
+  /// French knots and beads before and after. Null if there was none.
+  final Map<StitchPoint, (Ornament?, Ornament?)> ornaments;
 }
 
 /// Changes a pattern, and can undo every change.
@@ -59,6 +64,9 @@ class PatternEditor {
       quarters.colors.forEach(_useOnce);
     }
     this.pattern.backstitches.values.forEach(_useOnce);
+    for (final ornament in this.pattern.ornaments.values) {
+      _useOnce(ornament.color);
+    }
   }
 
   final StitchPattern pattern;
@@ -72,7 +80,8 @@ class PatternEditor {
   /// The next step to redo is the last one.
   late final List<StitchEdit> undone = UnmodifiableListView(_undone);
 
-  /// How many squares, quarters of them, and lines have each colour.
+  /// How many squares, quarters of them, lines, knots and beads have each
+  /// colour.
   final _uses = <int, int>{};
 
   bool get canUndo => _done.isNotEmpty;
@@ -137,7 +146,15 @@ class PatternEditor {
     );
   }
 
-  /// Leaves bare fabric in [area], and takes out the lines inside it.
+  /// Puts a French knot or a bead at [point], instead of any that is there.
+  bool putOrnament(StitchPoint point, OrnamentKind kind, StitchColor color) =>
+      point.fits(pattern.width, pattern.height) &&
+      _apply(ornaments: {point: Ornament(kind, _valueOf(color))});
+
+  bool removeOrnaments(Iterable<StitchPoint> points) =>
+      _apply(ornaments: {for (final point in points) point: null});
+
+  /// Leaves bare fabric in [area], and takes out everything inside it.
   bool clear(Rectangle<int> area) => _applyChanges(_clearing(area));
 
   /// Puts [piece] with its corner at [left] and [top]. If it was taken from
@@ -180,6 +197,12 @@ class PatternEditor {
         changes.backstitches[moved] = valueOf(color);
       }
     });
+    piece.pattern.ornaments.forEach((point, ornament) {
+      final moved = StitchPoint(point.x + left, point.y + top);
+      if (moved.fits(width, height)) {
+        changes.ornaments[moved] = ornament.withColor(valueOf(ornament.color));
+      }
+    });
     return _applyChanges(changes);
   }
 
@@ -196,6 +219,9 @@ class PatternEditor {
     }
     for (final line in pattern.backstitches.keys) {
       if (isInside(line, area)) changes.backstitches[line] = 0;
+    }
+    for (final point in pattern.ornaments.keys) {
+      if (isPointInside(point, area)) changes.ornaments[point] = null;
     }
     return changes;
   }
@@ -236,7 +262,8 @@ class PatternEditor {
       for (final MapEntry(key: from, value: to) in replacements.entries)
         ?_find(from): _valueOf(to),
     };
-    final StitchPattern(:cells, :partStitches, :backstitches) = pattern;
+    final StitchPattern(:cells, :partStitches, :backstitches, :ornaments) =
+        pattern;
     return _apply(
       cells: {
         for (var cell = 0; cell < cells.length; cell++)
@@ -249,6 +276,11 @@ class PatternEditor {
       backstitches: {
         for (final MapEntry(key: line, value: color) in backstitches.entries)
           line: ?values[color],
+      },
+      ornaments: {
+        for (final MapEntry(key: point, value: ornament) in ornaments.entries)
+          if (values[ornament.color] case final color?)
+            point: color == 0 ? null : ornament.withColor(color),
       },
     );
   }
@@ -324,6 +356,7 @@ class PatternEditor {
     cells: changes.cells,
     partStitches: changes.partStitches,
     backstitches: changes.backstitches,
+    ornaments: changes.ornaments,
   );
 
   /// Makes one step of everything that is different.
@@ -331,6 +364,7 @@ class PatternEditor {
     Map<int, int> cells = const {},
     Map<int, Quarters> partStitches = const {},
     Map<StitchLine, int> backstitches = const {},
+    Map<StitchPoint, Ornament?> ornaments = const {},
   }) {
     final StitchPattern(cells: oldCells) = pattern;
     final newCells = partStitches.isEmpty ? cells : {...cells};
@@ -358,17 +392,28 @@ class PatternEditor {
       final before = pattern.backstitches[line] ?? 0;
       if (color != before) newLines[line] = (before, color);
     });
+    final newOrnaments = <StitchPoint, (Ornament?, Ornament?)>{};
+    ornaments.forEach((point, ornament) {
+      final before = pattern.ornaments[point];
+      if (ornament != before) newOrnaments[point] = (before, ornament);
+    });
     final changed = [
       for (final MapEntry(key: cell, :value) in newCells.entries)
         if (oldCells[RangeError.checkValidIndex(cell, oldCells)] != value) cell,
     ];
-    if (changed.isEmpty && newParts.isEmpty && newLines.isEmpty) return false;
+    if (changed.isEmpty &&
+        newParts.isEmpty &&
+        newLines.isEmpty &&
+        newOrnaments.isEmpty) {
+      return false;
+    }
     final edit = StitchEdit(
       Int32List.fromList(changed),
       Uint16List.fromList([for (final cell in changed) oldCells[cell]]),
       Uint16List.fromList([for (final cell in changed) newCells[cell]!]),
       partStitches: newParts,
       backstitches: newLines,
+      ornaments: newOrnaments,
     );
     _done.add(edit);
     _undone.clear();
@@ -405,6 +450,16 @@ class PatternEditor {
         pattern.backstitches[line] = to;
       }
     });
+    edit.ornaments.forEach((point, change) {
+      final (from, to) = undo ? (change.$2, change.$1) : change;
+      if (from != null) _use(from.color, -1);
+      if (to == null) {
+        pattern.ornaments.remove(point);
+      } else {
+        _use(to.color, 1);
+        pattern.ornaments[point] = to;
+      }
+    });
   }
 
   void _useOnce(int value) => _use(value, 1);
@@ -439,4 +494,5 @@ class _Changes {
   final cells = <int, int>{};
   final partStitches = <int, Quarters>{};
   final backstitches = <StitchLine, int>{};
+  final ornaments = <StitchPoint, Ornament?>{};
 }

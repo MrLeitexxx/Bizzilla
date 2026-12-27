@@ -8,13 +8,21 @@ import '../l10n/texts.dart';
 /// How thick backstitches are drawn, compared to a square.
 const backstitchWidth = 0.3;
 
+/// Half the width of French knots and beads, compared to a square.
+const ornamentRadius = 0.32;
+
+/// The same if there is a symbol in them.
+const ornamentSymbolRadius = 0.38;
+
 /// What the draw tool makes.
 enum StitchKind {
   full,
   threeQuarter,
   half,
   quarter,
-  line;
+  line,
+  knot,
+  bead;
 
   String get label => switch (this) {
     full => texts.fullStitch,
@@ -22,17 +30,29 @@ enum StitchKind {
     half => texts.halfStitch,
     quarter => texts.quarterStitch,
     line => texts.backstitch,
+    knot => texts.frenchKnot,
+    bead => texts.bead,
   };
 
   /// Whether it covers only a part of a square.
-  bool get isPart => this != full && this != line;
+  bool get isPart => switch (this) {
+    threeQuarter || half || quarter => true,
+    _ => false,
+  };
+
+  /// What it puts at a single point. Null for stitches.
+  OrnamentKind? get ornament => switch (this) {
+    knot => OrnamentKind.knot,
+    bead => OrnamentKind.bead,
+    _ => null,
+  };
 
   /// The corners that a stitch covers if the user points at [point]. It's the
   /// one that reaches the nearest corner of the square.
   int cornersAt(Offset point) {
     final corner = cornerAt(point);
     return switch (this) {
-      full || line => 15,
+      full || line || knot || bead => 15,
       quarter => 1 << corner,
       half =>
         corner == topLeft || corner == bottomRight
@@ -77,6 +97,35 @@ StitchLine? lineAt(Iterable<StitchLine> lines, Offset point, double reach) {
   }
   return nearest;
 }
+
+/// The nearest middle, edge or corner of a square on a pattern of [width] by
+/// [height].
+StitchPoint ornamentPlace(Offset point, int width, int height) => StitchPoint(
+  ((point.dx * 2).round() / 2).clamp(0, width),
+  ((point.dy * 2).round() / 2).clamp(0, height),
+);
+
+/// The French knot or bead that is nearest to [point], if that is at most
+/// [reach] away.
+StitchPoint? ornamentAt(
+  Iterable<StitchPoint> places,
+  Offset point,
+  double reach,
+) {
+  StitchPoint? nearest;
+  var limit = reach;
+  for (final place in places) {
+    final distance = (offsetOf(place) - point).distance;
+    if (distance <= limit) {
+      limit = distance;
+      nearest = place;
+    }
+  }
+  return nearest;
+}
+
+Offset offsetOf(StitchPoint point) =>
+    Offset(point.x.toDouble(), point.y.toDouble());
 
 double _distance(StitchLine line, Offset point) {
   final from = Offset(line.x1.toDouble(), line.y1.toDouble());

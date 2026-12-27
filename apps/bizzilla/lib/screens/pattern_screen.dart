@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
@@ -65,8 +67,13 @@ class _PatternScreenState extends State<PatternScreen> {
   ViewPosition get _position => widget.stage.position;
   PatternTools get _tools => _session.patternTools;
 
-  /// Backstitches need a second line of text.
-  double get _rowHeight => _tools.chart!.backstitches.isEmpty ? 60 : 76;
+  /// How many lines of text the thread list needs: more if there are
+  /// backstitches, and French knots or beads.
+  int get _rowLines =>
+      1 +
+      (_tools.chart!.backstitches.isEmpty ? 0 : 1) +
+      (_tools.chart!.ornaments.isEmpty ? 0 : 1);
+  double get _rowHeight => 44 + 16.0 * _rowLines;
 
   @override
   void initState() {
@@ -213,10 +220,13 @@ class _PatternScreenState extends State<PatternScreen> {
   void _tap(Offset point) {
     final chart = _tools.chart!;
     final at = point.dy.floor() * chart.width + point.dx.floor();
-    final line = lineAt(chart.backstitches.keys, point, 0.1);
-    final cell = line != null
-        ? chart.backstitches[line]!
-        : chart.partStitches[at]?[cornerAt(point)] ?? chart.cells[at];
+    final Chart(:backstitches, :ornaments) = chart;
+    final cell =
+        ornaments[ornamentAt(ornaments.keys, point, ornamentSymbolRadius)]
+            ?.color ??
+        backstitches[lineAt(backstitches.keys, point, 0.1)] ??
+        chart.partStitches[at]?[cornerAt(point)] ??
+        chart.cells[at];
     _tools.select(cell);
     final row = _tools.threads.indexWhere((thread) => thread.cell == cell);
     if (row < 0 || !_list.hasClients) return;
@@ -502,14 +512,16 @@ class _PatternScreenState extends State<PatternScreen> {
       highlight = Highlight(highlight.color);
     }
     final details = DetailPainter.ofImage(shown, highlight);
+    final selected = shown == _tools.image ? _tools.selected?.cell : null;
+    const mark = Color(0xffffe082);
     if (showsSymbols) {
       _painter.paint(
         canvas,
         visible,
         chart,
         onColors: _tools.view == PatternView.both,
-        selected: shown == _tools.image ? _tools.selected?.cell : null,
-        mark: const Color(0xffffe082),
+        selected: selected,
+        mark: mark,
         highlight: highlight,
       );
     } else {
@@ -525,6 +537,11 @@ class _PatternScreenState extends State<PatternScreen> {
     }
     // The grid would hide them.
     details?.paintLines(canvas, visible, scale);
+    if (showsSymbols) {
+      _painter.paintOrnaments(canvas, visible, selected: selected, mark: mark);
+    } else {
+      details?.paintOrnaments(canvas, visible, scale);
+    }
   }
 
   Widget _controls({required bool wide}) {
@@ -614,9 +631,14 @@ class _PatternScreenState extends State<PatternScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(
-                    '${describeUse(thread.use)}, '
-                    '${texts.skeinCount(skeinsFor(threadFor(thread.use), perInch))}',
-                    maxLines: 2,
+                    [
+                      describeUse(thread.use),
+                      // Beads aren't made of thread.
+                      if (threadFor(thread.use) case final needed
+                          when needed > 0)
+                        texts.skeinCount(skeinsFor(needed, perInch)),
+                    ].join(', '),
+                    maxLines: max(2, _rowLines),
                     overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _changeSymbol(thread),

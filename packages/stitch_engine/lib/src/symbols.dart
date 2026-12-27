@@ -150,6 +150,7 @@ bool sameStitches(Chart a, Chart b) {
   }
   return a.partStitches.length == b.partStitches.length &&
       a.backstitches.length == b.backstitches.length &&
+      a.ornaments.length == b.ornaments.length &&
       a.partStitches.entries.every(
         (entry) =>
             // Colours that b lacks are -1, and can't be in a square.
@@ -159,5 +160,10 @@ bool sameStitches(Chart a, Chart b) {
       ) &&
       a.backstitches.entries.every(
         (entry) => numbers[entry.value] == b.backstitches[entry.key],
+      ) &&
+      a.ornaments.entries.every(
+        (entry) =>
+            entry.value.withColor(numbers[entry.value.color]) ==
+            b.ornaments[entry.key],
       );
 }

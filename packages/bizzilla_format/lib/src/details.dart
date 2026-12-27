@@ -191,6 +191,82 @@ class StitchLine {
   String toString() => '($x1, $y1) - ($x2, $y2)';
 }
 
+/// A place on the chart, which can be on the edge of a square or a corner. One
+/// unit is one square, counted from the top left corner of the chart.
+class StitchPoint {
+  StitchPoint(num x, num y)
+    : x = StitchLine._plain(x),
+      y = StitchLine._plain(y);
+
+  factory StitchPoint.fromJson(Object? json) => switch (json) {
+    [final num x, final num y] => StitchPoint(x, y),
+    _ => throw FormatException('Bad point', json),
+  };
+
+  final num x, y;
+
+  bool fits(int width, int height) =>
+      x >= 0 && x <= width && y >= 0 && y <= height;
+
+  List<num> toJson() => [x, y];
+
+  /// Row by row.
+  static int compare(StitchPoint a, StitchPoint b) =>
+      a.y != b.y ? a.y.compareTo(b.y) : a.x.compareTo(b.x);
+
+  @override
+  bool operator ==(Object other) =>
+      other is StitchPoint && other.x == x && other.y == y;
+
+  @override
+  int get hashCode => Object.hash(x, y);
+
+  @override
+  String toString() => '($x, $y)';
+}
+
+/// What can be put on a chart at one point. Files write these names.
+enum OrnamentKind {
+  /// A French knot.
+  knot,
+  bead,
+}
+
+/// A French knot or a bead.
+class Ornament {
+  const Ornament(this.kind, this.color, {this.size});
+
+  final OrnamentKind kind;
+
+  /// The position of its colour in the palette plus 1.
+  final int color;
+
+  /// How large a bead is, in millimetres. Null if the pattern doesn't say.
+  final num? size;
+
+  Ornament withColor(int color) => Ornament(kind, color, size: size);
+
+  /// [size] as it's in a file. Throws a [FormatException] if it's impossible.
+  static num? checkSize(Object? size) => switch (size) {
+    null => null,
+    final num size when size > 0 && size <= 1000 => StitchLine._plain(size),
+    _ => throw FormatException('Bad size', size),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is Ornament &&
+      other.kind == kind &&
+      other.color == color &&
+      other.size == size;
+
+  @override
+  int get hashCode => Object.hash(kind, color, size);
+
+  @override
+  String toString() => '${kind.name}${size ?? ''}: $color';
+}
+
 /// How much one colour is used.
 class ColorUse {
   /// The number of whole stitches, and of stitches that cover a part.
@@ -203,9 +279,12 @@ class ColorUse {
   int lines = 0;
   double length = 0;
 
-  bool get isUsed => full + parts + lines > 0;
+  /// The number of French knots, and of beads.
+  int knots = 0, beads = 0;
 
-  /// All stitches except backstitches.
+  bool get isUsed => full + parts + lines + knots + beads > 0;
+
+  /// All stitches except backstitches and French knots.
   int get stitches => full + parts;
 
   void add(ColorUse other) {
@@ -214,6 +293,8 @@ class ColorUse {
     quarters += other.quarters;
     lines += other.lines;
     length += other.length;
+    knots += other.knots;
+    beads += other.beads;
   }
 
   /// How each colour is used. The first item is for bare fabric.
@@ -222,6 +303,7 @@ class ColorUse {
     List<int> cells,
     Map<int, Quarters> partStitches,
     Map<StitchLine, int> backstitches,
+    Map<StitchPoint, Ornament> ornaments,
   ) {
     final uses = List.generate(colorCount + 1, (_) => ColorUse());
     for (final cell in cells) {
@@ -236,6 +318,14 @@ class ColorUse {
     for (final MapEntry(key: line, value: color) in backstitches.entries) {
       uses[color].lines++;
       uses[color].length += line.length;
+    }
+    for (final Ornament(:kind, :color) in ornaments.values) {
+      switch (kind) {
+        case OrnamentKind.knot:
+          uses[color].knots++;
+        case OrnamentKind.bead:
+          uses[color].beads++;
+      }
     }
     return uses;
   }

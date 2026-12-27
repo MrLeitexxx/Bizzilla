@@ -159,6 +159,9 @@ void main() {
       tester,
       () => find.byIcon(Icons.font_download_outlined).evaluate().isNotEmpty,
     );
+    // The first font of the device is chosen already. On Linux it may be this
+    // one, and then it is ready at once.
+    final isLoaded = find.text('DejaVu Sans').evaluate().isNotEmpty;
     await tester.tap(find.byIcon(Icons.font_download_outlined));
     await waitUntil(tester, () => true);
     await tester.enterText(find.byType(TextField).last, 'dejavu sans');
@@ -168,7 +171,7 @@ void main() {
     // Not before the font is ready, or the old one would be used.
     final use = find.widgetWithText(FilledButton, 'Use').last;
     bool isReady() => tester.widget<FilledButton>(use).enabled;
-    expect(isReady(), isFalse);
+    expect(isReady(), isLoaded);
     await waitUntil(tester, isReady);
     await tester.tap(use);
     await waitUntil(

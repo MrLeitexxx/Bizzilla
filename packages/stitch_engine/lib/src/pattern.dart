@@ -1,17 +1,26 @@
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart'
-    show ColorUse, Quarters, StitchLine;
+    show ChartThread, ColorUse, Quarters, StitchLine;
 
 import 'rgb.dart';
 import 'threads.dart';
 
 /// A colour used in a pattern, and whose thread it is, if any.
 class StitchColor {
-  const StitchColor(this.color, [this.brand]);
+  const StitchColor(this.color, [this.brand, this.otherThreads = const []]);
 
   final Rgb color;
   final ThreadBrand? brand;
+
+  /// Threads that this app has no list of, from a file by another program.
+  /// Empty for any other colour.
+  final List<ChartThread> otherThreads;
+
+  /// Such as `Madeira 2400 Black`. Empty if there are none.
+  String get otherName => otherThreads
+      .map((thread) => '${thread.number} ${thread.name}'.trim())
+      .join(' + ');
 
   /// The thread with this colour. Null for a free colour.
   Thread? get thread => switch (brand) {
@@ -24,14 +33,21 @@ class StitchColor {
 
   @override
   bool operator ==(Object other) =>
-      other is StitchColor && other.color == color && other.brand == brand;
+      other is StitchColor &&
+      other.color == color &&
+      other.brand == brand &&
+      (identical(other.otherThreads, otherThreads) ||
+          other.otherName == otherName);
 
   @override
   int get hashCode => Object.hash(color, brand);
 
   @override
   String toString() =>
-      thread?.toString() ?? '#${color.value.toRadixString(16).padLeft(6, '0')}';
+      thread?.toString() ??
+      (otherThreads.isEmpty
+          ? '#${color.value.toRadixString(16).padLeft(6, '0')}'
+          : otherName);
 }
 
 /// A grid of stitches. To change one, use a `PatternEditor`.

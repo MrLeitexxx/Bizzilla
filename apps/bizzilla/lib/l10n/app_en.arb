@@ -148,7 +148,73 @@
   "backupHasUnsaved": "This project has changes on this device that were never saved. Open and save them first, or delete them on the start screen.",
   "gettingBackup": "Getting the backup",
   "notAPhoto": "This file isn’t a photo that can be opened.",
-  "notAProject": "This file isn’t a Bizzilla or Cstitch project, or it is damaged.",
+  "notAProject": "This file isn’t a Bizzilla or Cstitch project or an OXS pattern, or it is damaged.",
+  "patternTooLarge": "This pattern is too large to open.",
+  "leftOutTitle": "Some things can’t be shown",
+  "leftOutMessage": "Bizzilla opened the pattern, but can’t show everything in it the way it was:\n\n{list}\n\nThe original file stays as it is.",
+  "@leftOutMessage": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "leftOutKnots": "{count, plural, =1{1 French knot} other{{count} French knots}}",
+  "@leftOutKnots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutBeads": "{count, plural, =1{1 bead} other{{count} beads}}",
+  "@leftOutBeads": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutOther": "{count, plural, =1{1 other special stitch or decoration} other{{count} other special stitches or decorations}}",
+  "@leftOutOther": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutOutside": "{count, plural, =1{1 stitch outside the pattern} other{{count} stitches outside the pattern}}",
+  "@leftOutOutside": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutNotes": "{count, plural, =1{1 note on the pattern} other{{count} notes on the pattern}}",
+  "@leftOutNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutMarks": "{count, plural, =1{1 mark on a stitch that’s done} other{{count} marks on stitches that are done}}",
+  "@leftOutMarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leftOutAsBackstitch": "{count, plural, =1{1 daisy stitch or long bead, now shown as backstitch} other{{count} daisy stitches or long beads, now shown as backstitch}}",
+  "@leftOutAsBackstitch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "continueQuestion": "Continue where you left off?",
   "continueMessage": "There are changes to this project that were never saved. You can continue with them, or open the project as it was saved.",
   "continueWithChanges": "Continue with the changes",
@@ -738,7 +804,7 @@
   "smallPicture": "Small picture",
   "helpFor": "Help for this step",
   "helpStart": "How it works",
-  "helpStartText": "Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.\n\nYou can also start without a photo. Press Blank canvas on the start screen, choose a size, and draw your own pattern. It then has only the steps Edit and Pattern.",
+  "helpStartText": "Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.\n\nYou can also start without a photo. Press Blank canvas on the start screen, choose a size, and draw your own pattern. It then has only the steps Edit and Pattern.\n\nOpen a project also opens patterns from other cross stitch programs, if they are OXS files. That starts a new project without a photo, and the original file stays as it is. The pattern gets Bizzilla’s own symbols. Bizzilla can’t show beads and French knots yet, and tells you if there are any.",
   "helpColorsText": "A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.",
   "helpCompareText": "Choose a version from the list above the picture. On a wide screen you see two side by side, and on a phone you hold the button below the picture to see the other.\n\nThen choose how many pixels of the photo become one stitch. Larger squares give a smaller pattern with less detail. Or press the ruler to choose the finished size: how many stitches you want, or how wide or tall it should be on your fabric.\n\n• Median gives each stitch the colour that is nearest to its whole square. This usually looks best.\n• Most common gives it the colour that covers most of the square.\n\nPress Make pattern to continue.\n\nOr press Outlines and edges first, to find details that full stitches can’t show. Thin dark lines become backstitch, which works best for drawings, cartoons and logos. Slanted edges become smoother with three-quarter and quarter stitches. Turn each on or off, or ask for fewer or more, and hold the buttons on the picture to compare with the photo or with full stitches only.",
   "helpEditText": "Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.",

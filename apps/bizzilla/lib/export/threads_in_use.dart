@@ -67,7 +67,7 @@ ChartThreadInUse _describe(int cell, ChartColor color, ColorUse use) {
   return ChartThreadInUse(
     cell,
     color.color,
-    color.threads.map((t) => '${t.brand} ${t.code}').join(' + '),
+    color.threads.map((t) => t.number).join(' + '),
     color.threads
         .map((t) => t.name.trim().replaceAll(RegExp(' +'), ' '))
         .where((n) => n.isNotEmpty)

@@ -16,7 +16,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 16 | ☑ Highlight one colour | Small | 1.4 |
 | 17 | ☑ Fabric colour | Small | 1.4 |
 | 18 | ☑ Lines, rectangles and circles | Small to medium | 1.4 |
-| 19 | ☐ Open OXS files | Medium | |
+| 19 | ☑ Open OXS files | Medium | 1.4 |
 | 20 | ☐ More thread brands | Small for each brand | |
 | 21 | ☐ Symmetry while drawing | Small to medium | |
 | 22 | ☐ Change the canvas size | Medium | |
@@ -142,6 +142,8 @@ With Draw, choose a shape and drag from one end to the other. Rectangles, circle
 
 ## Phase 19: open OXS files
 
+☑ Built on 27 December 2026, not released yet.
+
 Open a project also opens `.oxs` files from other cross stitch programs, and starts a new project from them. The original file stays as it is.
 
 - The project has no photo, so it works like a blank canvas: only the steps Edit and Pattern.
@@ -149,12 +151,15 @@ Open a project also opens `.oxs` files from other cross stitch programs, and sta
 - OXS doesn't store the drawings of symbols, so the pattern gets Bizzilla's own.
 - Says what it can't show, such as beads and knots before phase 26, rather than leaving it out silently.
 - Files come from strangers, so damaged and very large ones are refused with a clear message.
-- What Bizzilla exports must open again unchanged. Also test with files from several other programs.
+- DMC and Anchor threads get the colours of Bizzilla's own lists, because every program shows them a little differently.
+- What Bizzilla exports opens again unchanged. Also tested with files from the programs of Ursa Software and DP Software, Embroiderly and two converters.
 - The reader goes in `bizzilla_format`, so that the stitch tracker can use it too.
 
 ## Phase 20: more thread brands
 
 DMC and Anchor are there now. Each brand needs a list of numbers, names and screen colours.
+
+- The DMC list lacks the newer threads 1 to 35. Patterns from other programs use them. They open with their own name and colour, but can't be chosen here.
 
 - **First find out** which lists may be used in free software, and how good their colours are. Without such a list, a brand can't be added.
 - The number of colours, the colour chooser and matching to the nearest thread then work for every brand.

@@ -243,7 +243,98 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get notAProject =>
-      'Questo file non è un progetto di Bizzilla o Cstitch, oppure è danneggiato.';
+      'Questo file non è un progetto di Bizzilla o Cstitch né uno schema OXS, oppure è danneggiato.';
+
+  @override
+  String get patternTooLarge =>
+      'Questo schema è troppo grande per essere aperto.';
+
+  @override
+  String get leftOutTitle => 'Alcune cose non si possono mostrare';
+
+  @override
+  String leftOutMessage(String list) {
+    return 'Bizzilla ha aperto lo schema, ma non può mostrare tutto com’era:\n\n$list\n\nIl file originale resta com’è.';
+  }
+
+  @override
+  String leftOutKnots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punti nodini',
+      one: '1 punto nodini',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutBeads(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perline',
+      one: '1 perlina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutOther(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altri punti speciali o decorazioni',
+      one: '1 altro punto speciale o decorazione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutOutside(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count punti fuori dallo schema',
+      one: '1 punto fuori dallo schema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutNotes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count note sullo schema',
+      one: '1 nota sullo schema',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segni su punti già fatti',
+      one: '1 segno su un punto già fatto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String leftOutAsBackstitch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count punti margherita o perline lunghe, ora mostrati come punto scritto',
+      one:
+          '1 punto margherita o perlina lunga, ora mostrato come punto scritto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get continueQuestion => 'Continuare da dove eri rimasto?';
@@ -1132,7 +1223,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpStartText =>
-      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.\n\nPuoi anche iniziare senza una foto. Premi Tela vuota nella schermata iniziale, scegli una misura e disegna il tuo schema. Ha solo i passaggi Modifica e Schema.';
+      'Bizzilla trasforma una foto in uno schema a punto croce in quattro passaggi. Le schede in basso li seguono:\n\n1. Colori: scegli quanti colori di filo usare.\n2. Confronto: guarda quale versione è migliore, e dividila in punti.\n3. Modifica: cambia punti e colori a mano. Puoi anche lasciarlo com’è.\n4. Schema: assegna un simbolo a ogni colore, e salva lo schema come PDF.\n\nLa prima volta, ogni passaggio si apre quando hai finito quello prima. Puoi tornare a un passaggio precedente in qualsiasi momento. Ogni nuovo tentativo diventa un’altra versione, quindi non perdi mai quelle che hai. Elimina le versioni che non ti servono.\n\nSe è il tuo primo schema, lascia le impostazioni come sono, premi il pulsante principale in ogni passaggio, e poi esplora con calma.\n\nPuoi anche iniziare senza una foto. Premi Tela vuota nella schermata iniziale, scegli una misura e disegna il tuo schema. Ha solo i passaggi Modifica e Schema.\n\nApri un progetto apre anche schemi di altri programmi di punto croce, se sono file OXS. Inizia così un nuovo progetto senza foto, e il file originale resta com’è. Lo schema riceve i simboli di Bizzilla. Bizzilla non può ancora mostrare perline e punti nodini, e ti avvisa se ce ne sono.';
 
   @override
   String get helpColorsText =>

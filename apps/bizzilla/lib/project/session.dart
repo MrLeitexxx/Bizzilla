@@ -169,6 +169,58 @@ class ProjectSession extends ChangeNotifier {
     Rgb fabricColor = const Rgb(255, 255, 255),
   }) async {
     final StitchedSize(:width, :height) = size;
+    return _withoutPhoto(
+      storage,
+      title: title,
+      editor: PatternEditor(StitchPattern.empty(width, height)),
+      brand: brand,
+      fabricColor: fabricColor,
+    );
+  }
+
+  /// Starts a project from an OXS file, which has no photo either.
+  static Future<ProjectSession> _fromOxs(
+    Uint8List file,
+    String name,
+    Storage storage,
+    Canceller? canceller,
+  ) async {
+    final (chart, leftOut) = await runInBackground(
+      _decodeOxs(file),
+      canceller: canceller,
+    );
+    final Chart(:width, :height) = chart;
+    if (workingSize(width, height) != (width: width, height: height)) {
+      throw const TooLargeException();
+    }
+    final editor = editorFromChart(chart);
+    final title = chart.title.isEmpty ? titleOf(name) : chart.title;
+    final brands = {for (final color in editor.pattern.palette) color.brand};
+    // From here on, sizes are for the fabric that the pattern is meant for.
+    await Fabric.load(storage)
+        .withCountPerInch(chart.fabric.countPerInch)
+        .save(storage);
+    return (await _withoutPhoto(
+      storage,
+      title: title,
+      editor: editor,
+      saved: chart.copyWith(title: title),
+      brand: brands.length == 1 ? brands.single : null,
+      fabricColor: Rgb.fromValue(chart.fabric.color),
+      hasChanges: true,
+    )).._leftOut = leftOut;
+  }
+
+  static Future<ProjectSession> _withoutPhoto(
+    Storage storage, {
+    required String title,
+    required PatternEditor editor,
+    Chart? saved,
+    ThreadBrand? brand,
+    required Rgb fabricColor,
+    bool hasChanges = false,
+  }) async {
+    final StitchPattern(:width, :height) = editor.pattern;
     // The format needs a photo, and so does version 1.0. This one is plain.
     final canvas = await pictureOfStitches(StitchPattern.empty(width, height));
     final data = await canvas.toByteData(format: ui.ImageByteFormat.png);
@@ -192,7 +244,8 @@ class ProjectSession extends ChangeNotifier {
                 number: 1,
                 squareSize: 1,
                 rule: SquareRule.median,
-                editor: PatternEditor(StitchPattern.empty(width, height)),
+                editor: editor,
+                saved: saved,
                 fabricColor: fabricColor,
               ),
             ],
@@ -202,11 +255,13 @@ class ProjectSession extends ChangeNotifier {
       photo,
       canvas,
       storage,
+      hasChanges: hasChanges,
     );
   }
 
-  /// Opens a `.bizzilla` or Cstitch project. [savedPath] is null if it can't be
-  /// saved where it came from. Throws a [FormatException] if it's damaged.
+  /// Opens a `.bizzilla` or Cstitch project, or an OXS file. [savedPath] is
+  /// null if it can't be saved where it came from. Throws a [FormatException]
+  /// if it's damaged.
   static Future<ProjectSession> fromProject(
     Uint8List file,
     String name,
@@ -237,6 +292,7 @@ class ProjectSession extends ChangeNotifier {
         hasChanges: hasChanges,
       );
     }
+    if (isOxs(file)) return _fromOxs(file, name, storage, canceller);
     final old = await runInBackground(_decodeCstitch(file));
     final photo = await decodePhoto(old.photo, asCstitch: true);
     final project = await runInBackground(
@@ -268,6 +324,10 @@ class ProjectSession extends ChangeNotifier {
   /// than Cstitch did.
   bool get photoDiffers => _photoDiffers;
   bool _photoDiffers = false;
+
+  /// What an OXS file has that can't be shown, and how many of each.
+  Map<OxsLeftOut, int> get leftOut => _leftOut;
+  Map<OxsLeftOut, int> _leftOut = const {};
 
   ColorChoice choice = ColorChoice();
 
@@ -841,6 +901,12 @@ Future<ui.Image> _pictureOf(RgbImage photo) => pictureFromRgba(
 
 BizzillaFile Function(OnProgress) _decode(Uint8List file) =>
     (_) => BizzillaFile.decode(file);
+
+(Chart, Map<OxsLeftOut, int>) Function(OnProgress) _decodeOxs(Uint8List file) =>
+    (_) {
+      final OxsFile(:chart, :leftOut) = decodeOxs(file);
+      return (chartFromElsewhere(chart), leftOut);
+    };
 
 CstitchProject Function(OnProgress) _decodeCstitch(Uint8List file) =>
     (_) => CstitchProject.parse(file);

@@ -9,9 +9,10 @@ Color colorOnScreen(Rgb color) =>
 String hexOf(Rgb color) =>
     '#${color.value.toRadixString(16).padLeft(6, '0').toUpperCase()}';
 
-/// A thread's number and name, or else the colour's own number.
+/// A thread's number and name, or else the number of the colour itself.
 String describeColor(StitchColor color) => switch (color.thread) {
   final thread? => '$thread ${thread.name}'.trimRight(),
+  null when color.otherThreads.isNotEmpty => color.otherName,
   null => hexOf(color.color),
 };
 

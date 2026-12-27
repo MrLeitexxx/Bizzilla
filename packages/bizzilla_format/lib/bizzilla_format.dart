@@ -8,5 +8,6 @@ export 'src/chart.dart';
 export 'src/chart_history.dart';
 export 'src/cstitch_project.dart';
 export 'src/details.dart' hide cornersFromJson, cornersToJson;
-export 'src/oxs.dart';
+export 'src/oxs.dart' hide largeSide, authorField, copyrightField;
+export 'src/oxs_reader.dart';
 export 'src/versions.dart';

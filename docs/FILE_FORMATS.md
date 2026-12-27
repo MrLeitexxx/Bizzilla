@@ -55,7 +55,7 @@ Stitchly is popular, but its tracker is reported to work only with its own patte
 | Format | Export | Import | When | Why |
 |---|---|---|---|---|
 | `.bizzilla` | Yes | Yes | 1.0 | Our full project |
-| **OXS** | **Yes** | Yes | 1.0 (import can follow) | Widest reach of any pattern file. Can also mark stitches as done |
+| **OXS** | **Yes** | Yes | Export 1.0, import 1.4 | Widest reach of any pattern file. Can also mark stitches as done |
 | **PDF** | **Yes** | No | 1.0 | One file for paper and for tracker apps. The only chart file Pattern Keeper mentions |
 | PNG, one pixel per stitch | Yes | Yes | 1.0 | Works in anything that accepts a picture, though thread numbers are lost |
 | `.xst` (Cstitch) | No | Yes | 1.0 | Your existing projects |
@@ -102,7 +102,23 @@ We must test the result in Pattern Keeper itself, on an Android phone, before ca
 
 The OXS description doesn't say whether squares count from 0 or 1. We count from 0: in example files from two different programs, the margins only come out equal that way, and a third file starts at 0.
 
-The export follows the published description, and our tests read it back. It has not been opened in another program yet.
+The export follows the published description, and other programs open it. Our tests read it back too.
+
+If a square is divided along a diagonal, the description doesn't say which side is the three-quarter stitch. Bizzilla adds an attribute of its own, `threequarter`, with 1 for the left side (`palindex1`) or 2 for the right. Without it, the left side is the larger.
+
+## Reading OXS files
+
+Real files differ from the description in ways that the reader allows for:
+
+- Numbers with a comma, such as `14,5`.
+- Threads without the brand. Bizzilla compares the numbers and colours with its own lists to see whether they're DMC or Anchor.
+- The same thread twice in the list of colours, or colours that no stitch uses.
+- No size, or no fabric in the list of colours.
+- Text that isn't UTF-8.
+
+If squares count from 1, the last ones would be outside the pattern and nothing would be at 0. Then everything moves by one. We haven't seen such a file yet.
+
+Files of more than 200 MB aren't opened. A full pattern of 2000 by 2000 stitches takes about 175 MB.
 
 ## Limits to warn about when exporting
 

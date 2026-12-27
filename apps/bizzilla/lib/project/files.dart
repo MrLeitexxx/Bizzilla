@@ -31,7 +31,7 @@ Future<ProjectSession?> openPhoto(BuildContext context, Storage storage) =>
       ),
     );
 
-/// Asks for a Bizzilla or Cstitch project and opens it.
+/// Asks for a Bizzilla or Cstitch project, or an OXS file, and opens it.
 Future<ProjectSession?> openProject(BuildContext context, Storage storage) =>
     _open(
       context,
@@ -40,10 +40,15 @@ Future<ProjectSession?> openProject(BuildContext context, Storage storage) =>
           ? FilePicker.pickFile()
           : FilePicker.pickFile(
               type: FileType.custom,
-              allowedExtensions: const [projectFileExtension, 'xst'],
+              allowedExtensions: const [projectFileExtension, 'oxs', 'xst'],
             ),
       problem: _notAProject,
       open: (file) async {
+        // Before reading it, because a phone may not have enough memory.
+        if (file.name.toLowerCase().endsWith('.oxs') &&
+            (await file.length() ?? 0) > maxOxsBytes) {
+          throw const TooLargeException();
+        }
         final bytes = await file.readAsBytes();
         if (!context.mounted) return null;
         return _openBytes(
@@ -155,6 +160,19 @@ Future<ProjectSession?> _openBytes(
   if (session.photoDiffers && context.mounted) {
     await showMessage(context, texts.photoDiffersTitle, texts.photoDiffers);
   }
+  if (session.leftOut.isNotEmpty && context.mounted) {
+    await showMessage(
+      context,
+      texts.leftOutTitle,
+      texts.leftOutMessage(
+        [
+          for (final MapEntry(key: kind, value: count)
+              in session.leftOut.entries)
+            '• ${_describeLeftOut(kind, count)}',
+        ].join('\n'),
+      ),
+    );
+  }
   if (session.savedPath case final path?) {
     await storage.addRecent(path, session.project.title);
   }
@@ -202,8 +220,19 @@ Future<T?> _guard<T extends Object>(
   }
 }
 
+String _describeLeftOut(OxsLeftOut kind, int count) => switch (kind) {
+  OxsLeftOut.knots => texts.leftOutKnots(count),
+  OxsLeftOut.beads => texts.leftOutBeads(count),
+  OxsLeftOut.otherStitches => texts.leftOutOther(count),
+  OxsLeftOut.outside => texts.leftOutOutside(count),
+  OxsLeftOut.notes => texts.leftOutNotes(count),
+  OxsLeftOut.doneMarks => texts.leftOutMarks(count),
+  OxsLeftOut.asBackstitch => texts.leftOutAsBackstitch(count),
+};
+
 String _describe(Object error, String problem) => switch (error) {
   NewerFormatException() => texts.newerFormat,
+  TooLargeException() => texts.patternTooLarge,
   FileSystemException(:final osError) =>
     texts.cantRead(osError?.message ?? '').trim(),
   _ => problem,

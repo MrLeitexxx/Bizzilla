@@ -84,10 +84,12 @@ The project's `id` never changes.
 | `fabric` | What it is stitched on. `color` is the colour to show where there are no stitches. Bizzilla always wrote white before version 1.4 |
 | `palette` | The colours in use. `index` counts 1, 2, 3… without gaps |
 | `threads` | One thread, several for a blend, or none for a colour that isn't a known thread |
+| `brand` | Such as `DMC`. Empty if a pattern from another program doesn't say |
 | `code` | Text, not a number: DMC has `B5200` and `Ecru` |
 | `symbol` | May be missing. `path` is SVG path data in a square of 10 by 10. New versions add symbols, so draw the `path` if you don't know the `id` |
 | `fullStitches` | One list per row, from the top. Each pair is `[how many, which colour]`, from the left. Colour 0 is bare fabric. Every row adds up to `width` |
 | `partStitches`, `backstitches` | Since 1.1, see below. Always empty in version 1.0 |
+| `author`, `copyright` | Since 1.4, and only in patterns from an OXS file that names them. Keep them |
 | `ornaments` | Reserved for beads and knots, and always empty so far. If you find something here, tell the user that the chart has stitches you can't show |
 
 In the example, the first row has four black stitches and two lemon ones. The second starts with one square of bare fabric.
@@ -123,7 +125,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | Field | Meaning |
 |---|---|
 | `photo` | `file` in the ZIP, and the photo's original `name`. `width` and `height`: the size in pixels at which it is used, if large photos were reduced. `uncorrected`: true to ignore the photo's own rotation and colour profile, as Cstitch does |
-| `blankCanvas` | Since 1.1, and missing if false. True if the project started without a photo. The photo is then plain white, with one pixel for each stitch, and says nothing about the pattern |
+| `blankCanvas` | Since 1.1, and missing if false. True if the project started without a photo, on a blank canvas or from an OXS file. The photo is then plain white, with one pixel for each stitch, and says nothing about the pattern |
 | `colorVersions` | See below |
 | `number` | Tells versions apart on screen |
 | `brand` | `DMC`, `Anchor`, or null for free colours |

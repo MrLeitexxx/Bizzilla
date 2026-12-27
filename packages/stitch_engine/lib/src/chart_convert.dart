@@ -25,7 +25,7 @@ import 'threads.dart';
   final colors = [
     for (final color in pattern.palette)
       if (savedColors[color.color.value] case final saved?
-          when _toStitchColor(saved) == color)
+          when toStitchColor(saved) == color)
         saved
       else
         _toChartColor(color),
@@ -109,7 +109,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
       StitchPattern(
         chart.width,
         chart.height,
-        [...chart.palette.map(_toStitchColor)],
+        [...chart.palette.map(toStitchColor)],
         chart.cells,
         partStitches: chart.partStitches,
         backstitches: chart.backstitches,
@@ -135,7 +135,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
     StitchPattern(
       chart.width,
       chart.height,
-      [...history.palette.map(_toStitchColor)],
+      [...history.palette.map(toStitchColor)],
       cells,
       partStitches: chart.partStitches.map(
         (cell, quarters) => MapEntry(cell, quarters.mapped(numberOf)),
@@ -152,7 +152,8 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
 ChartColor _toChartColor(StitchColor color) => ChartColor(
   color: color.color.value,
   threads: [
-    if (color.thread case final thread?)
+    ...color.otherThreads,
+    if (color.thread case final thread? when color.otherThreads.isEmpty)
       ChartThread(
         brand: thread.brand.label,
         code: thread.code,
@@ -162,12 +163,18 @@ ChartColor _toChartColor(StitchColor color) => ChartColor(
 );
 
 /// The brand is null for a blend, and for brands that aren't in the app yet.
-/// [chartFromEditor] keeps those from the saved chart.
-StitchColor _toStitchColor(ChartColor color) => StitchColor(
-  Rgb.fromValue(color.color),
-  color.threads.length == 1
-      ? ThreadBrand.values
-            .where((brand) => brand.label == color.threads.single.brand)
-            .firstOrNull
-      : null,
-);
+/// The colour then keeps those threads.
+StitchColor toStitchColor(ChartColor color) {
+  final rgb = Rgb.fromValue(color.color);
+  final threads = color.threads;
+  if (threads.isEmpty) return StitchColor(rgb);
+  final brand = threads.length > 1
+      ? null
+      : ThreadBrand.values
+            .where((brand) => brand.label == threads.single.brand)
+            .firstOrNull;
+  final known = StitchColor(rgb, brand);
+  return known.thread?.code == threads.first.code
+      ? known
+      : StitchColor(rgb, brand, threads);
+}

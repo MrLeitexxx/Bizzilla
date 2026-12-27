@@ -76,6 +76,19 @@ class Fabric {
     await storage.set('fabricCount', count);
   }
 
+  /// The fabric that a file names, in the same unit as this one. If it's
+  /// nearly the same as one of the usual fabrics, it's that one.
+  Fabric withCountPerInch(num countPerInch) {
+    final count = unit == LengthUnit.cm ? countPerInch / 2.54 : countPerInch;
+    return Fabric(
+      unit,
+      unit.counts
+              .where((usual) => (usual - count).abs() < usual * 0.02)
+              .firstOrNull ??
+          ((count * 100).round() / 100).clamp(0.01, maxCount),
+    );
+  }
+
   static const maxCount = 99.5;
 
   /// How files store it.

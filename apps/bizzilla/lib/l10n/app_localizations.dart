@@ -506,8 +506,68 @@ abstract class AppLocalizations {
   /// No description provided for @notAProject.
   ///
   /// In en, this message translates to:
-  /// **'This file isn’t a Bizzilla or Cstitch project, or it is damaged.'**
+  /// **'This file isn’t a Bizzilla or Cstitch project or an OXS pattern, or it is damaged.'**
   String get notAProject;
+
+  /// No description provided for @patternTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This pattern is too large to open.'**
+  String get patternTooLarge;
+
+  /// No description provided for @leftOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Some things can’t be shown'**
+  String get leftOutTitle;
+
+  /// No description provided for @leftOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bizzilla opened the pattern, but can’t show everything in it the way it was:\n\n{list}\n\nThe original file stays as it is.'**
+  String leftOutMessage(String list);
+
+  /// No description provided for @leftOutKnots.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 French knot} other{{count} French knots}}'**
+  String leftOutKnots(int count);
+
+  /// No description provided for @leftOutBeads.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bead} other{{count} beads}}'**
+  String leftOutBeads(int count);
+
+  /// No description provided for @leftOutOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other special stitch or decoration} other{{count} other special stitches or decorations}}'**
+  String leftOutOther(int count);
+
+  /// No description provided for @leftOutOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 stitch outside the pattern} other{{count} stitches outside the pattern}}'**
+  String leftOutOutside(int count);
+
+  /// No description provided for @leftOutNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note on the pattern} other{{count} notes on the pattern}}'**
+  String leftOutNotes(int count);
+
+  /// No description provided for @leftOutMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mark on a stitch that’s done} other{{count} marks on stitches that are done}}'**
+  String leftOutMarks(int count);
+
+  /// No description provided for @leftOutAsBackstitch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 daisy stitch or long bead, now shown as backstitch} other{{count} daisy stitches or long beads, now shown as backstitch}}'**
+  String leftOutAsBackstitch(int count);
 
   /// No description provided for @continueQuestion.
   ///
@@ -1981,7 +2041,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpStartText.
   ///
   /// In en, this message translates to:
-  /// **'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.\n\nYou can also start without a photo. Press Blank canvas on the start screen, choose a size, and draw your own pattern. It then has only the steps Edit and Pattern.'**
+  /// **'Bizzilla turns a photo into a cross stitch pattern in four steps. The tabs at the bottom follow them:\n\n1. Colours: choose how many thread colours to use.\n2. Compare: see which version looks best, and divide it into stitches.\n3. Edit: change stitches and colours by hand. You can also leave it as it is.\n4. Pattern: give each colour a symbol, and save the pattern as a PDF.\n\nThe first time, each step opens once the one before it is done. You can go back to an earlier step at any time. Each new attempt becomes another version, so you never lose the ones you have. Delete versions that you don’t need.\n\nIf this is your first pattern, keep the settings as they are, press the main button in each step, and look around afterwards.\n\nYou can also start without a photo. Press Blank canvas on the start screen, choose a size, and draw your own pattern. It then has only the steps Edit and Pattern.\n\nOpen a project also opens patterns from other cross stitch programs, if they are OXS files. That starts a new project without a photo, and the original file stays as it is. The pattern gets Bizzilla’s own symbols. Bizzilla can’t show beads and French knots yet, and tells you if there are any.'**
   String get helpStartText;
 
   /// No description provided for @helpColorsText.

@@ -412,11 +412,14 @@ class ChartThread {
     );
   }
 
-  /// Such as `DMC`.
+  /// Such as `DMC`. Empty if a file from another program doesn't say.
   final String brand;
 
   /// Such as `310`. Not always a number.
   final String code;
+
+  /// Such as `DMC 310`.
+  String get number => '$brand $code'.trim();
   final String name;
   final int strands;
   final Map<String, Object?> extra;

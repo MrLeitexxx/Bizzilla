@@ -4,6 +4,14 @@ import 'dart:typed_data';
 import 'chart.dart';
 import 'details.dart';
 
+/// Fields of [Chart.extra], for patterns that name their maker. Bizzilla only
+/// keeps them, so that they aren't lost from a pattern by someone else.
+const authorField = 'author', copyrightField = 'copyright';
+
+/// Which side of a divided square is the three-quarter stitch: 1 or 2. This
+/// isn't in the description, but other programs skip what they don't know.
+const largeSide = 'threequarter';
+
 /// Writes [chart] as an OXS file, which many cross stitch programs can open.
 ///
 /// The format is described at https://www.ursasoftware.com/OXSFormat/. The
@@ -13,8 +21,6 @@ Uint8List encodeOxs(
   Chart chart, {
   String software = 'Bizzilla',
   String softwareVersion = '',
-  String author = '',
-  String copyright = '',
 }) {
   final out = StringBuffer('<?xml version="1.0" encoding="UTF-8"?>\n<chart>\n');
   void tag(String name, Map<String, Object> attributes) {
@@ -37,8 +43,8 @@ Uint8List encodeOxs(
     'chartheight': chart.height,
     'chartwidth': chart.width,
     'charttitle': chart.title,
-    'author': author,
-    'copyright': copyright,
+    'author': chart.extra[authorField] ?? '',
+    'copyright': chart.extra[copyrightField] ?? '',
     'instructions': '',
     'stitchesperinch': fabric.countPerInch,
     'stitchesperinch_y': fabric.countPerInch,
@@ -70,7 +76,7 @@ Uint8List encodeOxs(
     final threads = item.threads;
     color(
       i + 1,
-      threads.map((t) => '${t.brand} ${t.code}').join(' + '),
+      threads.map((t) => t.number).join(' + '),
       threads.isEmpty
           ? '#${_hex(item.color)}'
           : threads.map((t) => t.name).where((n) => n.isNotEmpty).join(' + '),
@@ -90,13 +96,15 @@ Uint8List encodeOxs(
   out.write('<partstitches>\n');
   for (final cell in chart.partStitches.keys.toList()..sort()) {
     final x = cell % chart.width, y = cell ~/ chart.width;
-    void part(int left, int right, int direction) => tag('partstitch', {
-      'x': x,
-      'y': y,
-      'palindex1': left,
-      'palindex2': right,
-      'direction': direction,
-    });
+    void part(int left, int right, int direction, [int large = 1]) =>
+        tag('partstitch', {
+          'x': x,
+          'y': y,
+          'palindex1': left,
+          'palindex2': right,
+          'direction': direction,
+          if (left != 0 && right != 0) largeSide: large,
+        });
     final stitches = chart.partStitches[cell]!.stitches;
     final large = stitches.where((stitch) => stitch.isLarge).firstOrNull;
     if (large != null) {
@@ -111,7 +119,7 @@ Uint8List encodeOxs(
       final direction = bare == topRight || bare == bottomLeft ? 1 : 2;
       onLeft
           ? part(large.color, other, direction)
-          : part(other, large.color, direction);
+          : part(other, large.color, direction, 2);
       continue;
     }
     for (final stitch in stitches) {

@@ -202,6 +202,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('finds a Madeira thread without its first zero', (tester) async {
+    final session = await _edit(tester);
+    session.tools.restriction = ThreadBrand.madeira;
+    await tester.pump();
+    await tester.tapAt(
+      _at(tester, 4, 4),
+      kind: PointerDeviceKind.mouse,
+      buttons: kMiddleMouseButton,
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('This square in the photo'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('DMC threads'), findsNothing);
+    await tester.tap(find.text('Madeira threads').last);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(TextField), '210');
+    await tester.pump();
+    await tester.tap(find.text('0210').last);
+    await tester.pump();
+    await tester.tap(find.text('Use'));
+    await tester.pump(const Duration(seconds: 1));
+    expect('${session.tools.color.thread}', 'Madeira 0210');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('replaces rare colours', (tester) async {
     final session = await _edit(tester);
     final tools = session.tools;

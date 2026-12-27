@@ -113,9 +113,11 @@ class ProjectSession extends ChangeNotifier {
     right = latest;
     _pictures[ProjectImage.photo.id] = Future.value(photoPicture);
     choice
-      ..mode =
-          ColorMode.values.asNameMap()[storage.get<String>('colorMode')] ??
-          choice.mode
+      ..brand = switch (storage.get<String>('colorBrand')) {
+        null => choice.brand,
+        final name => ThreadBrand.values.asNameMap()[name],
+      }
+      ..usesAll = storage.get<bool>('allColors') ?? false
       ..count = (storage.get<int>('colorCount') ?? choice.count).clamp(
         0,
         ColorChoice.maxCount,
@@ -549,21 +551,22 @@ class ProjectSession extends ChangeNotifier {
     OnProgress? onProgress,
     Canceller? canceller,
   }) async {
-    final mode = choice.mode;
-    final count = choice.count;
+    final brand = choice.brand;
+    final count = choice.usesAll ? null : choice.count;
     final matching = choice.matching;
-    final picked = mode.usesAll ? const <Rgb>[] : [...choice.picked];
-    unawaited(storage.set('colorMode', mode.name));
-    unawaited(storage.set('colorCount', count));
+    final picked = count == null ? const <Rgb>[] : [...choice.picked];
+    unawaited(storage.set('colorBrand', brand?.name ?? 'any'));
+    unawaited(storage.set('allColors', count == null));
+    unawaited(storage.set('colorCount', choice.count));
     final (colors, matched, rgba) = await runInBackground(
-      _choosing(photo, mode, count, picked, matching),
+      _choosing(photo, brand, count, picked, matching),
       onProgress: onProgress,
       canceller: canceller,
     );
     final version = PhotoColors(
       number: nextNumber(project.versions.map((v) => v.number)),
-      brand: mode.brand?.label,
-      count: mode.usesAll ? null : count,
+      brand: brand?.label,
+      count: count,
       matching: matching,
       picked: picked,
       colors: colors,
@@ -957,14 +960,15 @@ Project Function(OnProgress) _import(
 
 (List<Rgb>, MatchedImage, Uint8List) Function(OnProgress) _choosing(
   RgbImage photo,
-  ColorMode mode,
-  int count,
+  ThreadBrand? brand,
+  int? count,
   List<Rgb> picked,
   ColorMatching matching,
 ) => (progress) {
-  final colors = mode.usesAll
-      ? mode.threads!.colors
-      : chooseColors(photo, count, picked: picked, threads: mode.threads);
+  final threads = brand == null ? null : ThreadList.of(brand);
+  final colors = count == null
+      ? threads!.colors
+      : chooseColors(photo, count, picked: picked, threads: threads);
   progress(0.4);
   final (matched, rgba) = _matching(photo, colors, matching)(
     (p) => progress(0.4 + p * 0.6),

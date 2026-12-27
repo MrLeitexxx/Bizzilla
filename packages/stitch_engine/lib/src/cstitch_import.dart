@@ -144,9 +144,9 @@ Chart _withSymbols(Chart chart, List<({int color, int to})> changes) {
 List<Rgb> cstitchColors(CstitchProject project, CstitchColorVersion version) =>
     switch (version.mode) {
       CstitchColorMode.allDmc => _dmcOf(project).colors,
-      CstitchColorMode.allAnchor => ThreadList.anchor.colors,
+      CstitchColorMode.allAnchor => ThreadList.cstitchAnchor.colors,
       _ => [for (final color in version.colors) Rgb.fromValue(color)],
     };
 
 ThreadList _dmcOf(CstitchProject project) =>
-    project.isNewerThan('0.9.5.29') ? ThreadList.dmc : ThreadList.oldDmc;
+    project.isNewerThan('0.9.5.29') ? ThreadList.cstitchDmc : ThreadList.oldDmc;

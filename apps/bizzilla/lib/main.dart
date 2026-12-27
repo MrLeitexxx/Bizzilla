@@ -18,6 +18,9 @@ Future<void> main() async {
       'DejaVu Sans',
       'Bizzilla Symbols',
     ], await rootBundle.loadString('assets/fonts/DEJAVU_LICENSE.txt'));
+    yield LicenseEntryWithLineBreaks(const [
+      'CosmoToRGB',
+    ], await rootBundle.loadString('assets/threads/COSMO_LICENSE.txt'));
   });
   final storage = await Storage.open();
   final client = IOClient(

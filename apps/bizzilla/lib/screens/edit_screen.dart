@@ -784,25 +784,31 @@ class _EditScreenState extends State<EditScreen> {
           selected: _tools.erasing,
           onSelected: (value) => _tools.erasing = value,
         ),
-      IntrinsicWidth(
-        child: DropdownButton<ThreadBrand?>(
-          value: _tools.restriction,
-          isExpanded: true,
-          underline: const SizedBox(),
-          items: [
-            DropdownMenuItem(
-              child: Text(texts.anyThread, overflow: TextOverflow.ellipsis),
-            ),
-            for (final brand in ThreadBrand.values)
+      // A long name must not push the other controls onto another line.
+      ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 24 + MediaQuery.textScalerOf(context).scale(120),
+        ),
+        child: IntrinsicWidth(
+          child: DropdownButton<ThreadBrand?>(
+            value: _tools.restriction,
+            isExpanded: true,
+            underline: const SizedBox(),
+            items: [
               DropdownMenuItem(
-                value: brand,
-                child: Text(
-                  texts.brandOnly(brand.label),
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(texts.anyThread, overflow: TextOverflow.ellipsis),
               ),
-          ],
-          onChanged: (brand) => _tools.restriction = brand,
+              for (final brand in ThreadBrand.values)
+                DropdownMenuItem(
+                  value: brand,
+                  child: Text(
+                    texts.brandOnly(brand.label),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (brand) => _tools.restriction = brand,
+          ),
         ),
       ),
     ],

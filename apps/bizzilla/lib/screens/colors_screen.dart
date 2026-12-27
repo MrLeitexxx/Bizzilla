@@ -1,7 +1,7 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show ColorMatching;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart' show Rgb;
+import 'package:stitch_engine/stitch_engine.dart' show Rgb, ThreadBrand;
 
 import '../l10n/texts.dart';
 import '../project/color_choice.dart';
@@ -66,9 +66,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
   }
 
   VoidCallback? get _next =>
-      _choice.isPossible && (_countIsValid || _choice.mode.usesAll)
-      ? _create
-      : null;
+      _choice.isPossible && (_countIsValid || _choice.usesAll) ? _create : null;
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +86,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
             position: _position,
             label: texts.yourPhoto,
             actions: PhotoActions(
-              onTap: _choice.mode.usesAll
+              onTap: _choice.usesAll
                   ? null
                   : (point) => setState(
                       () => _choice.pick(_session.photoColorAt(point)),
@@ -129,7 +127,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
   }
 
   Widget _options(BuildContext context) {
-    final mode = _choice.mode;
+    final brand = _choice.brand;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -141,17 +139,28 @@ class _ColorsScreenState extends State<ColorsScreen> {
             label: Text(texts.adjustPhotoButton),
             onPressed: widget.onAdjust,
           ),
-          DropdownButtonFormField<ColorMode>(
-            initialValue: mode,
+          DropdownButtonFormField<ThreadBrand?>(
+            initialValue: brand,
             isExpanded: true,
             decoration: InputDecoration(labelText: texts.colorsToUse),
             items: [
-              for (final mode in ColorMode.values)
-                DropdownMenuItem(value: mode, child: Text(mode.label)),
+              for (final brand in ThreadBrand.values)
+                DropdownMenuItem(
+                  value: brand,
+                  child: Text(texts.brandThreads(brand.label)),
+                ),
+              DropdownMenuItem(child: Text(texts.fromFree)),
             ],
-            onChanged: (mode) => setState(() => _choice.mode = mode!),
+            onChanged: (brand) => setState(() => _choice.brand = brand),
           ),
-          if (!mode.usesAll)
+          if (brand != null)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(texts.useAllColors(brand.label)),
+              value: _choice.usesAll,
+              onChanged: (all) => setState(() => _choice.usesAll = all),
+            ),
+          if (!_choice.usesAll)
             TextField(
               controller: _count,
               keyboardType: TextInputType.number,
@@ -185,7 +194,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
                 : texts.naturalHint,
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          if (!mode.usesAll) _picked(context),
+          if (!_choice.usesAll) _picked(context),
           FilledButton(onPressed: _next, child: Text(texts.create)),
         ],
       ),
@@ -227,5 +236,5 @@ class _ColorsScreenState extends State<ColorsScreen> {
   }
 
   String _nameOf(Rgb color) =>
-      _choice.mode.threads?.withColor(color)?.code ?? hexOf(color);
+      _choice.threads?.withColor(color)?.code ?? hexOf(color);
 }

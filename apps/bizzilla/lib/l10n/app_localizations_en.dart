@@ -357,19 +357,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get didntWork => 'That didn’t work';
 
   @override
-  String get countDmc => 'Number of colours, DMC';
+  String brandThreads(String brand) {
+    return '$brand threads';
+  }
 
   @override
-  String get countAnchor => 'Number of colours, Anchor';
-
-  @override
-  String get countFree => 'Number of colours, any';
-
-  @override
-  String get allDmc => 'All DMC colours';
-
-  @override
-  String get allAnchor => 'All Anchor colours';
+  String useAllColors(String brand) {
+    return 'Use all $brand colours';
+  }
 
   @override
   String get colorsToUse => 'Colours to use';
@@ -734,12 +729,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fromPattern => 'This pattern';
-
-  @override
-  String get fromDmc => 'DMC threads';
-
-  @override
-  String get fromAnchor => 'Anchor threads';
 
   @override
   String get fromPicture => 'A picture';
@@ -1198,7 +1187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
+      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
 
   @override
   String get helpCompareText =>
@@ -1231,7 +1220,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpThreadsText =>
-      'DMC and Anchor don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC and Anchor have nothing to do with this app and don’t endorse it.';
+      'The makers don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC, Anchor, Madeira and Cosmo have nothing to do with this app and don’t endorse it.';
 
   @override
   String get helpKeys => 'Keyboard shortcuts';

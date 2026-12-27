@@ -100,13 +100,13 @@ void main() {
     });
 
     test('natural matching finds exact colours, and grays for gray', () {
-      final photo = image(454, ThreadList.dmc.colors);
+      final photo = image(489, ThreadList.dmc.colors);
       final matched = matchColors(
         photo,
         ThreadList.dmc.colors,
         matching: ColorMatching.natural,
       );
-      expect(matched.indexes, List.generate(454, (i) => i));
+      expect(matched.indexes, List.generate(489, (i) => i));
 
       // Equally far in red, green and blue, but one of them looks much closer.
       final gray = image(1, [const Rgb(120, 120, 120)]);
@@ -210,7 +210,7 @@ void main() {
 
   group('choosing colours', () {
     test('gives the number asked for, all different', () {
-      for (final threads in [null, ThreadList.dmc, ThreadList.anchor]) {
+      for (final threads in [null, ...ThreadBrand.values.map(ThreadList.of)]) {
         final colors = chooseColors(noise(60, 60, 3), 25, threads: threads);
         expect(colors, hasLength(25));
         expect(colors.toSet(), hasLength(25));

@@ -4,7 +4,9 @@ import 'thread_data.dart';
 
 enum ThreadBrand {
   dmc('DMC'),
-  anchor('Anchor');
+  anchor('Anchor'),
+  madeira('Madeira'),
+  cosmo('Cosmo');
 
   const ThreadBrand(this.label);
 
@@ -35,17 +37,43 @@ class Thread {
 /// equally well, the first one wins.
 class ThreadList {
   ThreadList._(this.brand, String csv) : threads = _parse(brand, csv);
+  ThreadList._of(this.brand, this.threads);
 
   static final dmc = ThreadList._(ThreadBrand.dmc, dmcCsv);
   static final anchor = ThreadList._(ThreadBrand.anchor, anchorCsv);
+  static final madeira = ThreadList._(ThreadBrand.madeira, madeiraCsv);
+  static final cosmo = ThreadList._(ThreadBrand.cosmo, cosmoCsv);
 
-  /// The list in Cstitch 0.9.5.29 and earlier, for opening its projects.
+  /// The lists in the last version of Cstitch, for opening its projects. It
+  /// has no DMC threads 01 to 35, and shows many Anchor threads differently.
+  static final cstitchDmc = ThreadList._of(ThreadBrand.dmc, [
+    for (final thread in dmc.threads)
+      if ((int.tryParse(thread.code) ?? 100) > 35) thread,
+  ]);
+  static final cstitchAnchor = ThreadList._(
+    ThreadBrand.anchor,
+    cstitchAnchorCsv,
+  );
+
+  /// The list in Cstitch 0.9.5.29 and earlier.
   static final oldDmc = ThreadList._(ThreadBrand.dmc, oldDmcCsv);
 
   factory ThreadList.of(ThreadBrand brand) => switch (brand) {
     ThreadBrand.dmc => dmc,
     ThreadBrand.anchor => anchor,
+    ThreadBrand.madeira => madeira,
+    ThreadBrand.cosmo => cosmo,
   };
+
+  /// The thread of [brand] with exactly this colour. Also finds those that
+  /// only Cstitch has, or shows in this colour.
+  static Thread? find(ThreadBrand brand, Rgb color) =>
+      ThreadList.of(brand).withColor(color) ??
+      switch (brand) {
+        ThreadBrand.dmc => oldDmc.withColor(color),
+        ThreadBrand.anchor => cstitchAnchor.withColor(color),
+        ThreadBrand.madeira || ThreadBrand.cosmo => null,
+      };
 
   final ThreadBrand brand;
   final List<Thread> threads;

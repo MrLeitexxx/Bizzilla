@@ -175,7 +175,7 @@ Bizzilla/
 ├─ packages/
 │  ├─ stitch_engine/          Colour choice, matching, squaring, editing
 │  └─ bizzilla_format/       Read/write .bizzilla, .oxs and .xst
-├─ data/threads/              DMC and Anchor lists
+├─ data/threads/              Thread lists
 ├─ docs/                      This plan, file format, credits
 └─ test_images/               Free-to-use pictures for testing
 ```
@@ -320,7 +320,7 @@ See [ROADMAP.md](ROADMAP.md).
 - **Licence:** Cstitch's source says GPL "version 3, or (at your option) any later version". Bizzilla reuses its methods and thread data, so it uses the same licence. Anyone may use, change and share it, provided they pass on the same rights and the source.
 - **Credits** in the README and About page: Tom Klein (author), Simon Norberg (thread list, colour selection by thread number, 1:1 squaring) and Michele Marino (Italian translation).
 - **Not official:** we state clearly that Bizzilla is a separate project. A courtesy message to Tom Klein before release would be a nice gesture.
-- **Threads:** DMC and Anchor don't publish official screen colours. We keep the original's notice that colours are approximate and that neither company endorses the app.
+- **Threads:** the makers don't publish official screen colours. We keep the original's notice that colours are approximate and that no company endorses the app.
 - **Android:** Google is introducing developer verification for apps installed outside the Play Store too. It began in four countries in September 2026, with wider rollout planned from 2027. See [RELEASE.md](RELEASE.md#android-outside-google-play) for the current rules.
 
 ## 10. Risks

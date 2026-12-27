@@ -282,6 +282,30 @@ void main() {
     }
   });
 
+  test('knows the brands however they are written', () {
+    final chart = Chart(
+      id: 'c',
+      width: 2,
+      height: 1,
+      palette: const [
+        ChartColor(
+          color: 1,
+          threads: [ChartThread(brand: 'MADEIRA', code: '0101', name: '')],
+        ),
+        ChartColor(
+          color: 2,
+          threads: [ChartThread(brand: 'cosmo', code: '480A', name: '')],
+        ),
+      ],
+      cells: Uint16List.fromList([1, 2]),
+    );
+    final read = decodeOxs(encodeOxs(chart)).chart;
+    expect(read.palette.map((c) => c.threads.single.number), [
+      'Madeira 0101',
+      'Cosmo 480A',
+    ]);
+  });
+
   test('what Bizzilla writes opens again unchanged', () {
     final random = Random(2);
     const width = 23, height = 17;

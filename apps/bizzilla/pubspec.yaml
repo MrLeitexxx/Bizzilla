@@ -1,7 +1,7 @@
 name: bizzilla
 description: "Turns photos into cross stitch patterns"
 publish_to: none
-version: 1.4.0+14
+version: 1.5.0+15
 
 environment:
   sdk: ^3.14.3
@@ -47,3 +47,5 @@ flutter:
     - assets/fonts/BizzillaSymbols.ttf
     - assets/fonts/DejaVuSans.ttf
     - assets/fonts/DEJAVU_LICENSE.txt
+    # For the colours of the Cosmo threads.
+    - assets/threads/COSMO_LICENSE.txt

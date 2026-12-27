@@ -111,7 +111,7 @@ If a square is divided along a diagonal, the description doesn't say which side 
 Real files differ from the description in ways that the reader allows for:
 
 - Numbers with a comma, such as `14,5`.
-- Threads without the brand. Bizzilla compares the numbers and colours with its own lists to see whether they're DMC or Anchor.
+- Threads without the brand. Bizzilla compares the numbers and colours with its own lists to find the brand.
 - The same thread twice in the list of colours, or colours that no stitch uses.
 - No size, or no fabric in the list of colours.
 - Text that isn't UTF-8.

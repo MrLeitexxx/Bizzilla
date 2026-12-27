@@ -360,19 +360,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get didntWork => 'Qualcosa è andato storto';
 
   @override
-  String get countDmc => 'Numero di colori, DMC';
+  String brandThreads(String brand) {
+    return 'Fili $brand';
+  }
 
   @override
-  String get countAnchor => 'Numero di colori, Anchor';
-
-  @override
-  String get countFree => 'Numero di colori, qualsiasi';
-
-  @override
-  String get allDmc => 'Tutti i colori DMC';
-
-  @override
-  String get allAnchor => 'Tutti i colori Anchor';
+  String useAllColors(String brand) {
+    return 'Usa tutti i colori $brand';
+  }
 
   @override
   String get colorsToUse => 'Colori da usare';
@@ -739,12 +734,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fromPattern => 'Questo schema';
-
-  @override
-  String get fromDmc => 'Fili DMC';
-
-  @override
-  String get fromAnchor => 'Fili Anchor';
 
   @override
   String get fromPicture => 'Un’immagine';
@@ -1205,7 +1194,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro. Puoi scegliere fili DMC, fili Anchor, o colori qualsiasi.\n• Tutti i colori DMC o Anchor: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
+      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro.\n• Colori da usare: fili DMC, Anchor, Madeira o Cosmo, oppure colori qualsiasi.\n• Usa tutti i colori: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
 
   @override
   String get helpCompareText =>
@@ -1238,7 +1227,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpThreadsText =>
-      'DMC e Anchor non pubblicano i colori esatti dei loro fili per lo schermo. I colori in questa app sono vicini, ma non esatti, e ogni schermo li mostra in modo diverso. Confronta i fili veri prima di comprarne molti.\n\nDMC e Anchor non hanno alcun rapporto con questa app e non la approvano.';
+      'I produttori non pubblicano i colori esatti dei loro fili per lo schermo. I colori in questa app sono vicini, ma non esatti, e ogni schermo li mostra in modo diverso. Confronta i fili veri prima di comprarne molti.\n\nDMC, Anchor, Madeira e Cosmo non hanno alcun rapporto con questa app e non la approvano.';
 
   @override
   String get helpKeys => 'Scorciatoie da tastiera';

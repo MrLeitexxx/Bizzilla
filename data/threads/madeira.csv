@@ -1,0 +1,370 @@
+code,name,color
+0101,Off White,FFFCDF
+0102,Golden Yellow Very Light,FFFAC1
+0103,Lemon Light,FFF78F
+0104,Lemon,FFE600
+0105,Canary Bright,FFDD00
+0106,Lemon Dark,FFCB04
+0107,Canary Dark,FAA61A
+0108,Topaz,FFCF30
+0109,Topaz Light,FFDB74
+0110,Topaz Very Light,FFED78
+0111,Yellow Light Pale,FFEEBC
+0112,Yellow Pale,FFE292
+0113,Yellow Medium,FFC313
+0114,Tangerine Light,EB9123
+0201,Tangerine Medium,F99D33
+0202,Tangerine,F68B28
+0203,Pumpkin,F5821F
+0204,Pumpkin Light,F47920
+0205,Burnt Orange,F26529
+0206,Bright Orange,F04E23
+0207,Burnt Orange Medium,F26522
+0208,Burnt Orange Dark,DB4128
+0209,Bright Orange Red,ED1C24
+0210,Christmas Red Bright,C0272D
+0211,Coral Red Very Dark,C4151C
+0212,Coral Dark,D2342A
+0213,Coral Medium,EF403D
+0214,Coral,F26641
+0301,Apricot Medium,F68D6F
+0302,Apricot,F9AA8F
+0303,Coral Light,E9948F
+0304,Peach,FABFB7
+0305,Peach Light,FCCFBF
+0306,Peach Very Light,FEE6D3
+0307,Orange Spice Light,F68C3C
+0308,Orange Spice Medium,E98024
+0309,Orange Spice Dark,D26E22
+0310,Copper Light,CB572C
+0311,Copper,DD5928
+0312,Copper Medium,B00F16
+0313,Red Copper,A82A1B
+0314,Red Copper Dark,8B0204
+0401,Terra Cotta Medium,9F3018
+0402,Terra Cotta Medium,B86851
+0403,Terra Cotta Light,E09A8B
+0404,Salmon Light,F9B5B2
+0405,Salmon,F58F92
+0406,Salmon Medium,DC595C
+0407,Salmon Very Dark,B0053A
+0408,Carnation Very Light,F48FA6
+0409,Melon Medium,F05B72
+0410,Melon Dark,EF3F56
+0411,Carnation Dark,ED1846
+0412,Carnation Medium,EF3F60
+0413,Carnation Light,F16781
+0414,Rose Medium,EF7C97
+0501,Baby Pink Light,FDDED7
+0502,Salmon Very Light,FACACC
+0503,Pink Medium,F8B6C1
+0504,Rose Light,F3859B
+0505,Cranberry Light,E67996
+0506,Rose,E44D79
+0507,Rose Dark,D11F5C
+0508,Rose Very Dark,AD1D54
+0509,Raspberry Very Dark,AE294C
+0510,Christmas Red,C9243F
+0511,Christmas Red Dark,9D0031
+0512,Garnet,A70236
+0513,Garnet Medium,8F0035
+0514,Garnet Dark,71002A
+0601,Garnet Very Dark,710024
+0602,Mauve Dark,8C2E59
+0603,Dusty Rose Ultra Dark,B10060
+0604,Mauve,A83B5B
+0605,Mauve Medium,E57AA2
+0606,Dusty Rose Very Light,F6A2B6
+0607,Mauve Light,F9C0CE
+0608,Dusty Rose Ultra Very Light,FBD4DA
+0609,Dusty Rose Medium,E77287
+0610,Dusty Rose Dark,DB597E
+0611,Geranium,F05A88
+0612,Geranium Pale,F598B1
+0613,Cranberry Very Light,F7ADC3
+0614,Cranberry Light,F499B8
+0701,Cyclamen Pink Light,F067A6
+0702,Cyclamen Pink,EE3C96
+0703,Cranberry Dark,C61669
+0704,Cranberry Very Dark,C4006B
+0705,Plum Dark,901B6B
+0706,Plum Medium,A2238E
+0707,Plum,B31E8E
+0708,Plum Light,C63D96
+0709,Plum Very Light,DB82B5
+0710,Plum Ultra Light,E8A9CC
+0711,Violet Light,B282BA
+0712,Violet,7C51A1
+0713,Lavender Ultra Dark,60489D
+0714,Violet Very Dark,4A1E6B
+0801,Lavender Light,C7B2D6
+0802,Lavender Medium,B09ACA
+0803,Lavender Dark,9D7EB9
+0804,Lavender Very Dark,74569E
+0805,Violet Very Dark,690049
+0806,Antique Violet Medium,80646E
+0807,Antique Violet Light,C9B1C4
+0808,Antique Mauve Very Light,DCB6B8
+0809,Antique Mauve Medium,B6798E
+0810,Antique Mauve Very Dark,834249
+0811,Shell Pink Very Dark,6F1D20
+0812,Shell Pink Light,C06574
+0813,Shell Pink Very Light,E88C92
+0814,Shell Pink Ultra Very Light,FCD4D1
+0901,Blue Violet Light,ADC5E7
+0902,Blue Violet Medium,6E84C2
+0903,Blue Violet Very Dark,304694
+0904,Cornflower Blue Very Dark,004688
+0905,Cornflower Blue Dark,0061AA
+0906,Cornflower Blue Medium,3D88BF
+0907,Cornflower Blue Light,7AAFDE
+0908,Delft Blue Pale,94CCDC
+0909,Delft Blue,93BEE5
+0910,Delft Blue Medium,5C9ACD
+0911,Delft Blue Dark,0C7EBA
+0912,Royal Blue,005DA3
+0913,Royal Blue Dark,00519C
+0914,Royal Blue Very Dark,034694
+1001,Antique Blue Very Light,C9E9EA
+1002,Blue Very Light,8BC2DA
+1003,Baby Blue Medium,359BC8
+1004,Baby Blue Dark,007FB2
+1005,Baby Blue Very Dark,00598E
+1006,Navy Blue Medium,004071
+1007,Navy Blue,00224F
+1008,Navy Blue Dark,001A4B
+1009,Navy Blue Very Dark,000037
+1010,Blue Very Dark,005EA1
+1011,Blue Dark,0068A9
+1012,Blue Medium,0084B8
+1013,Blue Light,7CB0C4
+1014,Blue Ultra Very Light,BCD9DE
+1101,Turquoise Very Light,AFDEDC
+1102,Electric Blue Dark,007DC6
+1103,Electric Blue Medium,0095DA
+1104,Sky Blue Very Light,BBE4E9
+1105,Sky Blue,79BDD6
+1106,Wedgewood Light,008FAB
+1107,Wedgewood Dark,00719B
+1108,Turquoise Dark,0097AD
+1109,Teal Green Light,00A2B1
+1110,Turquoise,2AA5AA
+1111,Turquoise Light,60BBB9
+1112,Sea Green Light,A5D9C9
+1113,Sea Green Medium,87D1D1
+1114,Sea Green Dark,00AD8E
+1201,Aquamarine Light,70C7AD
+1202,Bright Green,00A787
+1203,Aquamarine,008B72
+1204,Aquamarine Dark,007569
+1205,Jade Very Dark,005B44
+1206,Jade Medium,007F49
+1207,Jade Light,66C18D
+1208,Jade Very Light,B2DDC9
+1209,Baby Green Medium,AAC5A7
+1210,Nile Green Light,B3DDC0
+1211,Nile Green,7FCAA5
+1212,Nile Green Medium,53BD8D
+1213,Emerald Green Light,18A56F
+1214,Emerald Green Medium,009A4E
+1301,Emerald Green Dark,007B3C
+1302,Emerald Green Very Dark,009057
+1303,Christmas Green,006F49
+1304,Christmas Green Bright,008A56
+1305,Christmas Green Light,0E8347
+1306,Kelly Green,26A456
+1307,Chartreuse,4CB857
+1308,Chartreuse Bright,A5B843
+1309,Pistachio Green Very Light,E5F0D4
+1310,Pistachio Green Light,73A471
+1311,Pistachio Green Medium,568455
+1312,Pistachio Green Dark,286C49
+1313,Pistachio Green Very Dark,166643
+1314,Pistachio Green Ultra Dark,005335
+1401,Forest Green,8BAA70
+1402,Forest Green Medium,5F915E
+1403,Forest Green Dark,417547
+1404,Forest Green Very Dark,00613B
+1405,Hunter Green Very Dark,005834
+1406,Hunter Green Dark,2F5E17
+1407,Hunter Green,2A724D
+1408,Yellow Green Medium,61914F
+1409,Yellow Green Light,B7C894
+1410,Parrot Green Light,8FB03E
+1411,Parrot Green Medium,729200
+1412,Parrot Green Dark,4A8044
+1413,Parrot Green Very Dark,447E15
+1414,Avocado Green Ultra Light,D1D885
+1501,Avocado Green Very Light,A5B05C
+1502,Avocado Green Light,79965D
+1503,Avocado Green,638B4E
+1504,Avocado Green Medium,507442
+1505,Avocado Green Dark,2F3929
+1506,Black Avocado Green,273123
+1507,Avocado Green Very Dark,4C5F39
+1508,Green Gray Dark,48511F
+1509,Green Gray Medium,8D9578
+1510,Green Gray,8C9C7B
+1511,Fern Green Very Light,B3C7BE
+1512,Fern Green Light,89A48C
+1513,Fern Green,779079
+1514,Fern Green Dark,3C522F
+1601,Pine Green Dark,3C5C2F
+1602,Pine Green Medium,466A50
+1603,Pine Green,A1B982
+1604,Yellow Green Very Light,C3DFA4
+1605,Khaki Green Light,A5A159
+1606,Khaki Green Medium,93853B
+1607,Khaki Green Dark,756434
+1608,Moss Green Dark,616500
+1609,Moss Green,939300
+1610,Olive Green Light,BCAE32
+1611,Olive Green Medium,92943C
+1612,Olive Green,7F7B3D
+1613,Olive Green Dark,6E7134
+1614,Olive Green Very Dark,6D653D
+1701,Blue Green Light,B4CAB7
+1702,Blue Green Medium,86AC9F
+1703,Blue Green,418177
+1704,Blue Green Dark,237266
+1705,Blue Green Very Dark,0E4A44
+1706,Gray Green Very Dark,0A5A6A
+1707,Gray Green Medium,5B8690
+1708,Gray Green Light,B2CBC8
+1709,Gray Green Very Light,C9D8DC
+1710,Antique Blue Light,77A8C4
+1711,Antique Blue Medium,1A83A3
+1712,Antique Blue Dark,046989
+1713,Pewter Gray Very Dark,403639
+1714,Pewter Gray,666C78
+1801,Steel Gray Dark,797D89
+1802,Steel Gray Light,9499A2
+1803,Shell Gray Light,B5A9A6
+1804,Pearl Gray Very Light,E2DDDA
+1805,Beaver Gray Very Light,CBD3C9
+1806,Shell Gray Medium,CBBABB
+1807,Shell Gray Medium,A99C9E
+1808,Shell Gray Dark,8C8787
+1809,Ash Gray Very Light,4C5050
+1810,Beaver Brown Ultra Dark,383240
+1811,Beaver Gray Very Dark,606559
+1812,Beaver Gray Dark,7B7C71
+1813,Beaver Gray Medium,8D8E82
+1814,Beaver Gray Light,CBCBC4
+1901,Brown Gray Very Light,D8D8C9
+1902,Brown Gray Light,B6B19B
+1903,Beige Gray Dark,8F7F70
+1904,Brown Gray Very Dark,4A423F
+1905,Beige Gray Ultra Dark,88775B
+1906,Mocha Brown Light,B79881
+1907,Beige Gray Medium,E3C9AF
+1908,Beige Gray Light,EFE0D3
+1909,Beige Brown Ultra Very Light,EFCDAF
+1910,Beige Brown Very Light,E2B597
+1911,Beige Brown Light,B8886E
+1912,Beige Brown Medium,906650
+1913,Beige Brown Dark,724238
+1914,Beige Brown Very Dark,603438
+2001,Mocha Brown Very Light,E3DBC9
+2002,Mocha Brown Medium,927F65
+2003,Mocha Brown Very Dark,5E423A
+2004,Black Brown,2A0B0C
+2005,Coffee Brown Ultra Dark,5F2629
+2006,Coffee Brown Very Dark,44231A
+2007,Coffee Brown Dark,63332B
+2008,Brown Medium,7B4529
+2009,Brown Light,A75534
+2010,Brown Very Light,CD7B3A
+2011,Tan,CE8B4D
+2012,Tan Light,E4B365
+2013,Tan Very Light,EFC189
+2014,Tan Ultra Very Light,FFE4B8
+2101,Cream,FFFDE8
+2102,Hazelnut Brown Light,CEAE87
+2103,Yellow Beige Dark,B98750
+2104,Hazelnut Brown Dark,A77436
+2105,Hazelnut Brown Very Dark,82613A
+2106,Drab Brown Dark,70513A
+2107,Drab Brown,816951
+2108,Drab Brown Light,A58B63
+2109,Drab Brown Very Light,CEB78A
+2110,Mustard Light,B8A779
+2111,Mustard,9B8856
+2112,Mustard Medium,816F46
+2113,Golden Olive Very Dark,765833
+2114,Golden Olive Dark,6F5F3C
+2201,Golden Olive Medium,8A763B
+2202,Golden Olive,A78237
+2203,Golden Olive Light,D0A452
+2204,Golden Olive Very Light,D0AD68
+2205,Yellow Beige Light,F2E8BC
+2206,Yellow Beige Medium,DAC38D
+2207,Old Gold Very Light,F2DC92
+2208,Old Gold Light,DBB969
+2209,Old Gold Medium,DAA750
+2210,Old Gold Very Dark,BB8632
+2211,Topaz Medium,CE832D
+2212,Topaz Dark,C4812F
+2213,Topaz Very Dark,B16F33
+2214,Topaz Ultra Very Dark,A76535
+2301,Golden Brown Light,FAA74B
+2302,Golden Brown Medium,DF7527
+2303,Golden Brown Dark,954235
+2304,Mahogany Very Dark,853135
+2305,Mahogany Dark,A74232
+2306,Mahogany Medium,B95730
+2307,Mahogany Very Light,FAA85E
+2308,Tawny Light,FFE5CA
+2309,Desert Sand Light,E2B69F
+2310,Rosewood Light,CB7C6E
+2311,Desert Sand Ultra Very Dark,8D5340
+2312,Desert Sand Very Dark,CC8D7B
+2313,Tawny,FAB493
+2314,Tawny Very Light,FFE4CA
+2400,Black,000000
+2401,Snow White,FFFFFF
+2402,Winter White,FFFEF2
+2403,Winter White,FEFDF0
+2404,Ecru,F3E8D1
+2501,Garnet Very Dark,712B2F
+2502,Terra Cotta Very Dark,A71C20
+2503,Apricot Light,FABEAF
+2504,Baby Blue Ultra Very Light,EFF8F1
+2505,Apricot Light,005883
+2506,Peacock Blue Very Dark,007093
+2507,Turquoise Ultra Very Dark,005A6C
+2508,Gray Green Dark,3C7C87
+2509,Straw Dark,EAAB49
+2510,Straw,C49D4C
+2511,Straw Light,FFF2BE
+2512,Yellow Ultra Pale,FFE9BA
+2513,Golden Brown Pale,F4A65D
+2514,Straw Very Dark,E08B35
+2601,Rosewood Light,A4756A
+2602,Golden Brown Dark,682900
+2603,Pine Green Dark,455C36
+2604,Celadon Green Light,9EC898
+2605,Terra Cotta Ultra Very Light,FBBEA7
+2606,Garnet Dark,6D0304
+2607,Winter White,55002A
+2608,Mauve Dark,5D0047
+2609,Mauve Medium,86005E
+2610,Antique Mauve Light,DFA5AD
+2611,Antique Violet Very Light,D6B4B6
+2612,Antique Violet Light,B49AAC
+2613,Antique Violet Dark,8E738E
+2614,Antique Violet Dark,5E445E
+2701,Navy Blue Dark,00143F
+2702,Cornflower Blue,456AA5
+2703,Moss Green Light,D5D53F
+2704,Emerald Green Ultra Very Dark,00652E
+2705,Aquamarine Dark,007B7E
+2706,Sea Green Very Dark,00A88E
+2707,Geranium Pale,F386A7
+2708,Carnation Dark,ED145A
+2709,Violet Very Dark,3D2680
+2710,Lavender Ultra Dark,5A4084
+2711,Lavender Medium,9A95C9
+2712,Lavender Light,F9CBDF
+2713,Plum Very Light,DB93C0
+2714,Violet Very Dark,731F62

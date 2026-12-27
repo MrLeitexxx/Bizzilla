@@ -22,7 +22,7 @@ Uint8List _file({String body = '', String size = '6', String title = ''}) =>
 <palette>
 <palette_item index="0" number="cloth" name="cloth" color="224466"/>
 <palette_item index="1" number="DMC 310" name="Black" color="212121"/>
-<palette_item index="2" number="Madeira 2400" name="Coal" color="101010"/>
+<palette_item index="2" number="Venus 2400" name="Coal" color="101010"/>
 </palette>
 <fullstitches>
 <stitch x="0" y="0" palindex="1"/><stitch x="1" y="0" palindex="2"/>
@@ -62,7 +62,7 @@ void main() {
     expect(pattern.fabricColor, const Rgb(0x22, 0x44, 0x66));
     expect(pattern.editor.pattern.palette.map(describeColor), [
       'DMC 310 Black',
-      'Madeira 2400 Coal',
+      'Venus 2400 Coal',
     ]);
     session.editPattern(
       ProjectImage.pattern(version, pattern),
@@ -72,7 +72,7 @@ void main() {
     expect(chart.fabric.countPerInch, 18);
     expect(chart.palette.map((c) => c.threads.single.number), [
       'DMC 310',
-      'Madeira 2400',
+      'Venus 2400',
     ]);
     expect(chart.palette.every((c) => c.symbol != null), isTrue);
     expect(chart.ornaments, {
@@ -91,7 +91,7 @@ void main() {
     expect(version.patterns.single.editor.pattern.ornaments, chart.ornaments);
     expect(version.patterns.single.editor.pattern.palette.map(describeColor), [
       'DMC 310 Black',
-      'Madeira 2400 Coal',
+      'Venus 2400 Coal',
     ]);
     await storage.autosave.discard(session.project.id);
     await storage.autosave.discard(again.project.id);

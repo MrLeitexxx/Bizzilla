@@ -3,6 +3,7 @@ import 'package:bizzilla/widgets/photo_view.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stitch_engine/stitch_engine.dart' show ThreadBrand;
 
 import 'helpers.dart';
 
@@ -41,6 +42,49 @@ void main() {
       await stopSaving(tester, session);
     });
   }
+
+  testWidgets('every brand of thread makes a pattern', (tester) async {
+    final session = (await tester.runAsync(testSession))!;
+    await showProject(tester, session, size: const Size(360, 720));
+    for (final (brand, all) in [
+      ('Anchor', false),
+      ('Madeira', true),
+      ('Cosmo', false),
+    ]) {
+      final images = session.images.length;
+      final menu = find.byType(DropdownButtonFormField<ThreadBrand?>);
+      await tester.ensureVisible(menu);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('$brand threads').last);
+      await tester.pumpAndSettle();
+      if (session.choice.usesAll != all) {
+        await tester.tap(find.text('Use all $brand colours'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Number of colours').evaluate().isEmpty, all);
+      await tester.ensureVisible(find.text('Create'));
+      await tester.tap(find.text('Create'));
+      await waitUntil(tester, () => session.images.length == images + 1);
+      final version = session.right.colors!;
+      expect((version.brand, version.count), (brand, all ? null : 80));
+      await tester.tap(find.text('Make pattern'));
+      await waitUntil(tester, () => session.images.length == images + 2);
+      final colors = version.patterns.single.editor.pattern.uses().keys;
+      expect(colors.every((c) => c.thread?.brand.label == brand), isTrue);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Colours').first);
+      await tester.pumpAndSettle();
+    }
+    // The next project starts with the same choice.
+    final next = (await tester.runAsync(
+      () => testSession(storage: session.storage),
+    ))!;
+    expect(next.choice.brand, ThreadBrand.cosmo);
+    expect(next.choice.usesAll, isFalse);
+    expect(tester.takeException(), isNull);
+    await stopSaving(tester, session);
+  });
 
   testWidgets('the user can choose the finished size', (tester) async {
     final session = (await tester.runAsync(testSession))!;

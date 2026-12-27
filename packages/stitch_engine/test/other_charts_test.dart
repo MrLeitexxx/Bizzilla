@@ -80,6 +80,22 @@ void main() {
     ]);
   });
 
+  test('every brand is recognised by its numbers and colours', () {
+    for (final brand in ThreadBrand.values) {
+      final threads = ThreadList.of(brand).threads;
+      final some = [for (var i = 5; i < 300; i += 20) threads[i]];
+      final palette = opened([
+        for (final t in some)
+          // As in files that leave out the first zero.
+          color(t.color.value, '', t.code.replaceFirst(RegExp('^0'), '')),
+      ]).palette;
+      expect(
+        palette.map((c) => c.threads.single.number),
+        some.map((t) => '$t'),
+      );
+    }
+  });
+
   test('colours that no stitch uses are left out', () {
     final chart = chartFromElsewhere(
       Chart(
@@ -115,7 +131,7 @@ void main() {
 
   test('other threads keep their name and colour, also after editing', () {
     final chart = opened([
-      color(0x101010, 'Madeira', '2400'),
+      color(0x101010, 'Venus', '2400'),
       color(0x101010, 'Sulky', '1005'),
       color(0xff00ff, 'DMC', '99999'),
       color(0x00ffff, '', 'Sea'),
@@ -130,7 +146,7 @@ void main() {
     expect(chart.palette, hasLength(5));
     var editor = editorFromChart(chart);
     expect(editor.pattern.palette.map((c) => '$c'), [
-      'Madeira 2400 N',
+      'Venus 2400 N',
       'Sulky 1005 N',
       'DMC 99999 N',
       'Sea N',
@@ -138,8 +154,8 @@ void main() {
     ]);
 
     // Take out the first, save twice, and undo it.
-    final madeira = editor.pattern.palette.first;
-    editor.replaceColors({madeira: const StitchColor(Rgb(1, 2, 3))});
+    final venus = editor.pattern.palette.first;
+    editor.replaceColors({venus: const StitchColor(Rgb(1, 2, 3))});
     Chart? saved = chart;
     for (var i = 0; i < 2; i++) {
       final (next, history) = chartFromEditor(editor, saved: saved);

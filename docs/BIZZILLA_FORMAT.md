@@ -148,7 +148,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `blankCanvas` | Since 1.1, and missing if false. True if the project started without a photo, on a blank canvas or from an OXS file. The photo is then plain white, with one pixel for each stitch, and says nothing about the pattern |
 | `colorVersions` | See below |
 | `number` | Tells versions apart on screen |
-| `brand` | `DMC`, `Anchor`, or null for free colours |
+| `brand` | `DMC`, `Anchor`, `Madeira`, `Cosmo`, or null for free colours. Versions before 1.5 only know the first two |
 | `count` | Number of colours asked for, or null for all threads of the brand |
 | `matching` | How the nearest colour is found: `classic` adds up the differences in red, green and blue; `natural` uses distance in OKLab |
 | `picked` | Colours the user chose |

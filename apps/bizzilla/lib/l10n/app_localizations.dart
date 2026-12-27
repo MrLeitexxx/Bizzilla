@@ -635,35 +635,17 @@ abstract class AppLocalizations {
   /// **'That didn’t work'**
   String get didntWork;
 
-  /// No description provided for @countDmc.
+  /// No description provided for @brandThreads.
   ///
   /// In en, this message translates to:
-  /// **'Number of colours, DMC'**
-  String get countDmc;
+  /// **'{brand} threads'**
+  String brandThreads(String brand);
 
-  /// No description provided for @countAnchor.
+  /// No description provided for @useAllColors.
   ///
   /// In en, this message translates to:
-  /// **'Number of colours, Anchor'**
-  String get countAnchor;
-
-  /// No description provided for @countFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Number of colours, any'**
-  String get countFree;
-
-  /// No description provided for @allDmc.
-  ///
-  /// In en, this message translates to:
-  /// **'All DMC colours'**
-  String get allDmc;
-
-  /// No description provided for @allAnchor.
-  ///
-  /// In en, this message translates to:
-  /// **'All Anchor colours'**
-  String get allAnchor;
+  /// **'Use all {brand} colours'**
+  String useAllColors(String brand);
 
   /// No description provided for @colorsToUse.
   ///
@@ -1246,18 +1228,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This pattern'**
   String get fromPattern;
-
-  /// No description provided for @fromDmc.
-  ///
-  /// In en, this message translates to:
-  /// **'DMC threads'**
-  String get fromDmc;
-
-  /// No description provided for @fromAnchor.
-  ///
-  /// In en, this message translates to:
-  /// **'Anchor threads'**
-  String get fromAnchor;
 
   /// No description provided for @fromPicture.
   ///
@@ -2035,7 +2005,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpColorsText.
   ///
   /// In en, this message translates to:
-  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work. You can choose DMC threads, Anchor threads, or any colours at all.\n• All DMC or Anchor colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
+  /// **'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.'**
   String get helpColorsText;
 
   /// No description provided for @helpCompareText.
@@ -2089,7 +2059,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpThreadsText.
   ///
   /// In en, this message translates to:
-  /// **'DMC and Anchor don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC and Anchor have nothing to do with this app and don’t endorse it.'**
+  /// **'The makers don’t publish the exact screen colours of their threads. The colours in this app are close, but not exact, and every screen shows them differently. Compare the real threads before you buy many of them.\n\nDMC, Anchor, Madeira and Cosmo have nothing to do with this app and don’t endorse it.'**
   String get helpThreadsText;
 
   /// No description provided for @helpKeys.

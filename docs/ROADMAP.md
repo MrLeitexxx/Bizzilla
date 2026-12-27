@@ -17,7 +17,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 17 | ☑ Fabric colour | Small | 1.4 |
 | 18 | ☑ Lines, rectangles and circles | Small to medium | 1.4 |
 | 19 | ☑ Open OXS files | Medium | 1.4 |
-| 20 | ☐ More thread brands | Small for each brand | |
+| 20 | ☑ More thread brands | Medium | 1.5 |
 | 21 | ☐ Symmetry while drawing | Small to medium | |
 | 22 | ☐ Change the canvas size | Medium | |
 | 23 | ☐ Use only my threads | Medium | |
@@ -152,18 +152,22 @@ Open a project also opens `.oxs` files from other cross stitch programs, and sta
 - Reads French knots and beads since phase 26.
 - Says what it can't show, such as buttons, rather than leaving it out silently.
 - Files come from strangers, so damaged and very large ones are refused with a clear message.
-- DMC and Anchor threads get the colours of Bizzilla's own lists, because every program shows them a little differently.
+- Threads that Bizzilla knows get the colours of its own lists, because every program shows them a little differently.
 - What Bizzilla exports opens again unchanged. Also tested with files from the programs of Ursa Software and DP Software, Embroiderly and two converters.
 - The reader goes in `bizzilla_format`, so that the stitch tracker can use it too.
 
 ## Phase 20: more thread brands
 
-DMC and Anchor are there now. Each brand needs a list of numbers, names and screen colours.
+☑ Done on 27 December 2026.
 
-- The DMC list lacks the newer threads 1 to 35. Patterns from other programs use them. They open with their own name and colour, but can't be chosen here.
+DMC, Anchor, Madeira and Cosmo. The number of colours, the colour chooser and matching to the nearest thread work for every brand.
 
-- **First find out** which lists may be used in free software, and how good their colours are. Without such a list, a brand can't be added.
-- The number of colours, the colour chooser and matching to the nearest thread then work for every brand.
+- DMC has the newer threads 01 to 35 too.
+- Anchor has names, and better colours. About 50 colours from Cstitch were clearly wrong, so photos could get unsuitable threads.
+- On the colours screen, a list of brands and a switch for all colours replace the list of five modes.
+- Cstitch projects open with the lists of Cstitch, so they look as they did there.
+- Where the lists come from: [data/threads/README.md](../data/threads/README.md).
+- **Not added:** Sullivans and J&P Coats, because the only free list gives them the colours of similar DMC threads. No free list with colours was found for Weeks Dye Works, Gentle Art, Classic Colorworks or Mill Hill beads.
 
 ## Phase 21: symmetry while drawing
 

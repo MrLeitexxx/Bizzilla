@@ -17,9 +17,10 @@ List<String?> _ids(Chart chart) => [
 ];
 
 void main() {
-  test('there is a different symbol for every thread', () {
+  test('there are enough symbols, and all are different', () {
     final all = StitchSymbol.all;
-    expect(all.length, greaterThan(ThreadList.dmc.threads.length));
+    // The most colours that the app chooses for a photo.
+    expect(all.length, greaterThan(450));
     for (final values in [
       all.map((s) => s.id),
       all.map((s) => s.character),

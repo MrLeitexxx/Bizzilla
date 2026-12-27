@@ -25,10 +25,7 @@ class StitchColor {
   /// The thread with this colour. Null for a free colour.
   Thread? get thread => switch (brand) {
     null => null,
-    // Old projects can contain threads that the current list lacks.
-    ThreadBrand.dmc =>
-      ThreadList.dmc.withColor(color) ?? ThreadList.oldDmc.withColor(color),
-    ThreadBrand.anchor => ThreadList.anchor.withColor(color),
+    final brand => ThreadList.find(brand, color),
   };
 
   @override

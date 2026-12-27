@@ -4,13 +4,13 @@ import 'dart:typed_data';
 
 import 'package:bizzilla/photo.dart';
 import 'package:bizzilla/project/background.dart';
-import 'package:bizzilla/project/color_choice.dart';
 import 'package:bizzilla/project/session.dart';
 import 'package:bizzilla/project/stitched_size.dart';
 import 'package:bizzilla/project/storage.dart';
 import 'package:bizzilla/saving/safe_file.dart';
 import 'package:bizzilla_format/bizzilla_format.dart' show BizzillaFile;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stitch_engine/stitch_engine.dart' show ThreadBrand;
 
 import 'helpers.dart';
 
@@ -150,12 +150,12 @@ void main() {
 
   test('picked colours become threads', () async {
     final session = await testSession();
-    final choice = session.choice..mode = ColorMode.countDmc;
+    final choice = session.choice..brand = ThreadBrand.dmc;
     final color = choice.pick(session.photo[500]);
-    expect(choice.mode.threads!.withColor(color), isNotNull);
+    expect(choice.threads!.withColor(color), isNotNull);
     choice.pick(session.photo[500]);
     expect(choice.picked, [color]);
-    choice.mode = ColorMode.countFree;
+    choice.brand = null;
     expect(choice.picked, isEmpty);
     expect(choice.pick(session.photo[500]), session.photo[500]);
   });

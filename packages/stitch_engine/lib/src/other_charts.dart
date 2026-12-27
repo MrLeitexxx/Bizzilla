@@ -7,9 +7,9 @@ import 'threads.dart';
 
 /// Prepares a chart from another program for the editor.
 ///
-/// Every program shows threads in slightly different colours. DMC and Anchor
-/// threads get the ones that this app uses, so that they are the same thread as
-/// in its own lists. A colour that the file has twice becomes one, and those
+/// Every program shows threads in slightly different colours. Those that
+/// this app knows get the ones that it uses, so that they are the same thread
+/// as in its own lists. A colour that the file has twice becomes one, and those
 /// without a stitch are left out.
 Chart chartFromElsewhere(Chart chart) {
   final palette = <ChartColor>[];
@@ -107,9 +107,9 @@ ThreadBrand _guessBrand(List<ChartColor> palette) {
     }
     return false;
   }).length;
-  return fitting(ThreadBrand.anchor) > fitting(ThreadBrand.dmc)
-      ? ThreadBrand.anchor
-      : ThreadBrand.dmc;
+  // The first is the most common brand, so it wins if others fit as well.
+  final counts = {for (final b in ThreadBrand.values) b: fitting(b)};
+  return ThreadBrand.values.reduce((a, b) => counts[b]! > counts[a]! ? b : a);
 }
 
 /// Whether both could be the same thread, as shown by different programs.

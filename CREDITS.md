@@ -17,4 +17,13 @@ PDF files use **DejaVu Sans**. The symbols on patterns come from the same font, 
 
 ## Thread colours
 
-DMC and Anchor are trademarks of their owners, who have no connection with this project. The colours shown on screen are approximations, not official values.
+The lists of numbers, names and colours come from:
+
+- [Cstitch](https://github.com/kleintom/Cstitch): DMC, updated by Simon Norberg
+- [KXStitch](https://github.com/KDE/kxstitch) (GPL, version 2 or later): DMC threads 01 to 35, and some Anchor and Madeira colours
+- [Embroiderly](https://github.com/embroidery-space/embroiderly) by Nazar Antoniuk (GPL, version 3): Anchor and Madeira
+- [CosmoToRGB](https://github.com/tallcoleman/CosmoToRGB) by Ben Coleman ([MIT licence](apps/bizzilla/assets/threads/COSMO_LICENSE.txt)): Cosmo
+
+See [how they were combined](data/threads/README.md). The people above don't endorse Bizzilla and aren't responsible for it.
+
+DMC, Anchor, Madeira and Cosmo are trademarks of their owners, who have no connection with this project. The colours shown on screen are approximations, not official values.

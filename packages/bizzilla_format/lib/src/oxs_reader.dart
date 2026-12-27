@@ -229,15 +229,23 @@ class _OxsReader {
     ];
   }
 
+  /// As Bizzilla writes them, whatever the file does.
+  static const _brands = {
+    'dmc': 'DMC',
+    'anchor': 'Anchor',
+    'madeira': 'Madeira',
+    'cosmo': 'Cosmo',
+  };
+
   static ChartThread _thread(String number, String name, int strands) {
     number = number.trim().replaceAll(RegExp(r'\s+'), ' ');
     final known = RegExp(
-      r'^(dmc|anchor)(?![a-z])[ :.#-]*(.+)$',
+      r'^(dmc|anchor|madeira|cosmo)(?![a-z])[ :.#-]*(.+)$',
       caseSensitive: false,
     ).firstMatch(number);
     final space = number.lastIndexOf(' ');
     final (brand, code) = known != null
-        ? (known[1]!.toLowerCase() == 'dmc' ? 'DMC' : 'Anchor', known[2]!)
+        ? (_brands[known[1]!.toLowerCase()]!, known[2]!)
         // Without a digit, it's a name.
         : space < 0 || !number.contains(RegExp('[0-9]'), space)
         ? ('', number)

@@ -16,23 +16,29 @@ import '../widgets/photo_view.dart';
 enum ColorSource {
   square,
   pattern,
-  dmc,
-  anchor,
+  dmc(ThreadBrand.dmc),
+  anchor(ThreadBrand.anchor),
+  madeira(ThreadBrand.madeira),
+  cosmo(ThreadBrand.cosmo),
   picture,
   free;
+
+  const ColorSource([this.brand]);
+
+  /// Whose threads to choose from, if any.
+  final ThreadBrand? brand;
 
   String get label => switch (this) {
     square => texts.fromSquare,
     pattern => texts.fromPattern,
-    dmc => texts.fromDmc,
-    anchor => texts.fromAnchor,
+    dmc || anchor || madeira || cosmo => texts.brandThreads(brand!.label),
     picture => texts.fromPicture,
     free => texts.fromFree,
   };
 }
 
 /// Lets the user choose a colour for the pattern that is being edited, within
-/// the restriction to DMC or Anchor. With [cell], also offers the photo's own
+/// the restriction to one brand. With [cell], also offers the photo's own
 /// colours in that square. Returns null if the user cancels.
 Future<StitchColor?> chooseColor(
   BuildContext context,
@@ -84,8 +90,9 @@ class _ColorChooserState extends State<_ColorChooser> {
   List<ColorSource> get _sources => [
     if (_squareColors.length > 1) ColorSource.square,
     ColorSource.pattern,
-    if (_restriction != ThreadBrand.anchor) ColorSource.dmc,
-    if (_restriction != ThreadBrand.dmc) ColorSource.anchor,
+    for (final source in ColorSource.values)
+      if (source.brand case final brand? when brand == (_restriction ?? brand))
+        source,
     ColorSource.picture,
     if (_restriction == null) ColorSource.free,
   ];
@@ -159,8 +166,10 @@ class _ColorChooserState extends State<_ColorChooser> {
               child: switch (_source) {
                 ColorSource.square => _grid(_squareColors),
                 ColorSource.pattern => _grid(_byLikeness(_patternColors)),
-                ColorSource.dmc => _threads(ThreadList.dmc),
-                ColorSource.anchor => _threads(ThreadList.anchor),
+                ColorSource.dmc ||
+                ColorSource.anchor ||
+                ColorSource.madeira ||
+                ColorSource.cosmo => _threads(ThreadList.of(_source.brand!)),
                 ColorSource.picture => _pictureView(),
                 ColorSource.free => FreeColor(
                   _selected.color,
@@ -212,6 +221,8 @@ class _ColorChooserState extends State<_ColorChooser> {
     final colors = [
       for (final thread in list.threads)
         if (thread.code.toLowerCase().startsWith(search) ||
+            // Some numbers start with a zero that people leave out.
+            thread.code.startsWith('0$search') ||
             thread.name.toLowerCase().contains(search))
           StitchColor(thread.color, thread.brand),
     ];

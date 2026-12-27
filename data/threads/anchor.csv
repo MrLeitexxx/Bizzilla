@@ -1,445 +1,445 @@
 code,name,color
-1,,FFFFFF
-2,,EDECED
-6,,EBB1A7
-8,,E48D8A
-9,,DB7475
-10,,D54B4F
-11,,D4483D
-13,,940807
-19,,84031A
-20,,580514
-22,,3C0510
-23,,EBB2BA
-24,,E18C9A
-25,,D75D7C
-26,,DA4B71
-27,,DA466C
-28,,D53155
-29,,BF071C
-31,,DD5978
-33,,DB334A
-35,,D82333
-36,,D67985
-38,,D72D4C
-39,,A70B1A
-40,,D72E59
-41,,CD173D
-42,,A2071D
-43,,67040D
-44,,470307
-45,,3D0307
-46,,AC0316
-47,,800319
-48,,E1B5C4
-49,,D393A7
-50,,DC6792
-52,,850E4F
-54,,8B1052
-55,,D8497A
-57,,C41749
-59,,7C1216
-60,,D06A94
-62,,BE2E69
-63,,AC0E3E
-65,,74102A
-66,,D46091
-68,,B13973
-69,,6F072B
-70,,350C2F
-72,,2F0922
-73,,DAA3B7
-74,,D07B97
-75,,C45479
-76,,B03356
-77,,7F133E
-78,,6F0D30
-85,,B76D9C
-86,,A74480
-87,,A22B6C
-88,,860F50
-89,,8C1153
-90,,9B588B
-92,,671B60
-94,,500C43
-95,,C78FB2
-96,,B1548B
-97,,88447F
-98,,743576
-99,,6E2B6D
-100,,571B5D
-101,,3A124E
-102,,230E40
-103,,D5AECA
-108,,A28BB7
-109,,705994
-110,,523983
-111,,371B64
-112,,271458
-117,,5D7EB6
-118,,444C92
-119,,232675
-120,,94B1D3
-121,,4E669F
-122,,213870
-123,,0B1C4E
-127,,090D20
-128,,AFC5DD
-129,,638CBC
-130,,5272AE
-131,,2B3F85
-132,,043683
-133,,022D76
-134,,021E57
-136,,35609C
-137,,1A3D86
-139,,012A6C
-140,,5A81B6
-142,,194A95
-143,,022E7A
-144,,83A9CF
-145,,5A7AB0
-146,,255BA3
-147,,0C367F
-148,,0B1F51
-149,,011242
-150,,021238
-152,,050D26
-158,,A1B6AE
-159,,799CC4
-160,,76A3CD
-161,,32679D
-162,,013C74
-164,,012E64
-167,,619FA7
-168,,357C9A
-169,,015683
-170,,014165
-175,,7796C5
-176,,4B619C
-177,,293578
-178,,0C2766
-185,,82BFB9
-186,,4FA49C
-187,,228C7A
-188,,026D66
-189,,02685A
-203,,6BA478
-204,,5B9B71
-205,,207248
-206,,7CB08D
-208,,457D52
-209,,387D50
-210,,1C6130
-211,,0E562F
-212,,054721
-213,,ACC5AB
-214,,739E76
-215,,4A7C57
-216,,31634C
-217,,235339
-218,,113E25
-225,,6F9F5C
-226,,4E8D47
-227,,07632A
-228,,01541B
-229,,01551B
-230,,024E35
-231,,B7A6A2
-232,,898281
-233,,6B5D62
-234,,B9BBB8
-235,,585E6D
-236,,30333C
-238,,598E31
-239,,1C6317
-240,,C6DFB8
-241,,5A9A70
-242,,669B5D
-243,,5C9058
-244,,347B3A
-245,,07561D
-246,,013D12
-253,,C1D17A
-254,,A7B953
-255,,5F7D1B
-256,,426F19
-257,,235F17
-258,,245F17
-259,,CADBAD
-260,,C2C5A8
-261,,60864B
-262,,384E25
-263,,243D1B
-264,,9AAF72
-265,,82984E
-266,,597629
-267,,435815
-268,,25531A
-269,,112708
-271,,ECD6D9
-273,,302C24
-274,,96A8A4
-275,,F1E7AB
-276,,D6C4A9
-277,,603A11
-278,,D0CB55
-279,,949F28
-280,,7A721C
-281,,3D510F
-288,,EDD552
-289,,EECE3E
-290,,F5C304
-291,,F5C404
-292,,E8DB85
-293,,EED861
-295,,EBC843
-297,,EFB415
-298,,ECA40A
-300,,F0D477
-301,,ECC03E
-302,,E89723
-303,,E17607
-304,,DC5003
-305,,E7B332
-306,,C17B1E
-307,,A75A11
-308,,8C400D
-309,,682607
-310,,4C1807
-311,,E0AB63
-313,,E29046
-314,,DF6019
-316,,DB3A0A
-323,,DE5835
-324,,D4340F
-326,,951808
-328,,DF6056
-329,,DD472D
-330,,DD391A
-332,,DD2A0C
-333,,DC220A
-334,,B80317
-335,,CB0209
-336,,CF8267
-337,,B9583D
-338,,A8391F
-339,,90240F
-340,,6D1809
-341,,64170A
-342,,BBA6C9
-343,,7A91A7
-347,,BA784C
-349,,833015
-351,,5D1407
-352,,4A0E07
-355,,62210D
-357,,3F1A0E
-358,,482613
-359,,33180C
-360,,35180C
-361,,D8AB64
-362,,BC7B34
-363,,BA6C23
-365,,7B3309
-366,,D4AD7C
-367,,CC9E66
-368,,B87B4D
-369,,8D4B23
-370,,6A2C10
-371,,5E230E
-372,,C5A980
-373,,B18952
-374,,7A4726
-375,,634124
-376,,AE927E
-378,,7F5743
-379,,6D4432
-380,,2E150C
-381,,26100A
-382,,140705
-386,,F2DE8F
-387,,D4BFA4
-388,,BEAA8F
-390,,C8B79E
-391,,B7A28A
-392,,8E7C65
-393,,594A3E
-397,,CCCABE
-398,,978F90
-399,,868185
-400,,4A4D5C
-401,,242326
-403,,0A0608
-410,,015FAE
-433,,0C89CB
-681,,33451D
-683,,062E19
-778,,D4B29A
-779,,274F5C
-830,,B2AA9A
-831,,968972
-832,,756443
-842,,ABAE7E
-843,,777C3A
-844,,56561E
-845,,42471C
-846,,1B2508
-847,,ACBBB3
-848,,849999
-849,,859A9A
-850,,43656F
-851,,42636D
-852,,D2C696
-853,,949066
-854,,867741
-855,,887842
-856,,56551B
-858,,7D8869
-859,,65764E
-860,,4E613B
-861,,325026
-862,,213A1F
-868,,C38469
-869,,9F8F9C
-870,,7E6685
-871,,412842
-872,,3A233D
-873,,271121
-874,,C6A165
-875,,729C7F
-876,,487761
-877,,356755
-878,,1E5035
-879,,06432D
-880,,D1BBA8
-881,,D0B59D
-882,,BE836A
-883,,8F4830
-884,,7E2610
-885,,DBCEA6
-886,,BBB270
-887,,A39753
-888,,684D24
-889,,48270F
-890,,CA984D
-891,,C9984D
-892,,D5B7AC
-893,,CD9794
-894,,C27174
-895,,BD5560
-896,,701D26
-897,,4D0811
-898,,624B2D
-899,,AB9582
-900,,A1A294
-901,,84400C
-903,,715F41
-904,,54402E
-905,,3A281B
-906,,462F18
-907,,976F13
-914,,8E5948
-920,,708C96
-921,,3F606E
-922,,254551
-923,,00360E
-924,,34410C
-925,,DA2C09
-926,,DED2C4
-928,,8CB7BA
-933,,C8B4A1
-936,,40190F
-939,,4E6B97
-940,,244387
-941,,152E6B
-942,,DBBA90
-943,,AA7640
-944,,582B10
-945,,988C51
-956,,BAB38F
-968,,CFA2AA
-969,,BF859B
-970,,8C2C4D
-972,,680731
-975,,93B2C3
-976,,7C9AB0
-977,,3B669C
-978,,3A6090
-979,,194377
-1001,,A63E0B
-1002,,C35315
-1003,,B04425
-1004,,801909
-1005,,640314
-1006,,7A0319
-1007,,754237
-1008,,AB7D68
-1009,,E6D9BA
-1010,,DEC3AA
-1011,,E4CDB6
-1012,,DAB99E
-1013,,92432E
-1014,,760F09
-1015,,620407
-1016,,AC6F84
-1017,,A25D72
-1018,,733743
-1019,,582125
-1020,,DAB3B8
-1021,,D2999C
-1022,,C96F69
-1023,,B84643
-1024,,AD3328
-1025,,96090C
-1026,,DDC5C4
-1027,,883246
-1028,,570625
-1029,,4D082E
-1030,,4C3F86
-1031,,B9CCD4
-1032,,A4B8C3
-1033,,8199AE
-1034,,47657C
-1035,,112339
-1036,,10233F
-1037,,D1D3D5
-1038,,779DC1
-1039,,36839C
-1040,,747976
-1041,,232D26
-1042,,588D30
-1043,,01370F
-1044,,023510
-1045,,975724
-1046,,863C0F
-1047,,C77133
-1048,,88320F
-1049,,722009
-1050,,000000
-1060,,8FB4AE
-1062,,6BA0A0
-1064,,4C8E89
-1066,,166C61
-1068,,07514D
-1070,,85BAB6
-1072,,54A39A
-1074,,2A8F7B
-1076,,03685B
-1080,,C1A578
-1082,,A78F60
-1084,,846D45
-1086,,432C15
-1088,,2D180D
-1089,,0672BB
-1090,,319AD4
-1092,,9FD1CE
-1094,,DA5F8A
-1096,,90AEC2
-1098,,B20818
-4146,,D2A08A
-5975,,7C200F
-8581,,707166
-9046,,950414
-9159,,87ACCA
-9575,,D27D63
+1,Snow White,FDFBFF
+2,White,FAFAFA
+6,Salmon Very Light,F3D9CA
+8,Salmon Light,F8B9AA
+9,Salmon Medium Light,F39485
+10,Salmon Medium,EB7A6B
+11,Salmon Medium Dark,E47053
+13,Salmon Dark,BC4128
+19,Burgundy Medium,B6392F
+20,Burgundy Medium Dark,873B20
+22,Burgundy Very Dark,59091F
+23,Carnation Ultra Light,F5CACF
+24,Carnation Very Light,F6C3C7
+25,Carnation Light,F5AFB8
+26,Carnation Medium Light,FB8EA9
+27,Carnation Medium,F86C8E
+28,Carnation Medium Dark,F14F6A
+29,Carnation Dark,D63941
+31,Blush Light,F88A9D
+33,Blush Medium,F66C77
+35,Blush Dark,ED4B4B
+36,Blossom Pink Light,F2AFB2
+38,Blossom Pink Medium,EA647C
+39,Blossom Pink Dark,C55153
+40,Carmine Rose Light,F87399
+41,Carmine Rose Medium Light,EE5B79
+42,Carmine Rose Medium,BB484F
+43,Carmine Rose Medium Dark,7D1428
+44,Carmine Rose Dark,733518
+45,Carmine Rose Very Dark,5F0F14
+46,Crimson Red,CE2616
+47,Carmine Red,A2331E
+48,China Rose Very Light,F1DDE2
+49,China Rose Light,F2CED2
+50,China Rose Medium,F9A6C8
+52,China Rose Medium Dark,FA80AA
+54,China Rose Dark,F15A83
+55,Beauty Rose Light,F78BB9
+57,Beauty Rose Medium,E95C88
+59,China Rose,A5443D
+60,Magenta Light,E8A2BC
+62,Magenta Medium,DB6292
+63,Magenta Dark,CE4F78
+65,Antique Rose Very Dark,97414B
+66,Raspberry Light,E292B1
+68,Raspberry Medium Light,BF5B78
+69,Raspberry Medium,984554
+70,Raspberry Dark,6C3831
+72,Raspberry Very Dark,593427
+73,Antique Rose Very Light,F1C9D2
+74,Antique Rose Light,F1ABBC
+75,Antique Rose Medium Light,EE8CAD
+76,Antique Rose Medium,CE6F84
+77,Antique Rose Medium Dark,B3536D
+78,Antique Rose Dark,A5495F
+85,Orchid Light,E9AED9
+86,Orchid Medium Light,DC86BA
+87,Orchid Medium,BC5492
+88,Orchid Medium Dark,AF4479
+89,Orchid Dark,AA3D6D
+90,Plum Light,D5A8C5
+92,Plum Medium,A95D9D
+94,Plum Dark,8F427A
+95,Violet Very Light,E0B3DA
+96,Violet Light,DB98CD
+97,Violet Medium Light,C17AB6
+98,Violet Medium,AE6DAF
+99,Violet,93518E
+100,Violet Medium Dark,784374
+101,Violet Dark,613964
+102,Violet Very Dark,483056
+103,Plum Very Light,E7C9E3
+108,Lavender Light,BCA8D9
+109,Lavender Medium Light,9F87C3
+110,Lavender Medium,836CB6
+111,Lavender Medium Dark,795799
+112,Lavender Dark,5D3E7F
+117,Thistle Light,91A5CD
+118,Thistle Medium,7680BC
+119,Thistle Dark,575495
+120,Blueberry Light,A8C1DC
+121,Blueberry Medium Light,7B96BB
+122,Blueberry Medium,4B5E81
+123,Blueberry Dark,384469
+127,Indigo,0E1437
+128,Cobalt Blue Light,BAD3E4
+129,Cobalt Blue,94B6D5
+130,Cobalt Blue Medium Light,82AACF
+131,Cobalt Blue Medium,5475B4
+132,Cobalt Blue Medium Dark,235292
+133,Cobalt Blue Dark,1F4383
+134,Cobalt Blue Very Dark,173267
+136,Wedgewood Light,6388B2
+137,Wedgewood Medium,4268A4
+139,Wedgewood Dark,1F437A
+140,Copen Blue Light,78A1C9
+142,Copen Blue Medium,3062A6
+143,Copen Blue Dark,204E8C
+144,Delft Blue Very Light,8DAFCB
+145,Delft Blue Light,6A91BA
+146,Delft Blue,4977B3
+147,Delft Blue Medium Light,255691
+148,Delft Blue Medium,22466E
+149,Delft Blue Medium Dark,173452
+150,Delft Blue Dark,152247
+152,Delft Blue Very Dark,0F1232
+158,Sapphire Very Light,C5E3E1
+159,Sapphire Light,A3C3DC
+160,Sapphire Medium Light,8FBED8
+161,Sapphire Medium,5B97B8
+162,Sapphire Medium Dark,266A94
+164,Sapphire Dark,114968
+167,Surf Blue Very Light,8CC6CB
+168,Surf Blue Light,5AA0AE
+169,Surf Blue Medium,26728D
+170,Surf Blue Dark,10516C
+175,Ocean Blue Light,7B9AC0
+176,Ocean Blue,6B7FAC
+177,Ocean Blue Medium,4B5B92
+178,Ocean Blue Dark,323F6A
+185,Sea Green Light,88D8CC
+186,Sea Green Medium Light,5BC5B4
+187,Sea Green Medium,2EAC98
+188,Sea Green Medium Dark,028874
+189,Sea Green Dark,017766
+203,Mint Green Light,87C999
+204,Mint Green Medium,7AC294
+205,Mint Green Dark,4CA872
+206,Spruce Light,9FD4AF
+208,Spruce Medium Light,72B286
+209,Spruce,63AC74
+210,Spruce Medium,438C57
+211,Spruce Medium Dark,307048
+212,Spruce Dark,246242
+213,Juniper Very Light,BFD6B8
+214,Juniper Light,9CBE98
+215,Juniper Medium Light,73A87A
+216,Juniper Medium,5B976F
+217,Juniper Medium Dark,387852
+218,Juniper Dark,27623F
+225,Emerald Light,69B666
+226,Emerald Medium Light,59AA57
+227,Emerald Medium,369047
+228,Emerald Medium Dark,227A3A
+229,Emerald Dark,136933
+230,Mint Green Very Dark,0D6F3F
+231,Rose Gray Light,CAC5BB
+232,Rose Gray Medium,B3B0A8
+233,Rose Gray,938E8A
+234,Charcoal Gray Light,C2CAC3
+235,Charcoal Gray Medium,83918F
+236,Charcoal Gray Dark,474D4B
+238,Spring Green Medium,6CAF49
+239,Spring Green Dark,569C36
+240,Grass Green Light,A0C689
+241,Grass Green,89C47F
+242,Grass Green Medium Light,74B26C
+243,Grass Green Medium,61A45F
+244,Grass Green Medium Dark,468648
+245,Grass Green Dark,2A7331
+246,Grass Green Very Dark,205F2A
+253,Parrot Green Very Light,CAE284
+254,Parrot Green Light,C0D45F
+255,Parrot Green Medium Light,93B535
+256,Parrot Green Medium,759E2A
+257,Parrot Green Medium Dark,5D9039
+258,Parrot Green Dark,4E812C
+259,Loden Green Very Light,D3E5A8
+260,Loden Green Light,B9CC8D
+261,Loden Green Medium Light,8EB176
+262,Loden Green Medium,567844
+263,Loden Green Dark,3A5228
+264,Avocado Very Light,B5C788
+265,Avocado Light,A3BF6F
+266,Avocado Medium Light,86A04E
+267,Avocado Medium,78913F
+268,Avocado Medium Dark,536E31
+269,Avocado Dark,3D5326
+271,Soft Carnation,EEE0DA
+273,Stone Gray Dark,5F5C46
+274,Blue Mist Light,BFD4CE
+275,Citrus Ultra Light,EEEFD3
+276,Pearl,EADFBF
+277,Desert Very Dark,795F19
+278,Olive Green Light,DBD55E
+279,Olive Green Medium Light,C2BD37
+280,Olive Green Medium,A8A83B
+281,Olive Green Dark,858227
+288,Canary Yellow Light,F5ED65
+289,Canary Yellow Medium Light,F7EC44
+290,Canary Yellow Medium,FCE002
+291,Canary Yellow Dark,FBD900
+292,Jonquil Very Light,F1EE9B
+293,Jonquil Light,F4ED76
+295,Jonquil Medium Light,F6EB64
+297,Jonquil Medium,FBD805
+298,Jonquil Dark,FCCC00
+300,Citrus Light,F0EEAC
+301,Citrus,F4E787
+302,Citrus Medium Light,F9D650
+303,Citrus Medium,FBB220
+304,Citrus Dark,F89808
+305,Topaz Light,F5DA53
+306,Topaz Medium Light,E3B527
+307,Topaz Medium,D59E0C
+308,Topaz Medium Dark,BC8519
+309,Topaz Dark,A7741B
+310,Topaz Very Dark,865918
+311,Tangerine Very Light,F5D479
+313,Tangerine Light,F9C361
+314,Tangerine Medium Light,FA9715
+316,Tangerine Dark,F27404
+323,Apricot Light,FA905D
+324,Apricot Medium,F37834
+326,Apricot Dark,D2541E
+328,Melon Light,FC9772
+329,Melon Medium,F9733F
+330,Melon Dark,F9632F
+332,Blaze Light,F54818
+333,Blaze Medium Light,F13E21
+334,Blaze Medium,E42C13
+335,Blaze Dark,EC2612
+336,Terra Cotta Light,F0AC81
+337,Terra Cotta Medium Light,E5936A
+338,Terra Cotta,D57253
+339,Terra Cotta Medium,BA5933
+340,Terra Cotta Medium Dark,A64D27
+341,Terra Cotta Dark,974521
+342,Lilac Light,D4BDDE
+343,Slate Blue,9DB9C7
+347,Bark Light,DBAC75
+349,Bark Medium,B37131
+351,Bark Medium Dark,874C1C
+352,Bark Dark,794A21
+355,Mocha Medium,9B622C
+357,Mocha Dark,784E1D
+358,Coffee,765728
+359,Coffee Medium,63491E
+360,Coffee Dark,564520
+361,Nutmeg Light,EDD193
+362,Nutmeg Medium Light,E7BD70
+363,Nutmeg Medium,DDA84D
+365,Nutmeg Dark,B58029
+366,Spice Very Light,E7CFA1
+367,Spice Light,E3C58E
+368,Spice Medium Light,D5AA70
+369,Spice Medium,C99258
+370,Spice Medium Dark,996126
+371,Spice Dark,895B28
+372,Desert Light,D3BE85
+373,Desert Medium,BAA162
+374,Desert Medium Dark,A58447
+375,Desert Dark,96773B
+376,Fawn Light,D3BD9E
+378,Fawn Medium,AD9372
+379,Fawn Dark,9E805D
+380,Fudge,4F4321
+381,Fudge Medium,423B1C
+382,Fudge Dark,361C11
+386,Citrus Very Light,EFEFC5
+387,Ecru,E7E1C1
+388,Ecru Medium,CBBF9E
+390,Linen Light,D7D2B5
+391,Linen,CAC1A0
+392,Linen Medium,A49978
+393,Linen Dark,7F765A
+397,Gray Light,CCCDC7
+398,Gray,B9BCB5
+399,Gray Medium Light,9CA49D
+400,Gray Medium,646967
+401,Gray Dark,4F4F4D
+403,Black,010101
+410,Electric Blue Dark,0078A9
+433,Ice Blue,37A9E7
+681,Forest Dark,6D6E43
+683,Turf Green,2A4F3B
+778,Flesh Light,EEDDBE
+779,Blue Mist Medium Dark,538483
+830,Sierra Very Light,C9C2A0
+831,Sierra Light,BFB38D
+832,Sierra Medium,938B61
+842,Fern Green Light,C4CC90
+843,Fern Green,909855
+844,Fern Green Medium,7E8241
+845,Fern Green Medium Dark,69672F
+846,Fern Green Dark,474D22
+847,Blue Mist Very Light,CADBD1
+848,Blue Mist,AABFB7
+849,Blue Mist Medium Light,95AFA7
+850,Blue Mist Medium,7CA09C
+851,Blue Mist Dark,336365
+852,Turf Very Light,D8CFA2
+853,Turf Light,B7AB79
+854,Turf Medium Light,A79A63
+855,Turf Medium,9D8D52
+856,Turf Dark,827840
+858,Laurel Green Light,9FB28B
+859,Laurel Green,889E75
+860,Laurel Green Medium Light,73885D
+861,Laurel Green Medium,506B3F
+862,Laurel Green Dark,3A5232
+868,Flesh Medium,EEB494
+869,Amethyst Light,C6BCBF
+870,Amethyst,AAA2B0
+871,Amethyst Medium Light,877983
+872,Amethyst Medium,756975
+873,Amethyst Dark,5E494F
+874,Saffron Medium,D4B660
+875,Pine Light,97C5A7
+876,Pine,649E7C
+877,Pine Medium,4F8E6D
+878,Pine Medium Dark,376C4C
+879,Pine Dark,235C41
+880,Copper Light,EAD4B4
+881,Copper,E9CFA8
+882,Copper Medium Light,E1AA81
+883,Copper Medium,CB8D62
+884,Copper Dark,B76B3D
+885,Sand Stone Light,E5DFB4
+886,Sand Stone,CDC386
+887,Sand Stone Medium Light,D1BF7B
+888,Sand Stone Medium,A58E45
+889,Sand Stone Medium Dark,7D6232
+890,Brass Light,CBA346
+891,Brass,E7C465
+892,Rose Wine Light,E8D4C3
+893,Rose Wine,E7BCAE
+894,Rose Wine Medium Light,DBA297
+895,Rose Wine Medium,D0827D
+896,Rose Wine Dark,914F4B
+897,Rose Wine Very Dark,733F33
+898,Sierra,8E7E4F
+899,Tawny Light,B4AA8F
+900,Pewter Light,B0BAA8
+901,Brass Medium,BA9337
+903,Tawny Medium,887A56
+904,Tawny,6B6243
+905,Tawny Dark,4C4229
+906,Brass Dark,5D4919
+907,Saffron Dark,B49520
+914,Flesh Medium Dark,C4956E
+920,Denim Light,81A4AE
+921,Denim Medium,608488
+922,Denim Dark,506F73
+923,Emerald Very Dark,175A34
+924,Olive Green Very Dark,64681E
+925,Tangerine Very Dark,F05E03
+926,Ecru Very Light,EAEAD8
+928,Larkspur Light,9ED0DB
+933,Fawn Very Light,E5D2B2
+936,Fawn Very Dark,7D5A36
+939,Stormy Blue Medium,7B90AD
+940,Stormy Blue Medium Dark,3F6594
+941,Stormy Blue Very Dark,3B4F7B
+942,Wheat Light,E1CB8A
+943,Wheat Medium,C5A561
+944,Wheat Dark,8D672A
+945,Harvest Medium,BAAF61
+956,Harvest Light,D2CB94
+968,Wineberry Light,E7C1BA
+969,Wineberry Medium,C59194
+970,Wineberry Medium Dark,A66571
+972,Wineberry Dark,874253
+975,Sea Blue Light,B3CFD3
+976,Sea Blue Medium Light,9CBFCC
+977,Sea Blue Medium,6D92AF
+978,Sea Blue Medium Dark,4E7B97
+979,Sea Blue Dark,2D5B7F
+1001,Antique Gold Medium,D78E31
+1002,Antique Gold Light,ECAE4A
+1003,Amberglow,E88A41
+1004,Apricot Very Dark,B35723
+1005,Cherry Red Medium,8D0821
+1006,Cherry Red,A4392A
+1007,Chicory Dark,A67652
+1008,Chicory Medium,D9B08F
+1009,Copper Very Light,EEE0C0
+1010,Cinnamon Very Light,F0E5C8
+1011,Flesh Very Light,F0E7D0
+1012,Chicory Light,F1DEBF
+1013,Brick Medium,CF8661
+1014,Brick Very Dark,A74A30
+1015,Brick Ultra Dark,903C24
+1016,Antique Mauve Light,D1A9AF
+1017,Antique Mauve Medium,BF949A
+1018,Antique Mauve Dark,A07171
+1019,Antique Mauve Very Dark,8C5B55
+1020,Peony Very Light,ECD0CB
+1021,Peony Light,F0C4BC
+1022,Peony Medium Light,ECA394
+1023,Peony,E2837A
+1024,Peony Medium,D26F65
+1025,Peony Medium Dark,B74437
+1026,Wineberry Very Light,EEDCD1
+1027,Rose Wine Medium Dark,B66A61
+1028,Raspberry Medium Dark,7A3C3B
+1029,Antique Rose Ultra Dark,86103D
+1030,Thistle Medium Dark,8178BA
+1031,Antique Blue Ultra Light,C0D6DE
+1032,Antique Blue Very Light,B0CBD3
+1033,Antique Blue Light,99B4C1
+1034,Antique Blue Medium,668898
+1035,Antique Blue Dark,3D5A63
+1036,Antique Blue Very Dark,294B5C
+1037,Sea Blue Very Light,E1EBE8
+1038,Glacier Blue Medium,8FC1D5
+1039,Glacier Blue Medium Dark,67A4BC
+1040,Pewter Medium,8D9882
+1041,Stone Gray Very Dark,535842
+1042,Pine Very Light,C9E2C6
+1043,Grass Green Very Light,C1E4B1
+1044,Grass Green Ultra Dark,244B1A
+1045,Toast Light,CB9E55
+1046,Toast,B58031
+1047,Cinnamon Light,F4B969
+1048,Cinnamon Medium,D2843C
+1049,Cinnamon,B46E2B
+1050,Tawny Medium Dark,614C2C
+1060,Teal Ultra Light,ADD7D9
+1062,Teal Very Light,7CB2B8
+1064,Teal Light,67A3AE
+1066,Teal Medium,2E737D
+1068,Teal,1C5E64
+1070,Jade Light,78C6B2
+1072,Jade Medium Light,5BB59A
+1074,Jade Medium,3E9F88
+1076,Jade,2C9079
+1080,Taupe Light,D5C29E
+1082,Taupe Medium Light,B5A483
+1084,Taupe,9A8861
+1086,Taupe Dark,71603B
+1088,Taupe Very Dark,514623
+1089,Electric Blue Medium,038DD2
+1090,Electric Blue Light,63BAE8
+1092,Sea Green Very Light,B2E6E1
+1094,Beauty Rose Very Light,F2B1CF
+1096,Slate Blue Light,B9D2D9
+1098,Crimson Red Light,DF3229
+4146,Flesh Medium Light,EBC8A9
+5975,Brick Dark,B95F41
+8581,Stone Gray,858D73
+9046,Christmas Red,BE2716
+9159,Glacier Blue,B2D8E5
+9575,Brick Medium Light,E9A485

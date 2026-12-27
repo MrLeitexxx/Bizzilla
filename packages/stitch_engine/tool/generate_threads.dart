@@ -5,7 +5,10 @@ import 'dart:io';
 const _lists = {
   'dmcCsv': 'dmc.csv',
   'anchorCsv': 'anchor.csv',
+  'madeiraCsv': 'madeira.csv',
+  'cosmoCsv': 'cosmo.csv',
   'oldDmcCsv': 'dmc_before_0.9.5.30.csv',
+  'cstitchAnchorCsv': 'anchor_cstitch.csv',
 };
 
 /// The text of thread_data.dart for the current lists in [folder].

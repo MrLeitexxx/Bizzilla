@@ -1,11 +1,9 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 import '../project/stitched_size.dart';
-import '../widgets/color_names.dart';
+import '../widgets/piece_preview.dart';
 
 /// Asks for text to stitch in [color]. Returns null if the user cancels.
 Future<Piece?> chooseText(
@@ -80,9 +78,7 @@ class _TextDialogState extends State<_TextDialog> {
             if (piece != null) ...[
               SizedBox(
                 height: 100,
-                child: CustomPaint(
-                  painter: _PiecePainter(piece, widget.fabric),
-                ),
+                child: PiecePreview(piece, fabric: widget.fabric),
               ),
               Text(
                 texts.sizeInStitches(
@@ -107,44 +103,4 @@ class _TextDialogState extends State<_TextDialog> {
       ],
     );
   }
-}
-
-/// Shows all of a piece on the fabric.
-class _PiecePainter extends CustomPainter {
-  _PiecePainter(this.piece, this.fabric);
-
-  final Piece piece;
-  final Rgb fabric;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = colorOnScreen(fabric));
-    final scale = min(
-      (size.width - 8) / piece.width,
-      (size.height - 8) / piece.height,
-    ).clamp(0.0, 8.0);
-    canvas
-      ..translate(
-        (size.width - piece.width * scale) / 2,
-        (size.height - piece.height * scale) / 2,
-      )
-      ..scale(scale);
-    final paint = Paint();
-    for (final (i, stitch) in piece.stitches.indexed) {
-      if (stitch == null) continue;
-      canvas.drawRect(
-        Rect.fromLTWH(
-          (i % piece.width).toDouble(),
-          (i ~/ piece.width).toDouble(),
-          // A little more, so that there are no gaps between them.
-          1.02,
-          1.02,
-        ),
-        paint..color = colorOnScreen(stitch.color),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_PiecePainter old) => old.piece != piece;
 }

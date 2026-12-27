@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../saving/autosave.dart';
 import '../saving/safe_file.dart';
+import 'motifs.dart';
 import 'my_threads.dart';
 
 typedef RecentProject = ({String path, String title});
@@ -38,6 +39,7 @@ class Storage {
   );
 
   late final myThreads = MyThreads(this);
+  late final motifs = Motifs(Directory('${folder.path}/motifs'));
 
   /// Called if an automatic copy can't be written.
   void Function(Object error)? onAutosaveError;

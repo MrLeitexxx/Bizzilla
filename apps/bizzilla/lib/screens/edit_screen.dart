@@ -26,6 +26,7 @@ import '../widgets/stitch_kind_icon.dart';
 import 'canvas_size_dialog.dart';
 import 'color_chooser.dart';
 import 'confetti_screen.dart';
+import 'motifs_screen.dart';
 import 'rare_colors_dialog.dart';
 import 'text_dialog.dart';
 
@@ -182,10 +183,15 @@ class _EditScreenState extends State<EditScreen> {
     if (piece != null) _hold(piece);
   }
 
-  /// Puts [piece] where the user is looking.
-  void _hold(Piece piece) {
+  Future<void> _addMotif() async {
+    final (piece, center) = await showMotifs(context, _session) ?? (null, null);
+    if (piece != null) _hold(piece, center);
+  }
+
+  /// Puts [piece] with its middle at [center], or where the user is looking.
+  void _hold(Piece piece, [Offset? center]) {
     _tools.tool = EditTool.select;
-    _area.hold(piece, _position.center);
+    _area.hold(piece, center ?? _position.center);
   }
 
   Future<void> _chooseFabricColor() async {
@@ -1072,11 +1078,7 @@ class _EditScreenState extends State<EditScreen> {
             onPressed: _area.place,
           ),
         ] else ...[
-          OutlinedButton.icon(
-            icon: const Icon(Icons.text_fields),
-            label: Text(texts.textMenu),
-            onPressed: _addText,
-          ),
+          _insertButton(),
           if (_area.area != null)
             OutlinedButton(
               onPressed: _removeConfetti,
@@ -1086,6 +1088,28 @@ class _EditScreenState extends State<EditScreen> {
       ],
     );
   }
+
+  /// A menu, because on a phone two buttons would need another line as soon as
+  /// something is selected, and the pattern would change its size.
+  Widget _insertButton() => MenuAnchor(
+    menuChildren: [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.text_fields),
+        onPressed: _addText,
+        child: Text(texts.textMenu),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.filter_vintage_outlined),
+        onPressed: _addMotif,
+        child: Text(texts.motifsMenu),
+      ),
+    ],
+    builder: (_, menu, _) => OutlinedButton.icon(
+      icon: const Icon(Icons.add),
+      label: Text(texts.insert),
+      onPressed: menu.isOpen ? menu.close : menu.open,
+    ),
+  );
 
   Widget _detailControls() {
     final count = _tools.detailColors;

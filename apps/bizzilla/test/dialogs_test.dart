@@ -1,6 +1,8 @@
 import 'package:bizzilla/screens/canvas_dialog.dart';
 import 'package:bizzilla/screens/canvas_size_dialog.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
+import 'package:bizzilla/screens/motif_dialog.dart';
+import 'package:bizzilla/screens/motifs_screen.dart';
 import 'package:bizzilla/screens/my_threads_screen.dart';
 import 'package:bizzilla/screens/shopping_screen.dart';
 import 'package:bizzilla/screens/size_calculator.dart';
@@ -20,6 +22,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final session = (await tester.runAsync(finishedSession))!;
       session.storage.myThreads.addAll(ThreadBrand.dmc);
+      session.tools.start();
       for (final (language, scale) in [('en', 1.0), ('en', 2.0), ('it', 2.0)]) {
         for (final show in <void Function(BuildContext)>[
           (context) => showSizeCalculator(context, session),
@@ -38,6 +41,15 @@ void main() {
           ),
           (context) => chooseFabricColor(context, const Rgb(1, 2, 3)),
           (context) => chooseText(context, const StitchColor(Rgb(0, 0, 0))),
+          (context) => showMotifs(context, session),
+          (context) => chooseMotifPlace(
+            context,
+            session,
+            name: 'Flower',
+            piece: BuiltInMotif.flower.piece,
+            usesColor: true,
+            isBorder: true,
+          ),
           (context) => showConfettiScreen(
             context,
             session.project.versions.single.patterns.single.editor.pattern,

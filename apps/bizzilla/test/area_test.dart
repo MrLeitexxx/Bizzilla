@@ -70,7 +70,7 @@ void main() {
         await waitUntil(tester, () => tools.settling.isEmpty);
       }
 
-      await press('Select, copy and text');
+      await press('Select, copy and insert');
       await drag(at(1.5, 1.5), at(2.5, 3.5));
       expect(tools.area.area, const Rectangle(1, 1, 2, 3));
 
@@ -116,6 +116,8 @@ void main() {
     final tools = session.tools;
     await tester.sendKeyEvent(LogicalKeyboardKey.digit6);
     await waitUntil(tester, () => true);
+    await tester.tap(find.text('Insert'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Text…'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Ħż☃');

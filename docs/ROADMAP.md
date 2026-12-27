@@ -21,7 +21,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 21 | ☑ Symmetry while drawing | Small to medium | 1.5 |
 | 22 | ☑ Change the canvas size | Medium | 1.5 |
 | 23 | ☑ Use only my threads | Medium | 1.5 |
-| 24 | ☐ Saved motifs and borders | Medium | |
+| 24 | ☑ Saved motifs and borders | Medium | 1.5 |
 | 25 | ☐ More lettering | Medium | |
 | 26 | ☑ French knots and beads | Medium to large | 1.4 |
 | 27 | ☐ Blended threads | Large | |
@@ -206,11 +206,15 @@ Mark the threads you own, and make a pattern from only those.
 
 ## Phase 24: saved motifs and borders
 
+☑ Done on 27 December 2026.
+
 Save a selected area as a motif, and place it in any project. A border repeats a motif around the edge.
 
 - Builds on Select and Copy. What is placed floats until the user presses Place.
-- Motifs can be saved and opened as files.
-- Any motifs that come with the app are our own, or free to use. None are copied from other programs.
+- A border goes around the whole pattern or a selected area. The user chooses the room between the motifs and at the edge, whether they turn along the sides, and whether there is one in each corner.
+- Saved motifs belong to the device, not to a project. They can be saved and opened as OXS files, which other programs can use too.
+- 9 motifs and 7 borders come with the app. They were drawn for Bizzilla. None are copied from other programs.
+- Text and motifs are together in a menu called Insert, so that the controls on a phone keep their size.
 
 ## Phase 25: more lettering
 

@@ -4,7 +4,8 @@ import 'dart:typed_data';
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart' show RgbImage;
+import 'package:stitch_engine/stitch_engine.dart'
+    show Piece, RgbImage, editorFromChart;
 
 import '../l10n/texts.dart';
 import '../backup/backup.dart';
@@ -44,11 +45,7 @@ Future<ProjectSession?> openProject(BuildContext context, Storage storage) =>
             ),
       problem: _notAProject,
       open: (file) async {
-        // Before reading it, because a phone may not have enough memory.
-        if (file.name.toLowerCase().endsWith('.oxs') &&
-            (await file.length() ?? 0) > maxOxsBytes) {
-          throw const TooLargeException();
-        }
+        if (file.name.toLowerCase().endsWith('.oxs')) await _checkSize(file);
         final bytes = await file.readAsBytes();
         if (!context.mounted) return null;
         return _openBytes(
@@ -60,6 +57,30 @@ Future<ProjectSession?> openProject(BuildContext context, Storage storage) =>
         );
       },
     );
+
+/// Before reading an OXS file, because a phone may not have enough memory.
+Future<void> _checkSize(PlatformFile file) async {
+  if ((await file.length() ?? 0) > maxOxsBytes) throw const TooLargeException();
+}
+
+/// Asks for an OXS file to use as a motif, and returns its name and stitches.
+/// Returns null if the user cancels or it can't be read.
+Future<(String, Piece)?> pickMotif(BuildContext context) =>
+    guard(context, texts.notAMotif, () async {
+      final file = await (Platform.isAndroid
+          ? FilePicker.pickFile()
+          : FilePicker.pickFile(
+              type: FileType.custom,
+              allowedExtensions: const ['oxs'],
+            ));
+      if (file == null) return null;
+      await _checkSize(file);
+      final (chart, leftOut) = await readOxs(await file.readAsBytes());
+      final piece = Piece.whole(editorFromChart(chart).pattern).trimmed();
+      if (piece == null) throw const FormatException('No stitches');
+      if (context.mounted) await _tellLeftOut(context, leftOut);
+      return (chart.title.isEmpty ? titleOf(file.name) : chart.title, piece);
+    });
 
 /// Opens a project from the list of recent ones.
 Future<ProjectSession?> openRecent(
@@ -160,19 +181,7 @@ Future<ProjectSession?> _openBytes(
   if (session.photoDiffers && context.mounted) {
     await showMessage(context, texts.photoDiffersTitle, texts.photoDiffers);
   }
-  if (session.leftOut.isNotEmpty && context.mounted) {
-    await showMessage(
-      context,
-      texts.leftOutTitle,
-      texts.leftOutMessage(
-        [
-          for (final MapEntry(key: kind, value: count)
-              in session.leftOut.entries)
-            '• ${_describeLeftOut(kind, count)}',
-        ].join('\n'),
-      ),
-    );
-  }
+  if (context.mounted) await _tellLeftOut(context, session.leftOut);
   if (session.savedPath case final path?) {
     await storage.addRecent(path, session.project.title);
   }
@@ -218,6 +227,23 @@ Future<T?> guard<T extends Object>(
     }
     return null;
   }
+}
+
+Future<void> _tellLeftOut(
+  BuildContext context,
+  Map<OxsLeftOut, int> leftOut,
+) async {
+  if (leftOut.isEmpty) return;
+  await showMessage(
+    context,
+    texts.leftOutTitle,
+    texts.leftOutMessage(
+      [
+        for (final MapEntry(key: kind, value: count) in leftOut.entries)
+          '• ${_describeLeftOut(kind, count)}',
+      ].join('\n'),
+    ),
+  );
 }
 
 String _describeLeftOut(OxsLeftOut kind, int count) => switch (kind) {

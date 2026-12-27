@@ -10,6 +10,20 @@ import '../photo.dart';
 import '../project/area_tool.dart';
 import 'detail_painter.dart';
 
+/// The full stitches of [piece], with one pixel for each.
+Future<ui.Image> pictureOfPiece(Piece piece) {
+  final rgba = Uint8List(piece.width * piece.height * 4);
+  for (final (i, stitch) in piece.stitches.indexed) {
+    if (stitch == null) continue;
+    rgba
+      ..[i * 4] = stitch.color.r
+      ..[i * 4 + 1] = stitch.color.g
+      ..[i * 4 + 2] = stitch.color.b
+      ..[i * 4 + 3] = 255;
+  }
+  return pictureFromRgba(piece.width, piece.height, rgba);
+}
+
 /// Makes the picture of a piece, and tells when it's ready.
 class PiecePictures extends ChangeNotifier {
   Piece? _piece;
@@ -27,16 +41,7 @@ class PiecePictures extends ChangeNotifier {
   }
 
   Future<void> _make(Piece piece) async {
-    final rgba = Uint8List(piece.width * piece.height * 4);
-    for (final (i, stitch) in piece.stitches.indexed) {
-      if (stitch == null) continue;
-      rgba
-        ..[i * 4] = stitch.color.r
-        ..[i * 4 + 1] = stitch.color.g
-        ..[i * 4 + 2] = stitch.color.b
-        ..[i * 4 + 3] = 255;
-    }
-    final picture = await pictureFromRgba(piece.width, piece.height, rgba);
+    final picture = await pictureOfPiece(piece);
     if (_isDisposed || !identical(piece, _piece)) return;
     _picture = picture;
     notifyListeners();

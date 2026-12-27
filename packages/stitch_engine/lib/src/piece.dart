@@ -25,6 +25,9 @@ class Piece {
 
   Piece._(this.pattern);
 
+  /// Everything that is on [pattern], which mustn't change after this.
+  Piece.whole(StitchPattern pattern) : this._(pattern);
+
   /// Copies [area] of [pattern], with the backstitches, French knots and beads
   /// that lie inside it.
   factory Piece.of(StitchPattern pattern, Rectangle<int> area) => Piece._(
@@ -80,6 +83,25 @@ class Piece {
   ];
 
   bool get isEmpty => !pattern.hasStitches;
+
+  /// The same without the empty edges. Null if there is nothing on it.
+  Piece? trimmed() => switch (pattern.stitchedArea) {
+    null => null,
+    final area => Piece.of(pattern, area),
+  };
+
+  /// The same in other colours.
+  Piece recolored(StitchColor Function(StitchColor color) change) => Piece._(
+    StitchPattern(
+      width,
+      height,
+      [for (final color in pattern.palette) change(color)],
+      pattern.cells,
+      partStitches: pattern.partStitches,
+      backstitches: pattern.backstitches,
+      ornaments: pattern.ornaments,
+    ),
+  );
 
   /// Left becomes right.
   Piece mirrored() => _rearranged(

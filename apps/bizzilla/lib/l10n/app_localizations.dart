@@ -2017,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and insert: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. What you move, paste or insert only becomes part of the pattern when you press Place.\n• Text, under Insert: writes words in simple stitch letters.\n• Motifs and borders, under Insert: small pictures to put in your pattern, once or as a border around it. To make one of your own, select it and choose Save the selection. Your motifs are there in every project. They stay on this device, so save the ones you want to keep as a file too. You can also open OXS files with small patterns from elsewhere.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
@@ -2521,7 +2521,7 @@ abstract class AppLocalizations {
   /// No description provided for @toolSelect.
   ///
   /// In en, this message translates to:
-  /// **'Select, copy and text'**
+  /// **'Select, copy and insert'**
   String get toolSelect;
 
   /// No description provided for @toolSelectHint.
@@ -3219,6 +3219,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'While drawing a shape: straight line, square or circle'**
   String get keyEven;
+
+  /// No description provided for @motifs.
+  ///
+  /// In en, this message translates to:
+  /// **'Motifs and borders'**
+  String get motifs;
+
+  /// No description provided for @motifsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Motifs and borders…'**
+  String get motifsMenu;
+
+  /// No description provided for @insert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert'**
+  String get insert;
+
+  /// No description provided for @motifsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a motif to put it in your pattern, once or as a border.'**
+  String get motifsHint;
+
+  /// No description provided for @selectFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a motif to put it in your pattern, once or as a border. To save one of your own, first select it in the pattern.'**
+  String get selectFirst;
+
+  /// No description provided for @saveSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the selection…'**
+  String get saveSelection;
+
+  /// No description provided for @openMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a file…'**
+  String get openMotif;
+
+  /// No description provided for @saveMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a motif'**
+  String get saveMotif;
+
+  /// No description provided for @newMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'My motif'**
+  String get newMotif;
+
+  /// No description provided for @motifSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is in your motifs.'**
+  String motifSaved(String name);
+
+  /// No description provided for @renameMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the motif'**
+  String get renameMotif;
+
+  /// No description provided for @deleteMotifMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns that use this motif stay as they are.'**
+  String get deleteMotifMessage;
+
+  /// No description provided for @motifDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The motif is deleted.'**
+  String get motifDeleted;
+
+  /// No description provided for @moreFor.
+  ///
+  /// In en, this message translates to:
+  /// **'More for {name}'**
+  String moreFor(String name);
+
+  /// No description provided for @saveAsFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as a file…'**
+  String get saveAsFile;
+
+  /// No description provided for @notAMotif.
+  ///
+  /// In en, this message translates to:
+  /// **'Bizzilla can’t find any stitches in this file. Motifs are OXS files, from Bizzilla or another program.'**
+  String get notAMotif;
+
+  /// No description provided for @yourMotifs.
+  ///
+  /// In en, this message translates to:
+  /// **'Your motifs'**
+  String get yourMotifs;
+
+  /// No description provided for @noMotifs.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven’t saved any motifs yet. Those you save are here in every project.'**
+  String get noMotifs;
+
+  /// No description provided for @motifsIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Motifs from Bizzilla'**
+  String get motifsIncluded;
+
+  /// No description provided for @bordersIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Borders from Bizzilla'**
+  String get bordersIncluded;
+
+  /// No description provided for @motifOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get motifOnce;
+
+  /// No description provided for @motifAround.
+  ///
+  /// In en, this message translates to:
+  /// **'As a border'**
+  String get motifAround;
+
+  /// No description provided for @aroundPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Around the whole pattern. To put it around a part, first select that.'**
+  String get aroundPattern;
+
+  /// No description provided for @aroundSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Around the selected area, on the inside'**
+  String get aroundSelection;
+
+  /// No description provided for @motifGap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No room between the motifs} =1{At least 1 square between the motifs} other{At least {count} squares between the motifs}}'**
+  String motifGap(int count);
+
+  /// No description provided for @borderMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Right at the edge} =1{1 square from the edge} other{{count} squares from the edge}}'**
+  String borderMargin(int count);
+
+  /// No description provided for @turnAlong.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn along the sides'**
+  String get turnAlong;
+
+  /// No description provided for @inCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'One in each corner'**
+  String get inCorners;
+
+  /// No description provided for @noRoomForBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'There’s no room for this border. Move it closer to the edge, or use a smaller motif.'**
+  String get noRoomForBorder;
+
+  /// No description provided for @motifHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get motifHeart;
+
+  /// No description provided for @motifStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get motifStar;
+
+  /// No description provided for @motifSnowflake.
+  ///
+  /// In en, this message translates to:
+  /// **'Snowflake'**
+  String get motifSnowflake;
+
+  /// No description provided for @motifFlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Flower'**
+  String get motifFlower;
+
+  /// No description provided for @motifTulip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tulip'**
+  String get motifTulip;
+
+  /// No description provided for @motifButterfly.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterfly'**
+  String get motifButterfly;
+
+  /// No description provided for @motifTree.
+  ///
+  /// In en, this message translates to:
+  /// **'Christmas tree'**
+  String get motifTree;
+
+  /// No description provided for @motifHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'House'**
+  String get motifHouse;
+
+  /// No description provided for @motifBird.
+  ///
+  /// In en, this message translates to:
+  /// **'Bird'**
+  String get motifBird;
+
+  /// No description provided for @motifZigzag.
+  ///
+  /// In en, this message translates to:
+  /// **'Zigzag'**
+  String get motifZigzag;
+
+  /// No description provided for @motifWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Waves'**
+  String get motifWaves;
+
+  /// No description provided for @motifDiamonds.
+  ///
+  /// In en, this message translates to:
+  /// **'Diamonds'**
+  String get motifDiamonds;
+
+  /// No description provided for @motifGreekKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Greek key'**
+  String get motifGreekKey;
+
+  /// No description provided for @motifVine.
+  ///
+  /// In en, this message translates to:
+  /// **'Vine'**
+  String get motifVine;
+
+  /// No description provided for @motifHeartRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Hearts'**
+  String get motifHeartRow;
+
+  /// No description provided for @motifChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks'**
+  String get motifChecks;
 }
 
 class _AppLocalizationsDelegate

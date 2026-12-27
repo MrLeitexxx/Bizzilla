@@ -1195,7 +1195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and insert: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. What you move, paste or insert only becomes part of the pattern when you press Place.\n• Text, under Insert: writes words in simple stitch letters.\n• Motifs and borders, under Insert: small pictures to put in your pattern, once or as a border around it. To make one of your own, select it and choose Save the selection. Your motifs are there in every project. They stay on this device, so save the ones you want to keep as a file too. You can also open OXS files with small patterns from elsewhere.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
 
   @override
   String get helpPatternText =>
@@ -1513,7 +1513,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openPicture => 'Open a picture';
 
   @override
-  String get toolSelect => 'Select, copy and text';
+  String get toolSelect => 'Select, copy and insert';
 
   @override
   String get toolSelectHint =>
@@ -1973,4 +1973,168 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get keyEven =>
       'While drawing a shape: straight line, square or circle';
+
+  @override
+  String get motifs => 'Motifs and borders';
+
+  @override
+  String get motifsMenu => 'Motifs and borders…';
+
+  @override
+  String get insert => 'Insert';
+
+  @override
+  String get motifsHint =>
+      'Choose a motif to put it in your pattern, once or as a border.';
+
+  @override
+  String get selectFirst =>
+      'Choose a motif to put it in your pattern, once or as a border. To save one of your own, first select it in the pattern.';
+
+  @override
+  String get saveSelection => 'Save the selection…';
+
+  @override
+  String get openMotif => 'Open a file…';
+
+  @override
+  String get saveMotif => 'Save as a motif';
+
+  @override
+  String get newMotif => 'My motif';
+
+  @override
+  String motifSaved(String name) {
+    return '“$name” is in your motifs.';
+  }
+
+  @override
+  String get renameMotif => 'Rename the motif';
+
+  @override
+  String get deleteMotifMessage =>
+      'Patterns that use this motif stay as they are.';
+
+  @override
+  String get motifDeleted => 'The motif is deleted.';
+
+  @override
+  String moreFor(String name) {
+    return 'More for $name';
+  }
+
+  @override
+  String get saveAsFile => 'Save as a file…';
+
+  @override
+  String get notAMotif =>
+      'Bizzilla can’t find any stitches in this file. Motifs are OXS files, from Bizzilla or another program.';
+
+  @override
+  String get yourMotifs => 'Your motifs';
+
+  @override
+  String get noMotifs =>
+      'You haven’t saved any motifs yet. Those you save are here in every project.';
+
+  @override
+  String get motifsIncluded => 'Motifs from Bizzilla';
+
+  @override
+  String get bordersIncluded => 'Borders from Bizzilla';
+
+  @override
+  String get motifOnce => 'Once';
+
+  @override
+  String get motifAround => 'As a border';
+
+  @override
+  String get aroundPattern =>
+      'Around the whole pattern. To put it around a part, first select that.';
+
+  @override
+  String get aroundSelection => 'Around the selected area, on the inside';
+
+  @override
+  String motifGap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'At least $count squares between the motifs',
+      one: 'At least 1 square between the motifs',
+      zero: 'No room between the motifs',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String borderMargin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares from the edge',
+      one: '1 square from the edge',
+      zero: 'Right at the edge',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turnAlong => 'Turn along the sides';
+
+  @override
+  String get inCorners => 'One in each corner';
+
+  @override
+  String get noRoomForBorder =>
+      'There’s no room for this border. Move it closer to the edge, or use a smaller motif.';
+
+  @override
+  String get motifHeart => 'Heart';
+
+  @override
+  String get motifStar => 'Star';
+
+  @override
+  String get motifSnowflake => 'Snowflake';
+
+  @override
+  String get motifFlower => 'Flower';
+
+  @override
+  String get motifTulip => 'Tulip';
+
+  @override
+  String get motifButterfly => 'Butterfly';
+
+  @override
+  String get motifTree => 'Christmas tree';
+
+  @override
+  String get motifHouse => 'House';
+
+  @override
+  String get motifBird => 'Bird';
+
+  @override
+  String get motifZigzag => 'Zigzag';
+
+  @override
+  String get motifWaves => 'Waves';
+
+  @override
+  String get motifDiamonds => 'Diamonds';
+
+  @override
+  String get motifGreekKey => 'Greek key';
+
+  @override
+  String get motifVine => 'Vine';
+
+  @override
+  String get motifHeartRow => 'Hearts';
+
+  @override
+  String get motifChecks => 'Checks';
 }

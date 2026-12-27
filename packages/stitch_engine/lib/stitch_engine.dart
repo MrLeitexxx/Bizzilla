@@ -17,6 +17,7 @@ export 'package:bizzilla_format/bizzilla_format.dart'
         topRight;
 
 export 'src/adjust_photo.dart';
+export 'src/border.dart';
 export 'src/chart_convert.dart' hide toStitchColor;
 export 'src/choose_colors.dart';
 export 'src/confetti.dart';
@@ -24,6 +25,7 @@ export 'src/cstitch_import.dart';
 export 'src/detail_shapes.dart';
 export 'src/letters.dart';
 export 'src/match_colors.dart' show MatchedImage, OnProgress, matchColors;
+export 'src/motifs.dart';
 export 'src/other_charts.dart';
 export 'src/pattern.dart';
 export 'src/pattern_editor.dart';

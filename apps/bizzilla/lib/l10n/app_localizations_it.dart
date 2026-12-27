@@ -1202,7 +1202,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e inserisci: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Ciò che sposti, incolli o inserisci entra nello schema solo quando premi Posiziona.\n• Testo, sotto Inserisci: scrive parole con semplici lettere a punti.\n• Motivi e bordi, sotto Inserisci: piccoli disegni da mettere nello schema, una volta sola o come bordo tutto intorno. Per crearne uno tuo, selezionalo e scegli Salva la selezione. I tuoi motivi sono a disposizione in ogni progetto. Restano su questo dispositivo, quindi salva anche come file quelli che vuoi conservare. Puoi anche aprire file OXS con piccoli schemi presi altrove.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -1520,7 +1520,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openPicture => 'Apri un’immagine';
 
   @override
-  String get toolSelect => 'Seleziona, copia e testo';
+  String get toolSelect => 'Seleziona, copia e inserisci';
 
   @override
   String get toolSelectHint =>
@@ -1981,4 +1981,168 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get keyEven =>
       'Mentre disegni una forma: linea dritta, quadrato o cerchio';
+
+  @override
+  String get motifs => 'Motivi e bordi';
+
+  @override
+  String get motifsMenu => 'Motivi e bordi…';
+
+  @override
+  String get insert => 'Inserisci';
+
+  @override
+  String get motifsHint =>
+      'Scegli un motivo da mettere nello schema, una volta sola o come bordo.';
+
+  @override
+  String get selectFirst =>
+      'Scegli un motivo da mettere nello schema, una volta sola o come bordo. Per salvarne uno tuo, prima selezionalo nello schema.';
+
+  @override
+  String get saveSelection => 'Salva la selezione…';
+
+  @override
+  String get openMotif => 'Apri un file…';
+
+  @override
+  String get saveMotif => 'Salva come motivo';
+
+  @override
+  String get newMotif => 'Il mio motivo';
+
+  @override
+  String motifSaved(String name) {
+    return '“$name” è tra i tuoi motivi.';
+  }
+
+  @override
+  String get renameMotif => 'Rinomina il motivo';
+
+  @override
+  String get deleteMotifMessage =>
+      'Gli schemi che usano questo motivo restano come sono.';
+
+  @override
+  String get motifDeleted => 'Il motivo è stato eliminato.';
+
+  @override
+  String moreFor(String name) {
+    return 'Altro per $name';
+  }
+
+  @override
+  String get saveAsFile => 'Salva come file…';
+
+  @override
+  String get notAMotif =>
+      'Bizzilla non trova punti in questo file. I motivi sono file OXS, di Bizzilla o di un altro programma.';
+
+  @override
+  String get yourMotifs => 'I tuoi motivi';
+
+  @override
+  String get noMotifs =>
+      'Non hai ancora salvato motivi. Quelli che salvi saranno qui in ogni progetto.';
+
+  @override
+  String get motifsIncluded => 'Motivi di Bizzilla';
+
+  @override
+  String get bordersIncluded => 'Bordi di Bizzilla';
+
+  @override
+  String get motifOnce => 'Una volta';
+
+  @override
+  String get motifAround => 'Come bordo';
+
+  @override
+  String get aroundPattern =>
+      'Intorno a tutto lo schema. Per metterlo intorno a una parte, prima selezionala.';
+
+  @override
+  String get aroundSelection => 'Intorno all’area selezionata, al suo interno';
+
+  @override
+  String motifGap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Almeno $count quadretti tra i motivi',
+      one: 'Almeno 1 quadretto tra i motivi',
+      zero: 'Nessuno spazio tra i motivi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String borderMargin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'A $count quadretti dal margine',
+      one: 'A 1 quadretto dal margine',
+      zero: 'Proprio sul margine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get turnAlong => 'Ruota lungo i lati';
+
+  @override
+  String get inCorners => 'Uno in ogni angolo';
+
+  @override
+  String get noRoomForBorder =>
+      'Non c’è posto per questo bordo. Avvicinalo al margine, o usa un motivo più piccolo.';
+
+  @override
+  String get motifHeart => 'Cuore';
+
+  @override
+  String get motifStar => 'Stella';
+
+  @override
+  String get motifSnowflake => 'Fiocco di neve';
+
+  @override
+  String get motifFlower => 'Fiore';
+
+  @override
+  String get motifTulip => 'Tulipano';
+
+  @override
+  String get motifButterfly => 'Farfalla';
+
+  @override
+  String get motifTree => 'Albero di Natale';
+
+  @override
+  String get motifHouse => 'Casa';
+
+  @override
+  String get motifBird => 'Uccellino';
+
+  @override
+  String get motifZigzag => 'Zigzag';
+
+  @override
+  String get motifWaves => 'Onde';
+
+  @override
+  String get motifDiamonds => 'Rombi';
+
+  @override
+  String get motifGreekKey => 'Greca';
+
+  @override
+  String get motifVine => 'Tralcio';
+
+  @override
+  String get motifHeartRow => 'Cuori';
+
+  @override
+  String get motifChecks => 'Scacchi';
 }

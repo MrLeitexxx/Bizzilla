@@ -175,14 +175,7 @@ class ProjectSession extends ChangeNotifier {
     Storage storage,
     Canceller? canceller,
   ) async {
-    final (chart, leftOut) = await runInBackground(
-      _decodeOxs(file),
-      canceller: canceller,
-    );
-    final Chart(:width, :height) = chart;
-    if (workingSize(width, height) != (width: width, height: height)) {
-      throw const TooLargeException();
-    }
+    final (chart, leftOut) = await readOxs(file, canceller);
     final editor = editorFromChart(chart);
     final title = chart.title.isEmpty ? titleOf(name) : chart.title;
     final brands = {for (final color in editor.pattern.palette) color.brand};
@@ -900,6 +893,19 @@ Future<ui.Image> _pictureOf(RgbImage photo) => pictureFromRgba(
 
 BizzillaFile Function(OnProgress) _decode(Uint8List file) =>
     (_) => BizzillaFile.decode(file);
+
+/// Reads a pattern from another program, and says what it had to leave out.
+Future<(Chart, Map<OxsLeftOut, int>)> readOxs(
+  Uint8List file, [
+  Canceller? canceller,
+]) async {
+  final result = await runInBackground(_decodeOxs(file), canceller: canceller);
+  final Chart(:width, :height) = result.$1;
+  if (workingSize(width, height) != (width: width, height: height)) {
+    throw const TooLargeException();
+  }
+  return result;
+}
 
 (Chart, Map<OxsLeftOut, int>) Function(OnProgress) _decodeOxs(Uint8List file) =>
     (_) {

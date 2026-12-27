@@ -126,13 +126,14 @@ Future<bool> saveOxs(
   BuildContext context,
   ProjectSession session,
   Chart chart,
-) => _save(
+) => saveChartAsOxs(context, chart.copyWith(title: session.project.title));
+
+/// Saves [chart] as a file with the name that is its title.
+Future<bool> saveChartAsOxs(BuildContext context, Chart chart) => _save(
   context,
-  session.project.title,
+  chart.title,
   'oxs',
-  () => runInBackground(
-    _encodingOxs(chart.copyWith(title: session.project.title)),
-  ),
+  () => runInBackground(_encodingOxs(chart)),
 );
 
 Uint8List Function(OnProgress) _encodingOxs(Chart chart) =>

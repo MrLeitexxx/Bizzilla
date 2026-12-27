@@ -17,6 +17,7 @@ export 'package:bizzilla_format/bizzilla_format.dart'
         topRight;
 
 export 'src/adjust_photo.dart';
+export 'src/backstitch_letters.dart';
 export 'src/border.dart';
 export 'src/chart_convert.dart' hide toStitchColor;
 export 'src/choose_colors.dart';

@@ -177,6 +177,7 @@ class _EditScreenState extends State<EditScreen> {
   Future<void> _addText() async {
     final piece = await chooseText(
       context,
+      _session.storage,
       _tools.color,
       fabric: _tools.fabricColor,
     );

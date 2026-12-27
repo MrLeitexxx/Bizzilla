@@ -22,7 +22,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 22 | ☑ Change the canvas size | Medium | 1.5 |
 | 23 | ☑ Use only my threads | Medium | 1.5 |
 | 24 | ☑ Saved motifs and borders | Medium | 1.5 |
-| 25 | ☐ More lettering | Medium | |
+| 25 | ☑ More lettering | Medium | 1.5 |
 | 26 | ☑ French knots and beads | Medium to large | 1.4 |
 | 27 | ☐ Blended threads | Large | |
 
@@ -218,9 +218,14 @@ Save a selected area as a motif, and place it in any project. A border repeats a
 
 ## Phase 25: more lettering
 
-- Text from the fonts on the device, turned into stitches, in any height
-- Letters in backstitch, for small text
-- The stitch letters there are now stay, because fonts are hard to read at small sizes
+☑ Done on 27 December 2026.
+
+- Text from the fonts on the device, turned into stitches, with capitals from 5 to 100 stitches tall. Phones have few fonts, so the user can add font files too. Those belong to the device, not to a project.
+- The letters stand exactly between two rows, and the text moves by less than a stitch to where it's sharpest. A setting makes thin lines thicker, or thick ones thinner.
+- The app says which characters a font doesn't have.
+- Letters in backstitch, for small text, with French knots for the dots. Capitals are 5 squares tall. They were drawn for Bizzilla, and have the same characters as the stitch letters.
+- The stitch letters stay, because fonts are hard to read below about 12 stitches.
+- The last choice is remembered.
 
 ## Phase 26: French knots and beads
 

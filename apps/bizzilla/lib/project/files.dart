@@ -11,6 +11,7 @@ import '../l10n/texts.dart';
 import '../backup/backup.dart';
 import '../backup/drive.dart';
 import '../backup/google_auth.dart' show BackupException;
+import '../lettering/device_fonts.dart';
 import '../photo.dart';
 import '../saving/autosave.dart';
 import '../saving/safe_file.dart';
@@ -80,6 +81,23 @@ Future<(String, Piece)?> pickMotif(BuildContext context) =>
       if (piece == null) throw const FormatException('No stitches');
       if (context.mounted) await _tellLeftOut(context, leftOut);
       return (chart.title.isEmpty ? titleOf(file.name) : chart.title, piece);
+    });
+
+/// Asks for a font file, and keeps it with [fonts]. Returns null if the user
+/// cancels or it can't be read.
+Future<DeviceFont?> pickFont(BuildContext context, DeviceFonts fonts) =>
+    guard(context, texts.notAFont, () async {
+      final file = await (Platform.isAndroid
+          ? FilePicker.pickFile()
+          : FilePicker.pickFile(
+              type: FileType.custom,
+              allowedExtensions: const ['ttf', 'otf', 'ttc'],
+            ));
+      if (file == null) return null;
+      if ((await file.length() ?? 0) > 1 << 26) {
+        throw const FormatException('Too long');
+      }
+      return fonts.add(await file.readAsBytes());
     });
 
 /// Opens a project from the list of recent ones.

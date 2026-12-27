@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../lettering/device_fonts.dart';
 import '../saving/autosave.dart';
 import '../saving/safe_file.dart';
 import 'motifs.dart';
@@ -39,6 +40,7 @@ class Storage {
   );
 
   late final myThreads = MyThreads(this);
+  late final fonts = DeviceFonts(Directory('${folder.path}/fonts'));
   late final motifs = Motifs(Directory('${folder.path}/motifs'));
 
   /// Called if an automatic copy can't be written.

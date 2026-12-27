@@ -1,6 +1,7 @@
 import 'package:bizzilla/screens/canvas_dialog.dart';
 import 'package:bizzilla/screens/canvas_size_dialog.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
+import 'package:bizzilla/screens/font_chooser.dart';
 import 'package:bizzilla/screens/motif_dialog.dart';
 import 'package:bizzilla/screens/motifs_screen.dart';
 import 'package:bizzilla/screens/my_threads_screen.dart';
@@ -40,7 +41,12 @@ void main() {
             session.project.versions.single.patterns.single.patterns.single,
           ),
           (context) => chooseFabricColor(context, const Rgb(1, 2, 3)),
-          (context) => chooseText(context, const StitchColor(Rgb(0, 0, 0))),
+          (context) => chooseText(
+            context,
+            session.storage,
+            const StitchColor(Rgb(0, 0, 0)),
+          ),
+          (context) => chooseFont(context, session.storage.fonts),
           (context) => showMotifs(context, session),
           (context) => chooseMotifPlace(
             context,

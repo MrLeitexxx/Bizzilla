@@ -53,9 +53,7 @@ final Map<String, _Letter> _letters = () {
       );
     }
   }
-  // Other ways to write the same thing.
-  const same = {'’': "'", '‘': "'", '“': '"', '”': '"', '—': '–', '❤': '♥'};
-  same.forEach((other, known) => letters[other] = letters[known]!);
+  sameLetters.forEach((other, known) => letters[other] = letters[known]!);
   return letters;
 }();
 

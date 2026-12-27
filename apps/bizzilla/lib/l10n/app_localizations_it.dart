@@ -1202,7 +1202,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e inserisci: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Ciò che sposti, incolli o inserisci entra nello schema solo quando premi Posiziona.\n• Testo, sotto Inserisci: scrive parole con semplici lettere a punti.\n• Motivi e bordi, sotto Inserisci: piccoli disegni da mettere nello schema, una volta sola o come bordo tutto intorno. Per crearne uno tuo, selezionalo e scegli Salva la selezione. I tuoi motivi sono a disposizione in ogni progetto. Restano su questo dispositivo, quindi salva anche come file quelli che vuoi conservare. Puoi anche aprire file OXS con piccoli schemi presi altrove.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e inserisci: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Ciò che sposti, incolli o inserisci entra nello schema solo quando premi Posiziona.\n• Testo, sotto Inserisci: scrive parole con lettere a punto croce. Per i testi piccoli ci sono lettere a punto scritto, con punti nodini per i puntini. Oppure prendi le lettere da un carattere di questo dispositivo, di ogni altezza. I caratteri sottili vengono meglio con linee più spesse, e quasi tutti hanno bisogno di maiuscole alte almeno 12 punti.\n• Motivi e bordi, sotto Inserisci: piccoli disegni da mettere nello schema, una volta sola o come bordo tutto intorno. Per crearne uno tuo, selezionalo e scegli Salva la selezione. I tuoi motivi sono a disposizione in ogni progetto. Restano su questo dispositivo, quindi salva anche come file quelli che vuoi conservare. Puoi anche aprire file OXS con piccoli schemi presi altrove.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -2145,4 +2145,56 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get motifChecks => 'Scacchi';
+
+  @override
+  String get letters => 'Lettere';
+
+  @override
+  String get lettersStitched => 'Punto croce';
+
+  @override
+  String get lettersBackstitch => 'Punto scritto (testi piccoli)';
+
+  @override
+  String get lettersFont => 'Un carattere';
+
+  @override
+  String get chooseFont => 'Scegli un carattere';
+
+  @override
+  String get nameOfFont => 'Nome del carattere';
+
+  @override
+  String get addFont => 'Aggiungi un file di caratteri…';
+
+  @override
+  String removeFont(String name) {
+    return 'Rimuovi $name';
+  }
+
+  @override
+  String get fontRemoved => 'Il carattere è stato rimosso da Bizzilla.';
+
+  @override
+  String get notAFont =>
+      'Bizzilla non può usare questo file. Serve un carattere (.ttf o .otf) con un alfabeto.';
+
+  @override
+  String notInFont(String characters) {
+    return 'Questo carattere non ha questi segni, che quindi possono apparire diversi: $characters';
+  }
+
+  @override
+  String get textTooLarge => 'Questo testo è troppo grande per uno schema.';
+
+  @override
+  String lineThickness(String value) {
+    return 'Spessore delle linee: $value';
+  }
+
+  @override
+  String get smaller => 'Lettere più piccole';
+
+  @override
+  String get larger => 'Lettere più grandi';
 }

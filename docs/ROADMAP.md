@@ -113,7 +113,7 @@ A button in the Compare step shows the next pattern with details that full stitc
 
 ## Phase 16: highlight one colour
 
-☑ Built on 27 December 2026, not released yet.
+☑ Released in version 1.4.0 on 27 December 2026.
 
 A light bulb in the Edit and Pattern steps makes everything but one colour fade, so that it's easy to see where it is used.
 
@@ -123,7 +123,7 @@ A light bulb in the Edit and Pattern steps makes everything but one colour fade,
 
 ## Phase 17: fabric colour
 
-☑ Built on 27 December 2026, not released yet.
+☑ Released in version 1.4.0 on 27 December 2026.
 
 Choose the colour of the fabric, from usual ones or any other, and see the design on it.
 
@@ -133,7 +133,7 @@ Choose the colour of the fabric, from usual ones or any other, and see the desig
 
 ## Phase 18: lines, rectangles and circles
 
-☑ Built on 27 December 2026, not released yet.
+☑ Released in version 1.4.0 on 27 December 2026.
 
 With Draw, choose a shape and drag from one end to the other. Rectangles, circles and ovals can be an outline or filled. Shift makes lines straight, and other shapes as wide as they are tall.
 
@@ -142,7 +142,7 @@ With Draw, choose a shape and drag from one end to the other. Rectangles, circle
 
 ## Phase 19: open OXS files
 
-☑ Built on 27 December 2026, not released yet.
+☑ Released in version 1.4.0 on 27 December 2026.
 
 Open a project also opens `.oxs` files from other cross stitch programs, and starts a new project from them. The original file stays as it is.
 
@@ -204,7 +204,7 @@ Save a selected area as a motif, and place it in any project. A border repeats a
 
 ## Phase 26: French knots and beads
 
-☑ Built on 27 December 2026, before the phases above it because it was asked for. Not released yet.
+☑ Released in version 1.4.0 on 27 December 2026, before the phases above it because it was asked for.
 
 Small round stitches for eyes, berries and other details, anywhere on the corners, edges or middle of squares.
 

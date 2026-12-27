@@ -12,9 +12,18 @@ String hexOf(Rgb color) =>
 /// A thread's number and name, or else the number of the colour itself.
 String describeColor(StitchColor color) => switch (color.thread) {
   final thread? => '$thread ${thread.name}'.trimRight(),
+  null when color.otherThreads.length > 1 => describeBlend(color),
   null when color.otherThreads.isNotEmpty => color.otherName,
   null => hexOf(color.color),
 };
+
+/// Such as `DMC 310 + 321`. All names would be too long.
+String describeBlend(StitchColor blend) => [
+  for (final (i, thread) in blend.otherThreads.indexed)
+    i > 0 && thread.brand == blend.otherThreads.first.brand
+        ? thread.code
+        : thread.number,
+].join(' + ');
 
 /// Such as `120 stitches, 14 backstitches, 3 French knots`.
 String describeUse(ColorUse use) => [

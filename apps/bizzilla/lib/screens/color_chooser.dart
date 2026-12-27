@@ -21,6 +21,7 @@ enum ColorSource {
   anchor(ThreadBrand.anchor),
   madeira(ThreadBrand.madeira),
   cosmo(ThreadBrand.cosmo),
+  blend,
   picture,
   free;
 
@@ -34,6 +35,7 @@ enum ColorSource {
     pattern => texts.fromPattern,
     mine => texts.myThreads,
     dmc || anchor || madeira || cosmo => texts.brandThreads(brand!.label),
+    blend => texts.fromBlend,
     picture => texts.fromPicture,
     free => texts.fromFree,
   };
@@ -98,6 +100,7 @@ class _ColorChooserState extends State<_ColorChooser> {
         if (source.brand case final brand?
             when brand == (_restriction ?? brand))
           source,
+    if (_blendThreads.threads.length > 1) ColorSource.blend,
     ColorSource.picture,
     if (_restriction == null) ColorSource.free,
   ];
@@ -108,6 +111,35 @@ class _ColorChooserState extends State<_ColorChooser> {
       if (brand == (_restriction ?? brand))
         _session.storage.myThreads.listOf(brand),
   ].where((list) => list.threads.isNotEmpty).toList();
+
+  /// Whose threads to blend, if any brand is allowed.
+  late ThreadBrand _blendBrand =
+      threadsOfBlend(_selected)?.first.brand ??
+      _selected.brand ??
+      ThreadBrand.dmc;
+
+  ThreadList get _blendThreads =>
+      _session.tools.allowed ?? ThreadList.of(_blendBrand);
+
+  /// The threads of the blend, and which of them the user is choosing.
+  late (Thread, Thread) _blend = _firstBlend();
+  int _strand = 0;
+
+  /// The one that is being used, or else the nearest to that colour.
+  (Thread, Thread) _firstBlend() {
+    final threads = _blendThreads;
+    if (threadsOfBlend(_selected) case [final a, final b]
+        when threads.has(a) && threads.has(b)) {
+      return (a, b);
+    }
+    return nearestBlend(widget.current.color, threads) ??
+        (threads.threads[0], threads.threads[1]);
+  }
+
+  void _setBlend((Thread, Thread) blend) => setState(() {
+    _blend = blend;
+    _selected = blendOf(blend.$1, blend.$2);
+  });
 
   ColorSource _firstSource() {
     if (_sources.contains(ColorSource.square)) return ColorSource.square;
@@ -169,10 +201,13 @@ class _ColorChooserState extends State<_ColorChooser> {
                 for (final source in _sources)
                   DropdownMenuItem(value: source, child: Text(source.label)),
               ],
-              onChanged: (source) => setState(() {
-                _source = source!;
-                _search = '';
-              }),
+              onChanged: (source) {
+                setState(() {
+                  _source = source!;
+                  _search = '';
+                });
+                if (source == ColorSource.blend) _setBlend(_blend);
+              },
             ),
             Expanded(
               child: switch (_source) {
@@ -183,6 +218,7 @@ class _ColorChooserState extends State<_ColorChooser> {
                 ColorSource.madeira ||
                 ColorSource.cosmo => _threads([ThreadList.of(_source.brand!)]),
                 ColorSource.mine => _threads(_mine),
+                ColorSource.blend => _blendView(),
                 ColorSource.picture => _pictureView(),
                 ColorSource.free => FreeColor(
                   _selected.color,
@@ -190,36 +226,70 @@ class _ColorChooserState extends State<_ColorChooser> {
                 ),
               },
             ),
-            Row(
-              spacing: 8,
-              children: [
-                Tooltip(
-                  message: texts.now,
-                  child: ColorSwatchBox(widget.current.color, size: 32),
-                ),
-                const Icon(Icons.arrow_forward, size: 16),
-                ColorSwatchBox(_selected.color, size: 32),
-                Expanded(
-                  child: Text(
-                    describeColor(_selected),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(texts.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => _accept(_selected),
-                  child: Text(texts.use),
-                ),
-              ],
-            ),
+            _bottom(),
           ],
         ),
       ),
     ),
+  );
+
+  /// The colour now and the new one, and the buttons, on two lines on a
+  /// phone.
+  Widget _bottom() => LayoutBuilder(
+    builder: (context, constraints) {
+      final colors = Row(
+        spacing: 8,
+        children: [
+          Tooltip(
+            message: texts.now,
+            child: ColorSwatchBox(widget.current.color, size: 32),
+          ),
+          const Icon(Icons.arrow_forward, size: 16),
+          ColorSwatchBox(_selected.color, size: 32),
+          Expanded(
+            child: Text(
+              describeColor(_selected),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      );
+      final buttons = [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(texts.cancel),
+        ),
+        FilledButton(
+          onPressed: () => _accept(_selected),
+          child: Text(texts.use),
+        ),
+      ];
+      final needed = 200 + MediaQuery.textScalerOf(context).scale(130);
+      if (constraints.maxWidth >= needed) {
+        return Row(
+          spacing: 8,
+          children: [
+            Expanded(child: colors),
+            ...buttons,
+          ],
+        );
+      }
+      return Column(
+        children: [
+          colors,
+          SizedBox(
+            width: double.infinity,
+            child: OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              spacing: 8,
+              children: buttons,
+            ),
+          ),
+        ],
+      );
+    },
   );
 
   /// The colours most like the current one first.
@@ -229,11 +299,92 @@ class _ColorChooserState extends State<_ColorChooser> {
     return colors.toList()..sort((a, b) => distance(a) - distance(b));
   }
 
-  Widget _threads(List<ThreadList> lists) {
+  Widget _blendView() {
+    final (a, b) = _blend;
+    final chosen = _strand == 0 ? a : b;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Little is left on a phone on its side, or with large text.
+        final scaler = MediaQuery.textScalerOf(context);
+        final hasRoom = constraints.maxHeight > 140 + scaler.scale(60);
+        final hasHint = constraints.maxHeight > 140 + scaler.scale(120);
+        return Column(
+          children: [
+            if (_restriction == null && hasRoom)
+              DropdownButton<ThreadBrand>(
+                value: _blendBrand,
+                isExpanded: true,
+                items: [
+                  for (final brand in ThreadBrand.values)
+                    DropdownMenuItem(
+                      value: brand,
+                      child: Text(texts.brandThreads(brand.label)),
+                    ),
+                ],
+                onChanged: (brand) {
+                  _blendBrand = brand!;
+                  _setBlend(_firstBlend());
+                },
+              ),
+            Row(
+              spacing: 8,
+              children: [
+                for (final (i, thread) in [a, b].indexed)
+                  Expanded(child: _strandButton(i, thread)),
+              ],
+            ),
+            if (hasHint)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  texts.blendHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            Expanded(
+              child: _threads(
+                [_blendThreads],
+                hasSearch: hasRoom,
+                selected: StitchColor(chosen.color, chosen.brand),
+                onSelect: (color) => _setBlend(
+                  _strand == 0 ? (color.thread!, b) : (a, color.thread!),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _strandButton(int strand, Thread thread) => ChoiceChip(
+    showCheckmark: false,
+    tooltip: strand == 0 ? texts.firstThread : texts.secondThread,
+    avatar: ColorSwatchBox(thread.color, size: 20),
+    label: SizedBox(
+      width: double.infinity,
+      child: Text(thread.code, maxLines: 1, overflow: TextOverflow.ellipsis),
+    ),
+    selected: _strand == strand,
+    onSelected: (_) => setState(() => _strand = strand),
+  );
+
+  Widget _threads(
+    List<ThreadList> lists, {
+    bool hasSearch = true,
+    StitchColor? selected,
+    void Function(StitchColor color)? onSelect,
+  }) {
     final colors = [
       for (final thread in lists.expand((list) => list.search(_search)))
         StitchColor(thread.color, thread.brand),
     ];
+    final grid = _grid(
+      _byNumber ? colors : _byLikeness(colors),
+      selected: selected,
+      onSelect: onSelect,
+    );
+    if (!hasSearch) return grid;
     return Column(
       children: [
         Row(
@@ -249,20 +400,35 @@ class _ColorChooserState extends State<_ColorChooser> {
                 onChanged: (text) => setState(() => _search = text),
               ),
             ),
-            FilterChip(
-              label: Text(texts.byNumber),
-              selected: _byNumber,
-              onSelected: (value) => setState(() => _byNumber = value),
-            ),
+            // Large text would leave no room to search on a phone.
+            if (MediaQuery.widthOf(context) <
+                MediaQuery.textScalerOf(context).scale(300))
+              IconButton.outlined(
+                icon: const Icon(Icons.tag),
+                tooltip: texts.byNumber,
+                isSelected: _byNumber,
+                onPressed: () => setState(() => _byNumber = !_byNumber),
+              )
+            else
+              FilterChip(
+                label: Text(texts.byNumber),
+                selected: _byNumber,
+                onSelected: (value) => setState(() => _byNumber = value),
+              ),
           ],
         ),
         const SizedBox(height: 8),
-        Expanded(child: _grid(_byNumber ? colors : _byLikeness(colors))),
+        Expanded(child: grid),
       ],
     );
   }
 
-  Widget _grid(List<StitchColor> colors) {
+  Widget _grid(
+    List<StitchColor> colors, {
+    StitchColor? selected,
+    void Function(StitchColor color)? onSelect,
+  }) {
+    final chosen = selected ?? _selected, select = onSelect ?? _select;
     if (colors.isEmpty) return Center(child: Text(texts.nothingFound));
     final scheme = Theme.of(context).colorScheme;
     return GridView.builder(
@@ -273,7 +439,7 @@ class _ColorChooserState extends State<_ColorChooser> {
       itemCount: colors.length,
       itemBuilder: (context, i) {
         final color = colors[i];
-        final selected = color.color == _selected.color;
+        final selected = color.color == chosen.color;
         return Tooltip(
           message: describeColor(color),
           child: Semantics(
@@ -281,9 +447,9 @@ class _ColorChooserState extends State<_ColorChooser> {
             selected: selected,
             label: describeColor(color),
             excludeSemantics: true,
-            onTap: () => _select(color),
+            onTap: () => select(color),
             child: InkWell(
-              onTap: () => _select(color),
+              onTap: () => select(color),
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
@@ -299,7 +465,11 @@ class _ColorChooserState extends State<_ColorChooser> {
                       child: ColorSwatchBox(color.color, size: double.infinity),
                     ),
                     Text(
-                      color.thread?.code ?? hexOf(color.color),
+                      threadsOfBlend(color)
+                              ?.map((thread) => thread.code)
+                              .join('+') ??
+                          color.thread?.code ??
+                          hexOf(color.color),
                       maxLines: 1,
                       overflow: TextOverflow.clip,
                       softWrap: false,

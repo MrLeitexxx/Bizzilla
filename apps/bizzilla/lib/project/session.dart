@@ -67,12 +67,17 @@ class ProjectImage {
   }
 
   static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
-    (null, final brand?) when !v.onlyMine => texts.allBrandColors(brand),
+    (null, final brand?) when !v.onlyMine =>
+      '${texts.allBrandColors(brand)}${_describeBlends(v)}',
     (_, null) => texts.colorCount(v.colors.length),
     (_, final brand?) =>
-      '${texts.brandColorCount(v.colors.length, brand)}'
+      '${texts.brandColorCount(v.colors.length - v.blends.length, brand)}'
+          '${_describeBlends(v)}'
           '${v.onlyMine ? ', ${texts.fromMyThreads}' : ''}',
   };
+
+  static String _describeBlends(PhotoColors v) =>
+      v.blends.isEmpty ? '' : ', ${texts.blendCount(v.blends.length)}';
 
   static String _describeDetails(PhotoDetails details) => [
     if (details.outlines > 0) ', ${texts.withOutlines}',
@@ -106,6 +111,7 @@ class ProjectSession extends ChangeNotifier {
       }
       ..usesAll = storage.get<bool>('allColors') ?? false
       ..onlyMine = storage.get<bool>('onlyMyThreads') ?? false
+      ..blends = storage.get<int>('blends') ?? 0
       ..count = (storage.get<int>('colorCount') ?? choice.count).clamp(
         0,
         ColorChoice.maxCount,
@@ -546,8 +552,9 @@ class ProjectSession extends ChangeNotifier {
     unawaited(storage.set('allColors', count == null));
     unawaited(storage.set('onlyMyThreads', onlyMine));
     unawaited(storage.set('colorCount', choice.count));
-    final (colors, matched, rgba) = await runInBackground(
-      _choosing(photo, brand, mine, count, picked, matching),
+    unawaited(storage.set('blends', choice.blends));
+    final (colors, blends, matched, rgba) = await runInBackground(
+      _choosing(photo, brand, mine, count, picked, matching, choice.blends),
       onProgress: onProgress,
       canceller: canceller,
     );
@@ -558,7 +565,11 @@ class ProjectSession extends ChangeNotifier {
       matching: matching,
       picked: picked,
       colors: colors,
-      extra: PhotoColors.describe(onlyMine: onlyMine),
+      extra: PhotoColors.describe(
+        onlyMine: onlyMine,
+        threads: colors.length - blends.length,
+        blends: blends,
+      ),
     );
     _remember(version.id, matched);
     _pictures[version.id] = pictureFromRgba(photo.width, photo.height, rgba);
@@ -605,6 +616,7 @@ class ProjectSession extends ChangeNotifier {
         version.matching,
         _matched[version.id],
         version.threadBrand,
+        version.blends,
         nextGrid,
         squareRule,
       ),
@@ -631,6 +643,7 @@ class ProjectSession extends ChangeNotifier {
       version.matching,
       squareRule,
       version.threadBrand,
+      version.blends,
     ),
     canceller: canceller,
   );
@@ -960,24 +973,39 @@ Project Function(OnProgress) _import(
       return (file.encode(), file.charts);
     };
 
-(List<Rgb>, MatchedImage, Uint8List) Function(OnProgress) _choosing(
+(List<Rgb>, List<StitchColor> blends, MatchedImage, Uint8List) Function(
+  OnProgress,
+)
+_choosing(
   RgbImage photo,
   ThreadBrand? brand,
   Set<String>? mine,
   int? count,
   List<Rgb> picked,
   ColorMatching matching,
+  int blendCount,
 ) => (progress) {
   final all = brand == null ? null : ThreadList.of(brand);
   final threads = mine == null ? all : all!.only(mine);
-  final colors = count == null
+  final single = count == null
       ? threads!.colors
       : chooseColors(photo, count, picked: picked, threads: threads);
+  progress(0.2);
+  final blends = threads == null
+      ? const <StitchColor>[]
+      : chooseBlends(
+          photo,
+          single,
+          blendCount,
+          threads: threads,
+          matching: matching,
+        );
+  final colors = [...single, for (final blend in blends) blend.color];
   progress(0.4);
   final (matched, rgba) = _matching(photo, colors, matching)(
     (p) => progress(0.4 + p * 0.6),
   );
-  return (colors, matched, rgba);
+  return (colors, blends, matched, rgba);
 };
 
 (MatchedImage, Uint8List) Function(OnProgress) _matching(
@@ -1000,6 +1028,7 @@ Project Function(OnProgress) _import(
   ColorMatching matching,
   MatchedImage? known,
   ThreadBrand? brand,
+  Map<Rgb, StitchColor> blends,
   SquareGrid grid,
   SquareRule rule,
 ) => (progress) {
@@ -1017,6 +1046,7 @@ Project Function(OnProgress) _import(
     grid,
     method: _methodOf(rule),
     brand: brand,
+    blends: blends,
     onProgress: (p) => progress(0.5 + p / 2),
   );
   return (pattern, matched);
@@ -1036,6 +1066,7 @@ StitchPattern Function(OnProgress) _detailing(
   ColorMatching matching,
   SquareRule rule,
   ThreadBrand? brand,
+  Map<Rgb, StitchColor> blends,
 ) =>
     (_) => addPhotoDetails(
       plain,
@@ -1046,4 +1077,5 @@ StitchPattern Function(OnProgress) _detailing(
       matching: matching,
       method: _methodOf(rule),
       brand: brand,
+      blends: blends,
     );

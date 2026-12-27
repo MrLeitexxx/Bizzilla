@@ -54,6 +54,7 @@ StitchPattern addPhotoDetails(
   ColorMatching matching = ColorMatching.classic,
   SquareMethod method = SquareMethod.median,
   ThreadBrand? brand,
+  Map<Rgb, StitchColor> blends = const {},
   OnProgress? onProgress,
 }) {
   if (grid.columns != plain.width || grid.rows != plain.height) {
@@ -84,7 +85,7 @@ StitchPattern addPhotoDetails(
     for (final (i, color) in palette.indexed) color.color: i + 1,
   };
   int numberOf(Rgb color) => numbers.putIfAbsent(color, () {
-    palette.add(StitchColor(color, brand));
+    palette.add(blends[color] ?? StitchColor(color, brand));
     return palette.length;
   });
 

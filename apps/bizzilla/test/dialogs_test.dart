@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:bizzilla/screens/canvas_dialog.dart';
 import 'package:bizzilla/screens/canvas_size_dialog.dart';
+import 'package:bizzilla/screens/color_chooser.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
 import 'package:bizzilla/screens/font_chooser.dart';
 import 'package:bizzilla/screens/motif_dialog.dart';
@@ -24,6 +27,7 @@ void main() {
       final session = (await tester.runAsync(finishedSession))!;
       session.storage.myThreads.addAll(ThreadBrand.dmc);
       session.tools.start();
+      unawaited(session.storage.set('colorSource', ColorSource.blend.name));
       for (final (language, scale) in [('en', 1.0), ('en', 2.0), ('it', 2.0)]) {
         for (final show in <void Function(BuildContext)>[
           (context) => showSizeCalculator(context, session),
@@ -47,6 +51,12 @@ void main() {
             const StitchColor(Rgb(0, 0, 0)),
           ),
           (context) => chooseFont(context, session.storage.fonts),
+          (context) => chooseColor(
+            context,
+            session,
+            current: session.tools.color,
+            title: 'Colour',
+          ),
           (context) => showMotifs(context, session),
           (context) => chooseMotifPlace(
             context,

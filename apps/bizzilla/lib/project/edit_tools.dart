@@ -258,6 +258,8 @@ class EditTools extends ChangeNotifier {
         (!onlyMine || threads.withColor(color.color) != null)) {
       return color;
     }
+    // A blend of threads that are all allowed.
+    if (threadsOfBlend(color)?.every(threads.has) ?? false) return color;
     return StitchColor(threads.closestTo(color.color).color, threads.brand);
   }
 

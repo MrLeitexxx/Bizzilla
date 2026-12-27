@@ -121,7 +121,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
               children: [
                 SizedBox(
                   width: isLowScreen(context) ? 300 : 340,
-                  child: SingleChildScrollView(child: _options(context)),
+                  child: _panel(context),
                 ),
                 Expanded(child: photo),
               ],
@@ -129,16 +129,37 @@ class _ColorsScreenState extends State<ColorsScreen> {
           : Column(
               children: [
                 Expanded(flex: 4, child: photo),
-                Expanded(
-                  flex: 5,
-                  child: SingleChildScrollView(child: _options(context)),
-                ),
+                Expanded(flex: 5, child: _panel(context)),
               ],
             ),
     );
   }
 
-  Widget _options(BuildContext context) {
+  /// The button to go on always shows, unless that leaves little room for the
+  /// options.
+  Widget _panel(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final next = FilledButton(onPressed: _next, child: Text(texts.create));
+      final hasRoom = constraints.maxHeight >= 300;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: _options(context, hasRoom ? null : next),
+            ),
+          ),
+          if (hasRoom)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: next,
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _options(BuildContext context, Widget? next) {
     final brand = _choice.brand;
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -213,6 +234,7 @@ class _ColorsScreenState extends State<ColorsScreen> {
               ),
               onChanged: _setCount,
             ),
+          if (brand != null) _blends(context),
           SegmentedButton<ColorMatching>(
             segments: [
               ButtonSegment(
@@ -235,11 +257,27 @@ class _ColorsScreenState extends State<ColorsScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           if (!_choice.usesAll) _picked(context),
-          FilledButton(onPressed: _next, child: Text(texts.create)),
+          ?next,
         ],
       ),
     );
   }
+
+  Widget _blends(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(texts.blendsUpTo(_choice.blends)),
+      Slider(
+        value: _choice.blends.toDouble(),
+        max: ColorChoice.maxBlends.toDouble(),
+        divisions: ColorChoice.maxBlends,
+        label: '${_choice.blends}',
+        semanticFormatterCallback: (value) => texts.blendsUpTo(value.round()),
+        onChanged: (value) => setState(() => _choice.blends = value.round()),
+      ),
+      Text(texts.blendsHint, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
 
   Widget _picked(BuildContext context) {
     final picked = _choice.picked;

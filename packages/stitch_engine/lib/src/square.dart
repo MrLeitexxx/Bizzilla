@@ -24,13 +24,15 @@ const maxSquareSize = 50;
 /// Turns each square of [grid] into one stitch.
 ///
 /// [photo] is the original and [matched] the same picture in fewer colours.
-/// [brand] says which threads the colours of [matched] belong to, if any.
+/// [brand] says which threads the colours of [matched] belong to, if any, and
+/// [blends] which of them are blends instead.
 StitchPattern squareImage(
   RgbImage photo,
   MatchedImage matched,
   SquareGrid grid, {
   SquareMethod method = SquareMethod.median,
   ThreadBrand? brand,
+  Map<Rgb, StitchColor> blends = const {},
   OnProgress? onProgress,
 }) {
   if (photo.width != matched.width || photo.height != matched.height) {
@@ -57,7 +59,8 @@ StitchPattern squareImage(
         SquareMethod.mostCommon => squarer.mostCommon(square),
       };
       if (paletteIndex[chosen] == 0) {
-        palette.add(StitchColor(matched.colors[chosen], brand));
+        final color = matched.colors[chosen];
+        palette.add(blends[color] ?? StitchColor(color, brand));
         paletteIndex[chosen] = palette.length;
       }
       cells[cell] = paletteIndex[chosen];

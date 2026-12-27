@@ -10,8 +10,9 @@ class ChartThreadInUse {
     this.color,
     this.number,
     this.name,
-    this.use,
-  );
+    this.use, [
+    this.threadCount = 1,
+  ]);
 
   /// How the squares of the chart refer to this colour.
   final int cell;
@@ -22,6 +23,9 @@ class ChartThreadInUse {
   final String name;
 
   final ColorUse use;
+
+  /// More than one for a blend, which takes less of each.
+  final int threadCount;
 
   /// The number of stitches, part stitches included.
   int get count => use.stitches;
@@ -73,6 +77,7 @@ ChartThreadInUse _describe(int cell, ChartColor color, ColorUse use) {
         .where((n) => n.isNotEmpty)
         .join(' + '),
     use,
+    color.threads.length,
   );
 }
 

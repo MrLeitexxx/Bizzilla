@@ -1187,7 +1187,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Only my threads: use just the threads you already have. Press the button beside it to mark them, or choose My threads in the menu of the start screen. The list stays on this device, and you can save it as a file to move it to another one.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
+      'A photo has thousands of colours. Here you choose the few that you’ll stitch with.\n\n• Crop and adjust photo: turn, straighten or crop the photo, or change its brightness and colours. A photo that shows mostly what you want to stitch gives the best pattern. It’s best to do this first, because later it starts a new project.\n• Number of colours: Bizzilla picks the threads that suit the photo best. More colours give more detail, but more work.\n• Colours to use: DMC, Anchor, Madeira or Cosmo threads, or any colours at all.\n• Only my threads: use just the threads you already have. Press the button beside it to mark them, or choose My threads in the menu of the start screen. The list stays on this device, and you can save it as a file to move it to another one.\n• Use all colours: every part of the photo gets the nearest thread, however many that takes.\n• Blended threads: with one strand each of two threads in the needle, you get a shade in between. Choose how many blends to use at most. They’re made of threads that the pattern has anyway.\n• Picked colours: small but important colours, such as eyes, can get lost. Tap them in the photo to make sure they’re used.\n• Classic matches colours like Cstitch. Natural matches them more like the eye does. Try both, and see which suits your photo.\n\nPress Create when you’re ready.';
 
   @override
   String get helpCompareText =>
@@ -1195,7 +1195,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and insert: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. What you move, paste or insert only becomes part of the pattern when you press Place.\n• Text, under Insert: writes words in letters of cross stitch. For small text there are letters of backstitch, with French knots for the dots. Or take the letters from a font on this device, in any height. Thin fonts look better with thicker lines, and most fonts need capitals of at least 12 stitches.\n• Motifs and borders, under Insert: small pictures to put in your pattern, once or as a border around it. To make one of your own, select it and choose Save the selection. Your motifs are there in every project. They stay on this device, so save the ones you want to keep as a file too. You can also open OXS files with small patterns from elsewhere.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
+      'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and insert: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. What you move, paste or insert only becomes part of the pattern when you press Place.\n• Text, under Insert: writes words in letters of cross stitch. For small text there are letters of backstitch, with French knots for the dots. Or take the letters from a font on this device, in any height. Thin fonts look better with thicker lines, and most fonts need capitals of at least 12 stitches.\n• Motifs and borders, under Insert: small pictures to put in your pattern, once or as a border around it. To make one of your own, select it and choose Save the selection. Your motifs are there in every project. They stay on this device, so save the ones you want to keep as a file too. You can also open OXS files with small patterns from elsewhere.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. One of the choices there is a blend of two threads. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.';
 
   @override
   String get helpPatternText =>
@@ -2189,4 +2189,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get larger => 'Larger letters';
+
+  @override
+  String blendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count blends',
+      one: '1 blend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String blendsUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count blends of two threads',
+      one: 'Up to 1 blend of two threads',
+      zero: 'No blended threads',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blendsHint =>
+      'One strand each of two of the chosen threads, for shades in between. More work to stitch, but no extra threads to buy.';
+
+  @override
+  String get fromBlend => 'A blend of two threads';
+
+  @override
+  String get blendHint =>
+      'One strand of each. Similar threads look best together.';
+
+  @override
+  String get firstThread => 'First thread';
+
+  @override
+  String get secondThread => 'Second thread';
+
+  @override
+  String skeinsOfEach(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count skeins of each',
+      one: 'about 1 skein of each',
+    );
+    return '$_temp0';
+  }
 }

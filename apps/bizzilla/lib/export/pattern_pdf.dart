@@ -347,7 +347,13 @@ class _PdfWriter {
   void threadPages() {
     const left = PdfLayout.margin;
     final right = _width - PdfLayout.margin;
-    const symbolSize = 10.0;
+    const symbolSize = 10.0, numberLeft = left + 80;
+    // The numbers of a blend need more room than those of one thread.
+    final widest = _threads.fold(
+      0.0,
+      (widest, thread) => max(widest, _widthOf(thread.number, 9)),
+    );
+    final nameLeft = left + (widest + 85).clamp(180.0, 280.0);
     for (var page = 0; page < layout.threadPages; page++) {
       _newPage();
       _write(
@@ -358,8 +364,8 @@ class _PdfWriter {
       );
       const heading = PdfLayout.margin + PdfLayout.threadTop - 6;
       _write('Symbol', left, heading, size: 9);
-      _write('Number', left + 80, heading, size: 9);
-      _write('Name', left + 180, heading, size: 9);
+      _write('Number', numberLeft, heading, size: 9);
+      _write('Name', nameLeft, heading, size: 9);
       _write('Count', right, heading, size: 9, align: 1);
       _line(left, heading + 4, right, heading + 4, 0.8, _black);
       final first = page * layout.threadsPerPage;
@@ -384,13 +390,19 @@ class _PdfWriter {
           ..setLineWidth(0.4)
           ..drawRect(left + 40, _up(foot + 1), 26, 9.5)
           ..fillAndStrokePath();
-        _write(thread.number, left + 80, foot, size: 9, maxWidth: 95);
         _write(
-          thread.name,
-          left + 180,
+          thread.number,
+          numberLeft,
           foot,
           size: 9,
-          maxWidth: right - left - 240,
+          maxWidth: nameLeft - numberLeft - 5,
+        );
+        _write(
+          thread.name,
+          nameLeft,
+          foot,
+          size: 9,
+          maxWidth: right - nameLeft - 60,
         );
         _write('${thread.count}', right, foot, size: 9, align: 1);
       }

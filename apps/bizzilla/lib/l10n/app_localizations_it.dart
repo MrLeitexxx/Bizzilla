@@ -1194,7 +1194,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpColorsText =>
-      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro.\n• Colori da usare: fili DMC, Anchor, Madeira o Cosmo, oppure colori qualsiasi.\n• Solo i miei fili: usa soltanto i fili che hai già. Premi il pulsante accanto per segnarli, oppure scegli I miei fili nel menu della schermata iniziale. La lista resta su questo dispositivo, e puoi salvarla in un file per portarla su un altro.\n• Usa tutti i colori: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
+      'Una foto ha migliaia di colori. Qui scegli i pochi con cui ricamerai.\n\n• Ritaglia e regola la foto: ruota, raddrizza o ritaglia la foto, oppure cambia la luminosità e i colori. Una foto che mostra soprattutto ciò che vuoi ricamare dà lo schema migliore. Conviene farlo all’inizio, perché più tardi si crea un nuovo progetto.\n• Numero di colori: Bizzilla sceglie i fili più adatti alla foto. Più colori danno più dettaglio, ma anche più lavoro.\n• Colori da usare: fili DMC, Anchor, Madeira o Cosmo, oppure colori qualsiasi.\n• Solo i miei fili: usa soltanto i fili che hai già. Premi il pulsante accanto per segnarli, oppure scegli I miei fili nel menu della schermata iniziale. La lista resta su questo dispositivo, e puoi salvarla in un file per portarla su un altro.\n• Usa tutti i colori: ogni parte della foto riceve il filo più vicino, per quanti ne servano.\n• Fili misti: con un capo di ciascuno di due fili nell’ago ottieni una sfumatura intermedia. Scegli quanti misti usare al massimo. Sono fatti con fili che lo schema ha comunque.\n• Colori scelti da te: colori piccoli ma importanti, come gli occhi, possono perdersi. Toccali nella foto per essere sicuro che vengano usati.\n• Classica abbina i colori come Cstitch. Naturale li abbina più come fa l’occhio. Prova entrambe, e guarda quale è più adatta alla tua foto.\n\nQuando sei pronto, premi Crea.';
 
   @override
   String get helpCompareText =>
@@ -1202,7 +1202,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e inserisci: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Ciò che sposti, incolli o inserisci entra nello schema solo quando premi Posiziona.\n• Testo, sotto Inserisci: scrive parole con lettere a punto croce. Per i testi piccoli ci sono lettere a punto scritto, con punti nodini per i puntini. Oppure prendi le lettere da un carattere di questo dispositivo, di ogni altezza. I caratteri sottili vengono meglio con linee più spesse, e quasi tutti hanno bisogno di maiuscole alte almeno 12 punti.\n• Motivi e bordi, sotto Inserisci: piccoli disegni da mettere nello schema, una volta sola o come bordo tutto intorno. Per crearne uno tuo, selezionalo e scegli Salva la selezione. I tuoi motivi sono a disposizione in ogni progetto. Restano su questo dispositivo, quindi salva anche come file quelli che vuoi conservare. Puoi anche aprire file OXS con piccoli schemi presi altrove.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Simmetria: con Disegna e Riempi, il pulsante con due triangoli fa apparire tutto anche allo specchio: a sinistra e a destra, sopra e sotto, o in entrambe le direzioni. Una linea tratteggiata mostra il centro. Con Sposta il centro puoi metterlo su una linea, o sui quadretti stessi.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Punto nodini e perline: con Disegna, gli ultimi due tipi di punto. Tocca il centro, il bordo o l’angolo di un quadretto, oppure trascina fino al punto giusto e lascia. Vanno sopra i punti, e restano se cambi quello che c’è sotto. Una perlina ha il colore che hai scelto: cerca una perlina che gli somigli.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e inserisci: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Ciò che sposti, incolli o inserisci entra nello schema solo quando premi Posiziona.\n• Testo, sotto Inserisci: scrive parole con lettere a punto croce. Per i testi piccoli ci sono lettere a punto scritto, con punti nodini per i puntini. Oppure prendi le lettere da un carattere di questo dispositivo, di ogni altezza. I caratteri sottili vengono meglio con linee più spesse, e quasi tutti hanno bisogno di maiuscole alte almeno 12 punti.\n• Motivi e bordi, sotto Inserisci: piccoli disegni da mettere nello schema, una volta sola o come bordo tutto intorno. Per crearne uno tuo, selezionalo e scegli Salva la selezione. I tuoi motivi sono a disposizione in ogni progetto. Restano su questo dispositivo, quindi salva anche come file quelli che vuoi conservare. Puoi anche aprire file OXS con piccoli schemi presi altrove.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Una delle scelte è un misto di due fili. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nDimensioni della tela, nello stesso menu, aggiunge righe e colonne su qualsiasi lato, per un bordo o una scritta, oppure le toglie. Taglia la tela vuota elimina i margini senza punti. Prima di confermare vedi che cosa andrebbe perso.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
@@ -2197,4 +2197,55 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get larger => 'Lettere più grandi';
+
+  @override
+  String blendCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count colori misti',
+      one: '1 colore misto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String blendsUpTo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Al massimo $count misti di due fili',
+      one: 'Al massimo 1 misto di due fili',
+      zero: 'Nessun filo misto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get blendsHint =>
+      'Un capo di ciascuno di due dei fili scelti, per le sfumature intermedie. Più lavoro da ricamare, ma nessun filo in più da comprare.';
+
+  @override
+  String get fromBlend => 'Un misto di due fili';
+
+  @override
+  String get blendHint =>
+      'Un capo di ciascuno. I fili simili stanno meglio insieme.';
+
+  @override
+  String get firstThread => 'Primo filo';
+
+  @override
+  String get secondThread => 'Secondo filo';
+
+  @override
+  String skeinsOfEach(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'circa $count matassine di ciascuno',
+      one: 'circa 1 matassina di ciascuno',
+    );
+    return '$_temp0';
+  }
 }

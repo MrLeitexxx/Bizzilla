@@ -154,6 +154,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `picked` | Colours the user chose |
 | `onlyMyThreads` | Since 1.5, and missing if false. True if only threads were used that the user had then. Only for information |
 | `colors` | All colours the photo was matched with. If two are equally near, the first wins, so the order matters |
+| `blends` | Since 1.5, and missing if there are none. Which of `colors` are blends of two threads: from the position in that list, counted from 0 and written as text, to the numbers of both threads, such as `{"12": ["310", "3799"]}`. Both are of `brand`, with one strand each |
 | `hidden` | True if the user removed this version, but others depend on it |
 | `squareVersions` | The square versions made from this colour version |
 | `squareSize` | Width of one stitch, in pixels of the photo. Rounded down if `exact` |

@@ -276,11 +276,44 @@ class PhotoColors {
   bool get onlyMine => extra[_onlyMine] == true;
 
   /// Older versions don't know this field, and keep it.
-  static const _onlyMine = 'onlyMyThreads';
+  static const _onlyMine = 'onlyMyThreads', _blends = 'blends';
 
-  /// For [extra].
-  static Map<String, Object?> describe({required bool onlyMine}) => {
+  /// The [colors] that are blends of two threads of [brand].
+  late final Map<Rgb, StitchColor> blends = {
+    if ((extra[_blends], threadBrand) case (
+      final Map<String, Object?> saved,
+      final brand?,
+    ))
+      for (final MapEntry(key: place, value: codes) in saved.entries)
+        if ((int.tryParse(place), codes)
+            case (final at?, [final String a, final String b])
+            when at >= 0 && at < colors.length)
+          if ((
+                ThreadList.of(brand).withCode(a),
+                ThreadList.of(brand).withCode(b),
+              )
+              case (final a?, final b?))
+            colors[at]: StitchColor(
+              colors[at],
+              null,
+              blendOf(a, b).otherThreads,
+            ),
+  };
+
+  /// For [extra]. The [blends] come after the first [threads] colours.
+  static Map<String, Object?> describe({
+    required bool onlyMine,
+    int threads = 0,
+    List<StitchColor> blends = const [],
+  }) => {
     if (onlyMine) _onlyMine: true,
+    if (blends.isNotEmpty)
+      _blends: {
+        for (final (i, blend) in blends.indexed)
+          '${threads + i}': [
+            for (final thread in blend.otherThreads) thread.code,
+          ],
+      },
   };
 }
 

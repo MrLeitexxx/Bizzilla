@@ -24,7 +24,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 24 | ☑ Saved motifs and borders | Medium | 1.5 |
 | 25 | ☑ More lettering | Medium | 1.5 |
 | 26 | ☑ French knots and beads | Medium to large | 1.4 |
-| 27 | ☐ Blended threads | Large | |
+| 27 | ☑ Blended threads | Large | 1.5 |
 
 **For every phase**
 
@@ -244,13 +244,16 @@ A bead has a colour of the pattern, not a bead number. Lists of beads would need
 
 ## Phase 27: blended threads
 
+☑ Done on 27 December 2026.
+
 Stitch with one strand each of two colours, for shades that no single thread has.
 
-- The project format already allows several threads for a colour.
-- First by hand, as a colour to choose. Then as an option when choosing colours for a photo, with a limit on how many, because blends are more work to stitch.
-- Skeins, the thread list, the PDF and OXS count both threads.
-- To test: how Pattern Keeper reads a blend in the PDF.
-- After phase 23, so that blends can also use only your own threads.
+- By hand, as a colour to choose while editing: any two threads of a brand.
+- For a photo, up to 30 blends of the threads chosen for it, so there is nothing more to buy. None unless the user asks, because blends are more work to stitch.
+- Follows "use only my threads", if that is on.
+- Skeins, the shopping list, the PDF and OXS count both threads. OXS has no field for a second thread that every program reads, so both numbers are in one line.
+- Older versions open patterns with blends, and keep them.
+- Still to test: how Pattern Keeper reads a blend in the PDF.
 
 ## Not planned yet
 

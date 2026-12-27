@@ -22,15 +22,11 @@ import 'threads.dart';
   final pattern = editor.pattern;
   final savedColors = {
     for (final color in saved?.palette.reversed ?? const <ChartColor>[])
-      color.color: color,
+      toStitchColor(color): color,
   };
   final colors = [
     for (final color in pattern.palette)
-      if (savedColors[color.color.value] case final saved?
-          when toStitchColor(saved) == color)
-        saved
-      else
-        _toChartColor(color),
+      savedColors[color] ?? _toChartColor(color),
   ];
 
   // The chart lists only colours in use, so number those again.

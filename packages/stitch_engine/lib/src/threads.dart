@@ -106,6 +106,9 @@ class ThreadList {
 
   Thread? withCode(String code) => _byCode[code];
 
+  bool has(Thread thread) =>
+      thread.brand == brand && withCode(thread.code) != null;
+
   /// Those whose number starts with [text], or whose name has it.
   Iterable<Thread> search(String text) {
     final wanted = text.trim().toLowerCase();

@@ -23,6 +23,15 @@ class ColorChoice {
   bool _onlyMine = false;
 
   int count = 80;
+
+  /// How many blends of two threads to add at most. They only use threads that
+  /// were chosen anyway.
+  int get blends => brand == null ? 0 : _blends;
+  set blends(int value) => _blends = value.clamp(0, maxBlends);
+  int _blends = 0;
+
+  static const maxBlends = 30;
+
   ColorMatching matching = ColorMatching.classic;
 
   ThreadList? get threads => switch (brand) {

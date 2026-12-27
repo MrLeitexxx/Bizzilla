@@ -648,7 +648,11 @@ class _PatternScreenState extends State<PatternScreen> {
                       // Beads aren't made of thread.
                       if (threadFor(thread.use) case final needed
                           when needed > 0)
-                        texts.skeinCount(skeinsFor(needed, perInch)),
+                        if (skeinsFor(needed / thread.threadCount, perInch)
+                            case final skeins)
+                          thread.threadCount > 1
+                              ? texts.skeinsOfEach(skeins)
+                              : texts.skeinCount(skeins),
                     ].join(', '),
                     maxLines: max(2, _rowLines),
                     overflow: TextOverflow.ellipsis,

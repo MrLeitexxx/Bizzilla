@@ -21,8 +21,8 @@ class StitchColor {
   final Rgb color;
   final ThreadBrand? brand;
 
-  /// Threads that this app has no list of, from a file by another program.
-  /// Empty for any other colour.
+  /// The threads of a blend, or one that this app has no list of, from a file
+  /// by another program. Empty for any other colour.
   final List<ChartThread> otherThreads;
 
   /// Such as `Madeira 2400 Black`. Empty if there are none.

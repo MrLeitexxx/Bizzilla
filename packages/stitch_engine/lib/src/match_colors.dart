@@ -139,7 +139,7 @@ class NaturalNearestColor {
     if (colors.isEmpty || colors.length >= 0xffff) {
       throw ArgumentError('Cannot match with ${colors.length} colours');
     }
-    final labs = [for (final color in colors) _toLab(color)];
+    final labs = [for (final color in colors) toLab(color)];
     _index = List.generate(colors.length, (i) => i)
       ..sort((x, y) => labs[x].$1.compareTo(labs[y].$1));
     _lab = Float64List.fromList([
@@ -152,7 +152,7 @@ class NaturalNearestColor {
   late final Float64List _lab;
 
   int indexOf(Rgb color) {
-    final (l, a, b) = _toLab(color);
+    final (l, a, b) = toLab(color);
     var low = 0, high = _index.length;
     while (low < high) {
       final middle = (low + high) >> 1;
@@ -180,23 +180,29 @@ class NaturalNearestColor {
     }
     return best;
   }
+}
 
-  /// The brightness of each value from 0 to 255.
-  static final _linear = Float64List.fromList([
-    for (var i = 0; i < 256; i++)
-      i <= 10 ? i / 255 / 12.92 : pow((i / 255 + 0.055) / 1.055, 2.4) as double,
-  ]);
+/// How much light each value from 0 to 255 stands for, from 0 to 1.
+double brightnessOf(int value) => _linear[value];
 
-  static (double, double, double) _toLab(Rgb color) {
-    final r = _linear[color.r], g = _linear[color.g], b = _linear[color.b];
-    double root(double x) => pow(x, 1 / 3) as double;
-    final l = root(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-    final m = root(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-    final s = root(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-    return (
-      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
-    );
-  }
+final _linear = Float64List.fromList([
+  for (var i = 0; i < 256; i++)
+    i <= 10 ? i / 255 / 12.92 : pow((i / 255 + 0.055) / 1.055, 2.4) as double,
+]);
+
+/// Lightness, green to red, and blue to yellow.
+typedef LabColor = (double, double, double);
+
+/// [color] in OKLab, where distances are as large as they look.
+LabColor toLab(Rgb color) {
+  final r = _linear[color.r], g = _linear[color.g], b = _linear[color.b];
+  double root(double x) => pow(x, 1 / 3) as double;
+  final l = root(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  final m = root(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  final s = root(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return (
+    0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+  );
 }

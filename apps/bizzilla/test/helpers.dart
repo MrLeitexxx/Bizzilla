@@ -124,13 +124,14 @@ Future<void> showScreen(
 /// Lets background work go on until [done].
 Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
   final watch = Stopwatch()..start();
-  // A busy disk can take many seconds to write one small file.
-  for (var i = 0; watch.elapsed < const Duration(seconds: 30); i++) {
+  // A busy disk can take 15 seconds to write one small file.
+  var tries = 0;
+  for (; watch.elapsed < const Duration(seconds: 60); tries++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 25)),
     );
     await tester.pump(const Duration(milliseconds: 100));
-    if (i > 3 && done()) {
+    if (tries > 3 && done()) {
       await tester.pump(const Duration(seconds: 1));
       return;
     }
@@ -139,7 +140,9 @@ Future<void> waitUntil(WidgetTester tester, bool Function() done) async {
     for (final element in find.byType(Text).evaluate())
       (element.widget as Text).data,
   ];
-  fail('Waited ${watch.elapsed} for too long. On screen: $shown');
+  fail(
+    'Waited ${watch.elapsed}, $tries times, for too long. On screen: $shown',
+  );
 }
 
 /// Deletes the automatic copy of [session], and waits until nothing is being

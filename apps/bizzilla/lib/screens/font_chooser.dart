@@ -30,6 +30,9 @@ class _FontChooser extends StatefulWidget {
 
 class _FontChooserState extends State<_FontChooser> {
   late LoadedFont? _chosen = widget.current;
+
+  /// The one that the user tapped, until it's ready to use.
+  DeviceFont? _loading;
   String _search = '';
 
   @override
@@ -39,12 +42,18 @@ class _FontChooserState extends State<_FontChooser> {
   }
 
   Future<void> _choose(DeviceFont font) async {
+    setState(() => _loading = font);
     final loaded = await guard(
       context,
       texts.notAFont,
       () => DeviceFonts.open(font),
     );
-    if (loaded != null && mounted) setState(() => _chosen = loaded);
+    // The user may have tapped another one since.
+    if (!mounted || _loading != font) return;
+    setState(() {
+      _loading = null;
+      _chosen = loaded ?? _chosen;
+    });
   }
 
   Future<void> _add() async {
@@ -86,7 +95,7 @@ class _FontChooserState extends State<_FontChooser> {
             child: Text(texts.cancel),
           ),
           FilledButton(
-            onPressed: chosen == null
+            onPressed: chosen == null || _loading != null
                 ? null
                 : () => Navigator.pop(context, chosen),
             child: Text(texts.use),
@@ -135,7 +144,7 @@ class _FontChooserState extends State<_FontChooser> {
   );
 
   Widget _row(DeviceFont font) => ListTile(
-    selected: font == _chosen?.font,
+    selected: font == (_loading ?? _chosen?.font),
     contentPadding: const EdgeInsetsDirectional.only(start: 12),
     title: Text(font.name),
     trailing: widget.fonts.isOwn(font)

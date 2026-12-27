@@ -253,7 +253,7 @@ Stitch with one strand each of two colours, for shades that no single thread has
 - Follows "use only my threads", if that is on.
 - Skeins, the shopping list, the PDF and OXS count both threads. OXS has no field for a second thread that every program reads, so both numbers are in one line.
 - Older versions open patterns with blends, and keep them.
-- Still to test: how Pattern Keeper reads a blend in the PDF.
+- Pattern Keeper can't read both numbers of a blend from a PDF. It asks for them, because the PDF writes blends in a way that it doesn't take for a single thread. Tested in the app itself.
 
 ## Not planned yet
 

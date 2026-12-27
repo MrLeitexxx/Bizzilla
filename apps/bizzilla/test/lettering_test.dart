@@ -164,8 +164,13 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'dejavu sans');
     await waitUntil(tester, () => true);
     await tester.tap(find.text('DejaVu Sans').last);
-    await waitUntil(tester, () => true);
-    await tester.tap(find.text('Use').last);
+    await tester.pump();
+    // Not before the font is ready, or the old one would be used.
+    final use = find.widgetWithText(FilledButton, 'Use').last;
+    bool isReady() => tester.widget<FilledButton>(use).enabled;
+    expect(isReady(), isFalse);
+    await waitUntil(tester, isReady);
+    await tester.tap(use);
     await waitUntil(
       tester,
       () => find.text('DejaVu Sans').evaluate().isNotEmpty,

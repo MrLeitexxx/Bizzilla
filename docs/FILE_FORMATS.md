@@ -80,6 +80,9 @@ Pattern Keeper says it can't give strict rules for PDFs. This list combines its 
 | Each thread on one line of the list | Stitch Maker |
 | No more than 999 stitches per side | Stitch Maker |
 | Full stitches only; backstitch and part stitches aren't supported | Pattern Keeper |
+| The symbol font must state how tall its letters are (`CapHeight`). If not, only the lower half of each symbol shows in the thread list | Tested, 27 December 2026 |
+| A blend is written `Blend DMC 310 + 3799`. Pattern Keeper then asks for both numbers. If the text starts with `DMC 310`, it silently shows only that thread. 16 ways to write or lay out a blend were tried, and none filled in both | Tested, 27 December 2026 |
+| Part stitches count as stitches of their colour, and show as small symbols. French knots and beads show as black dots, and aren't counted | Tested, 27 December 2026 |
 
 **Cstitch's own PDFs don't meet this.** It draws every symbol as a small picture, so an app can't read them as text. Its list also uses the headings Count, Code and Name. So we don't copy its PDF exactly. We make **one PDF that suits both paper and apps**:
 

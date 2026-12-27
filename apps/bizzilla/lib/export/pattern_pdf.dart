@@ -5,6 +5,8 @@ import 'package:bizzilla_format/bizzilla_format.dart';
 import 'package:flutter/widgets.dart' show Matrix4;
 import 'package:image/image.dart' as image;
 import 'package:pdf/pdf.dart';
+// ignore: implementation_imports
+import 'package:pdf/src/pdf/obj/font_descriptor.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
@@ -62,6 +64,8 @@ class _PdfWriter {
       ) {
     _text = PdfTtfFont(_document, fonts.text);
     _symbolFont = PdfTtfFont(_document, fonts.symbols);
+    _symbolFont.descriptor.inUse = false;
+    _symbolFont.descriptor = _TallDescriptor(_symbolFont);
     PdfInfo(
       _document,
       title: options.title,
@@ -351,7 +355,7 @@ class _PdfWriter {
     // The numbers of a blend need more room than those of one thread.
     final widest = _threads.fold(
       0.0,
-      (widest, thread) => max(widest, _widthOf(thread.number, 9)),
+      (widest, thread) => max(widest, _widthOf(numberInPdf(thread), 9)),
     );
     final nameLeft = left + (widest + 85).clamp(180.0, 280.0);
     for (var page = 0; page < layout.threadPages; page++) {
@@ -391,7 +395,7 @@ class _PdfWriter {
           ..drawRect(left + 40, _up(foot + 1), 26, 9.5)
           ..fillAndStrokePath();
         _write(
-          thread.number,
+          numberInPdf(thread),
           numberLeft,
           foot,
           size: 9,
@@ -957,4 +961,25 @@ Uint8List _jpeg(RgbImage photo) {
     );
   }
   return image.encodeJpg(picture, quality: 88);
+}
+
+/// Pattern Keeper reads only the first number of a blend, which would hide the
+/// other thread. Written like this, it asks for both instead.
+String numberInPdf(ChartThreadInUse thread) {
+  if (thread.threadCount < 2) return thread.number;
+  final [first, ...others] = thread.number.split(' + ');
+  final brand = first.substring(0, first.lastIndexOf(' ') + 1);
+  return 'Blend ${[first, for (final other in others) other.startsWith(brand) ? other.substring(brand.length) : other].join(' + ')}';
+}
+
+/// Says that symbols are as tall as the font. The package always writes 0.01,
+/// so Pattern Keeper showed only the lower half of each in its thread list.
+class _TallDescriptor extends PdfFontDescriptor {
+  _TallDescriptor(PdfTtfFont font) : super(font, font.file);
+
+  @override
+  void prepare() {
+    super.prepare();
+    params['/CapHeight'] = params['/Ascent']!;
+  }
 }

@@ -209,4 +209,39 @@ void main() {
       );
     }
   });
+
+  // Pattern Keeper was tried with these on 27 December 2026.
+  test('Pattern Keeper shows whole symbols, and asks for blends', () async {
+    ChartThread thread(String code, [String brand = 'DMC']) =>
+        ChartThread(brand: brand, code: code, strands: 1);
+    final chart = makePattern(
+      Chart(
+        id: 'c',
+        width: 3,
+        height: 1,
+        palette: [
+          ChartColor(color: 0, threads: [thread('310')]),
+          ChartColor(color: 1, threads: [thread('310'), thread('3799')]),
+          ChartColor(
+            color: 2,
+            threads: [thread('310'), thread('403', 'Anchor')],
+          ),
+        ],
+        cells: Uint16List.fromList([1, 2, 3]),
+      ),
+    );
+    expect(threadsInUse(chart).map(numberInPdf), [
+      'DMC 310',
+      'Blend DMC 310 + 3799',
+      'Blend DMC 310 + Anchor 403',
+    ]);
+    final pdf = await makePdf(chart, const PdfOptions(), (
+      text: _font('DejaVuSans.ttf'),
+      symbols: _font('BizzillaSymbols.ttf'),
+    ), finishedSize: '1 × 1 cm');
+    expect(
+      latin1.decode(pdf),
+      matches(RegExp(r'/FontName/BizzillaSymbols[^>]*/CapHeight 1000\b')),
+    );
+  });
 }

@@ -1,7 +1,6 @@
 import 'package:bizzilla_format/bizzilla_format.dart' show SquareRule;
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart'
-    show SquareGrid, maxSquareSize;
+import 'package:stitch_engine/stitch_engine.dart' show maxSquareSize;
 
 import '../l10n/texts.dart';
 import '../project/session.dart';
@@ -271,36 +270,40 @@ class _VersionView extends StatelessWidget {
   final ProjectImage image;
   final ViewPosition position;
 
+  Rect get _photo =>
+      Offset.zero &
+      Size(session.photo.width.toDouble(), session.photo.height.toDouble());
+
+  /// Pixels that didn't fill a whole square aren't in the pattern.
+  Rect _covered(ProjectImage image) => switch (image.pattern) {
+    final pattern? => coveredBy(session.gridOf(pattern)),
+    null => _photo,
+  };
+
   @override
   Widget build(BuildContext context) => PictureLoader(
     session: session,
     image: image,
     builder: (shown, picture) {
-      final photo = session.photo;
-      final grid = switch (shown.pattern) {
-        final pattern? => session.gridOf(pattern),
-        null => null,
-      };
+      // Both pictures are in the same place, with room for the larger one.
+      final all = _covered(session.left)
+          .expandToInclude(_covered(session.right))
+          .expandToInclude(_photo);
+      final covered = _covered(shown).shift(-all.topLeft);
       return PhotoView(
         picture: picture,
-        photoSize: Size(photo.width.toDouble(), photo.height.toDouble()),
-        // Pixels that didn't fill a whole square aren't in the pattern.
-        coveredSize: switch (grid) {
-          SquareGrid(:final coveredWidth, :final coveredHeight) => Size(
-            coveredWidth.toDouble(),
-            coveredHeight.toDouble(),
-          ),
-          null => null,
-        },
+        photoSize: all.size,
+        covered: covered,
         position: position,
         label: shown.label,
-        paintOver: switch ((grid, DetailPainter.ofImage(shown))) {
-          (final grid?, final details?) => (
+        paintOver: switch (DetailPainter.ofImage(shown)) {
+          final details? => (canvas, visible, scale) => details.paintOnPhoto(
             canvas,
             visible,
             scale,
-          ) => details.paintOnPhoto(canvas, visible, scale, grid),
-          _ => null,
+            covered,
+          ),
+          null => null,
         },
       );
     },

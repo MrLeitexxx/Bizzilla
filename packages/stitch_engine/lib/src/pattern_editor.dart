@@ -3,7 +3,13 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart'
-    show Ornament, OrnamentKind, Quarters, StitchLine, StitchPoint;
+    show
+        CanvasChange,
+        Ornament,
+        OrnamentKind,
+        Quarters,
+        StitchLine,
+        StitchPoint;
 
 import 'choose_colors.dart';
 import 'match_colors.dart';
@@ -25,6 +31,7 @@ class StitchEdit {
     this.partStitches = const {},
     this.backstitches = const {},
     this.ornaments = const {},
+    this.resize,
   });
 
   final Int32List cells;
@@ -39,6 +46,9 @@ class StitchEdit {
 
   /// French knots and beads before and after. Null if there was none.
   final Map<StitchPoint, (Ornament?, Ornament?)> ornaments;
+
+  /// How the size changes after all that. Null if it stays.
+  final CanvasChange? resize;
 }
 
 /// Changes a pattern, and can undo every change.
@@ -49,12 +59,14 @@ class PatternEditor {
   /// Works on a copy, so [pattern] itself stays as it is.
   ///
   /// To continue earlier work, give the steps that led to [pattern] as [done]
-  /// and the ones that were undone as [undone], the next to redo last.
+  /// and the ones that were undone as [undone], the next to redo last. If the
+  /// size has changed, [origin] is where the first square was at the start.
   PatternEditor(
     StitchPattern pattern, {
     List<StitchEdit> done = const [],
     List<StitchEdit> undone = const [],
-  }) : pattern = pattern.copy(),
+    this._origin = const Point(0, 0),
+  }) : _pattern = pattern.copy(),
        _done = [...done],
        _undone = [...undone] {
     for (final cell in this.pattern.cells) {
@@ -69,7 +81,14 @@ class PatternEditor {
     }
   }
 
-  final StitchPattern pattern;
+  /// Another one after every change of the size.
+  StitchPattern get pattern => _pattern;
+  StitchPattern _pattern;
+
+  /// Where the square is now that was the first when the pattern was made. May
+  /// be outside, if it was cut off.
+  Point<int> get origin => _origin;
+  Point<int> _origin;
 
   final List<StitchEdit> _done;
   final List<StitchEdit> _undone;
@@ -166,6 +185,41 @@ class PatternEditor {
 
   bool removeOrnaments(Iterable<StitchPoint> points) =>
       _apply(ornaments: {for (final point in points) point: null});
+
+  /// Adds rows and columns at the sides, or cuts them off.
+  bool resize(CanvasChange change) {
+    if (change.isNone) return false;
+    final StitchPattern(:width, :height, :cells, :partStitches) = pattern;
+    if (!change.fits(width, height)) {
+      throw ArgumentError('A $width x $height pattern cannot change so');
+    }
+    // First take out what is cut off, so that undoing can put it back.
+    final CanvasChange(:left, :top, :right, :bottom) = change;
+    final changes = _Changes();
+    for (var cell = 0; cell < cells.length; cell++) {
+      if (cells[cell] == 0 && !partStitches.containsKey(cell)) continue;
+      final (x, y) = (cell % width, cell ~/ width);
+      if (x >= -left && y >= -top && x < width + right && y < height + bottom) {
+        continue;
+      }
+      changes.cells[cell] = 0;
+      if (partStitches.containsKey(cell)) {
+        changes.partStitches[cell] = Quarters.none;
+      }
+    }
+    final (newWidth, newHeight) = change.after((width, height));
+    bool stays(num x, num y) =>
+        StitchPoint(x + left, y + top).fits(newWidth, newHeight);
+    for (final line in pattern.backstitches.keys) {
+      if (!stays(line.x1, line.y1) || !stays(line.x2, line.y2)) {
+        changes.backstitches[line] = 0;
+      }
+    }
+    for (final point in pattern.ornaments.keys) {
+      if (!stays(point.x, point.y)) changes.ornaments[point] = null;
+    }
+    return _applyChanges(changes, change);
+  }
 
   /// Leaves bare fabric in [area], and takes out everything inside it.
   bool clear(Rectangle<int> area) => _applyChanges(_clearing(area));
@@ -312,13 +366,17 @@ class PatternEditor {
     int colorCount, {
     ThreadList? threads,
   }) {
-    if (grid.columns != pattern.width ||
-        grid.rows != pattern.height ||
+    if (grid.width != pattern.width ||
+        grid.height != pattern.height ||
         grid.coveredWidth > photo.width ||
         grid.coveredHeight > photo.height) {
       throw ArgumentError('The photo does not belong to this pattern');
     }
-    final marked = cells.toSet();
+    // Squares that were added later have no part of the photo.
+    final marked = {
+      for (final cell in cells)
+        if (grid.pixelsOf(cell).width > 0) cell,
+    };
     if (marked.isEmpty) return false;
     Iterable<Rgb> pixels(int cell) sync* {
       final square = grid.pixelsOf(cell);
@@ -370,7 +428,8 @@ class PatternEditor {
     },
   );
 
-  bool _applyChanges(_Changes changes) => _apply(
+  bool _applyChanges(_Changes changes, [CanvasChange? resize]) => _apply(
+    resize: resize,
     cells: changes.cells,
     partStitches: changes.partStitches,
     backstitches: changes.backstitches,
@@ -383,6 +442,7 @@ class PatternEditor {
     Map<int, Quarters> partStitches = const {},
     Map<StitchLine, int> backstitches = const {},
     Map<StitchPoint, Ornament?> ornaments = const {},
+    CanvasChange? resize,
   }) {
     final StitchPattern(cells: oldCells) = pattern;
     final newCells = partStitches.isEmpty ? cells : {...cells};
@@ -419,7 +479,8 @@ class PatternEditor {
       for (final MapEntry(key: cell, :value) in newCells.entries)
         if (oldCells[RangeError.checkValidIndex(cell, oldCells)] != value) cell,
     ];
-    if (changed.isEmpty &&
+    if (resize == null &&
+        changed.isEmpty &&
         newParts.isEmpty &&
         newLines.isEmpty &&
         newOrnaments.isEmpty) {
@@ -432,6 +493,7 @@ class PatternEditor {
       partStitches: newParts,
       backstitches: newLines,
       ornaments: newOrnaments,
+      resize: resize,
     );
     _done.add(edit);
     _undone.clear();
@@ -440,6 +502,7 @@ class PatternEditor {
   }
 
   void _write(StitchEdit edit, {bool undo = false}) {
+    if (undo) _resize(edit.resize?.reversed);
     final values = undo ? edit.before : edit.after;
     for (final (i, cell) in edit.cells.indexed) {
       _use(pattern.cells[cell], -1);
@@ -478,6 +541,13 @@ class PatternEditor {
         pattern.ornaments[point] = to;
       }
     });
+    if (!undo) _resize(edit.resize);
+  }
+
+  void _resize(CanvasChange? change) {
+    if (change == null) return;
+    _pattern = _pattern.resized(change);
+    _origin += Point(change.left, change.top);
   }
 
   void _useOnce(int value) => _use(value, 1);

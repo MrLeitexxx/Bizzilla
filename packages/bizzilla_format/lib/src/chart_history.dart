@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'chart.dart';
@@ -24,7 +25,7 @@ class ChartHistory {
     }
   }
 
-  static const _types = {'stitches', 'details', 'ornaments'};
+  static const _types = {'stitches', 'details', 'ornaments', 'resize'};
 
   /// Returns null if the steps can't be used: because another app has changed
   /// the chart since, or because a newer app added steps of an unknown type.
@@ -39,7 +40,27 @@ class ChartHistory {
         return null;
       }
     }
-    HistoryEdit edit(Object? item) => HistoryEdit._fromJson(item, chart);
+    // Squares count along the rows, so every step has to be read with the size
+    // that the chart had then. Both lists start next to the chart as it is.
+    var size = (chart.width, chart.height);
+    final done = [
+      for (final item in o.list('done', (item) => item).reversed)
+        () {
+          final resize = HistoryEdit._resizeOf(item);
+          size = resize?.before(size) ?? size;
+          return HistoryEdit._fromJson(item, size, resize);
+        }(),
+    ].reversed.toList();
+    size = (chart.width, chart.height);
+    final undone = [
+      for (final item in o.list('undone', (item) => item).reversed)
+        () {
+          final resize = HistoryEdit._resizeOf(item);
+          final edit = HistoryEdit._fromJson(item, size, resize);
+          size = resize?.after(size) ?? size;
+          return edit;
+        }(),
+    ].reversed.toList();
     final palette = o.list('palette', ChartColor.fromJson);
     final chartColors = o.list(
       'chartColors',
@@ -56,8 +77,8 @@ class ChartHistory {
       chartRevision: o.integer('chartRevision', min: 1),
       palette: palette,
       chartColors: chartColors,
-      done: o.list('done', edit),
-      undone: o.list('undone', edit),
+      done: done,
+      undone: undone,
     );
     if (history.chartColors.length != chart.palette.length) {
       throw const FormatException('The history does not fit the chart');
@@ -90,6 +111,51 @@ class ChartHistory {
   };
 }
 
+/// Rows and columns that are added to the sides of a chart, or taken away where
+/// the number is negative.
+class CanvasChange {
+  const CanvasChange({
+    this.left = 0,
+    this.top = 0,
+    this.right = 0,
+    this.bottom = 0,
+  });
+
+  final int left, top, right, bottom;
+
+  bool get isNone => left == 0 && top == 0 && right == 0 && bottom == 0;
+
+  CanvasChange get reversed =>
+      CanvasChange(left: -left, top: -top, right: -right, bottom: -bottom);
+
+  /// Whether a chart of this size can change so. A row and a column must stay.
+  bool fits(int width, int height) {
+    int kept(int side, int a, int b) => side + min<int>(a, 0) + min<int>(b, 0);
+    if (kept(width, left, right) < 1 || kept(height, top, bottom) < 1) {
+      return false;
+    }
+    final (newWidth, newHeight) = _apply(width, height, 1);
+    return newWidth <= maxChartSquares &&
+        newHeight <= maxChartSquares &&
+        newWidth * newHeight <= maxChartSquares;
+  }
+
+  (int, int) _apply(int width, int height, int sign) =>
+      (width + sign * (left + right), height + sign * (top + bottom));
+
+  /// The size that a chart of [size] gets.
+  (int, int) after((int, int) size) {
+    final (width, height) = size;
+    if (!fits(width, height)) throw const FormatException('Bad size in a step');
+    return _apply(width, height, 1);
+  }
+
+  /// The size that a chart of [size] had.
+  (int, int) before((int, int) size) => reversed.after(size);
+
+  List<int> toJson() => [left, top, right, bottom];
+}
+
 /// One step: the squares it touched, and their contents before and after, as
 /// positions in [ChartHistory.palette] plus 1, or 0 for bare fabric.
 class HistoryEdit {
@@ -100,14 +166,36 @@ class HistoryEdit {
     this.partStitches = const {},
     this.backstitches = const {},
     this.ornaments = const {},
+    this.resize,
   }) {
     if (cells.length != before.length || cells.length != after.length) {
       throw const FormatException('A step is incomplete');
     }
   }
 
-  factory HistoryEdit._fromJson(Object? json, Chart chart) {
-    final cellCount = chart.cells.length;
+  static CanvasChange? _resizeOf(Object? json) {
+    final o = JsonObject.from(json);
+    if (o.get<String>('type') != 'resize') return null;
+    return switch (o.get<List<Object?>>('resize')) {
+      [final int left, final int top, final int right, final int bottom]
+          when [
+            left,
+            top,
+            right,
+            bottom,
+          ].every((n) => n >= -maxChartSquares && n <= maxChartSquares) =>
+        CanvasChange(left: left, top: top, right: right, bottom: bottom),
+      final other => throw FormatException('Bad size in a step', other),
+    };
+  }
+
+  /// [size] is that of the chart before the step changed it.
+  factory HistoryEdit._fromJson(
+    Object? json,
+    (int, int) size,
+    CanvasChange? resize,
+  ) {
+    final cellCount = size.$1 * size.$2;
     final o = JsonObject.from(json);
     final cells = <int>[], before = <int>[], after = <int>[];
     var next = 0;
@@ -157,7 +245,7 @@ class HistoryEdit {
           'backstitches',
           (item) => switch (item) {
             [final List<Object?> line, final int before, final int after] =>
-              MapEntry(_line(line, chart), (before, after)),
+              MapEntry(_line(line, size), (before, after)),
             _ => throw FormatException('Bad step in the history', item),
           },
         ),
@@ -167,13 +255,14 @@ class HistoryEdit {
           'ornaments',
           (item) => switch (item) {
             [final point, final before, final after] => MapEntry(
-              _point(point, chart),
+              _point(point, size),
               (_ornament(before), _ornament(after)),
             ),
             _ => throw FormatException('Bad step in the history', item),
           },
         ),
       ),
+      resize: resize,
     );
   }
 
@@ -189,15 +278,15 @@ class HistoryEdit {
     return result;
   }
 
-  static StitchLine _line(List<Object?> json, Chart chart) {
+  static StitchLine _line(List<Object?> json, (int, int) size) {
     final line = StitchLine.fromJson(json);
-    if (line.fits(chart.width, chart.height)) return line;
+    if (line.fits(size.$1, size.$2)) return line;
     throw FormatException('Bad backstitch', json);
   }
 
-  static StitchPoint _point(Object? json, Chart chart) {
+  static StitchPoint _point(Object? json, (int, int) size) {
     final point = StitchPoint.fromJson(json);
-    if (point.fits(chart.width, chart.height)) return point;
+    if (point.fits(size.$1, size.$2)) return point;
     throw FormatException('Bad point', json);
   }
 
@@ -228,6 +317,10 @@ class HistoryEdit {
 
   /// French knots and beads before and after. Null if there was none.
   final Map<StitchPoint, (Ornament?, Ornament?)> ornaments;
+
+  /// How the size changes after everything else in this step. Null if it stays.
+  /// Positions in a step are those from before.
+  final CanvasChange? resize;
 
   Iterable<int> get _colors => [
     ...before,
@@ -261,12 +354,20 @@ class HistoryEdit {
         runs.add([cells[i], 1, before[i], after[i]]);
       }
     }
-    if (partStitches.isEmpty && backstitches.isEmpty && ornaments.isEmpty) {
+    if (resize == null &&
+        partStitches.isEmpty &&
+        backstitches.isEmpty &&
+        ornaments.isEmpty) {
       return {'type': 'stitches', 'runs': runs};
     }
     return {
       // Older versions skip a history with a type they don't know.
-      'type': ornaments.isEmpty ? 'details' : 'ornaments',
+      'type': resize != null
+          ? 'resize'
+          : ornaments.isEmpty
+          ? 'details'
+          : 'ornaments',
+      'resize': ?resize?.toJson(),
       'runs': runs,
       'partStitches': [
         for (final MapEntry(key: cell, value: (before, after))

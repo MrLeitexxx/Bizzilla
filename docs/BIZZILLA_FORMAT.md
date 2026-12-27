@@ -34,7 +34,7 @@ All JSON is UTF-8. Colours are written as `"#RRGGBB"`. IDs contain only letters,
 ```json
 {
   "format": "bizzilla",
-  "version": { "major": 1, "minor": 2 },
+  "version": { "major": 1, "minor": 3 },
   "id": "5d2c…",
   "title": "Fishing boat",
   "charts": [
@@ -158,6 +158,7 @@ Lists the versions made along the way. Each colour version can lead to several s
 | `squareSize` | Width of one stitch, in pixels of the photo. Rounded down if `exact` |
 | `exact` | Since 1.1, and missing if false. True if the stitches divide the whole photo evenly. Column *x* then starts at pixel *x* × photo width ÷ columns, rounded down, and rows work the same way. If false, pixels that don’t fill a whole square at the right and bottom are left out |
 | `photoDetails` | Since 1.3, and missing if there were none. Which details of the photo were added when the pattern was made: `outlines` (backstitches) and `edges` (part stitches), each 0 for none, or 1 to 5 for how many. Only for information: the stitches themselves are in the chart |
+| `photoSquares` | Since 1.5, and missing if the size of the pattern hasn't changed since it was made. `left` and `top` are where the first square of the photo now is, and can be negative if it was cut off. `columns` and `rows` are how many squares the photo was divided into, and `exact` replaces the field above. That one is only there for older versions, which divide the whole photo into the squares of the chart |
 | `rule` | `median` or `mostCommon` |
 | `chart` | ID of the chart that holds the user's edits |
 | `patterns` | The patterns with symbols made from that chart, each with its own `number` and the ID of its `chart` |
@@ -180,6 +181,8 @@ Since 1.1, a step that also changes part stitches or lines has the type `details
 - `backstitches`: `[[x1, y1, x2, y2], before, after]`
 
 Since 1.4, a step that also changes French knots or beads has the type `ornaments`. It has the same fields as `details`, and `ornaments`: `[[x, y], before, after]`, where `before` and `after` are `[kind, colour]`, `[kind, colour, size]`, or `null` for none.
+
+Since 1.5, a step that changes the size of the chart has the type `resize`. It has the same fields as `ornaments`, and `resize`: `[left, top, right, bottom]`, the number of columns and rows added on each side, or taken away if negative. The size changes after everything else in the step, which first removes what is cut off. Positions in every step are those from before that step, so read `done` from last to first, starting with the size of the chart.
 
 ## Writing files
 

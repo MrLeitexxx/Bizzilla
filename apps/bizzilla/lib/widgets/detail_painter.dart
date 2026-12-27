@@ -18,11 +18,18 @@ Path pathOf(DetailShape shape, double x, double y) => Path()
     for (final (dx, dy) in shape.outline) Offset(x + dx, y + dy),
   ], true);
 
+/// The pixels of the photo under a pattern. Some of them may not exist, if rows
+/// or columns were added to it.
+Rect coveredBy(SquareGrid grid) =>
+    Offset(-grid.left * grid.stitchWidth, -grid.top * grid.stitchHeight) &
+    Size(grid.width * grid.stitchWidth, grid.height * grid.stitchHeight);
+
 /// Draws what a picture with one pixel for each stitch can't show: part
 /// stitches, backstitches, French knots and beads. One unit is one square of [width] in a row.
 class DetailPainter {
   const DetailPainter({
     required this.width,
+    required this.height,
     required this.partStitches,
     required this.backstitches,
     required this.ornaments,
@@ -33,6 +40,7 @@ class DetailPainter {
   DetailPainter.of(StitchPattern pattern, [Highlight? highlight])
     : this(
         width: pattern.width,
+        height: pattern.height,
         partStitches: pattern.partStitches,
         backstitches: pattern.backstitches,
         ornaments: pattern.ornaments,
@@ -43,6 +51,7 @@ class DetailPainter {
   DetailPainter.ofChart(Chart chart, [Highlight? highlight])
     : this(
         width: chart.width,
+        height: chart.height,
         partStitches: chart.partStitches,
         backstitches: chart.backstitches,
         ornaments: chart.ornaments,
@@ -65,7 +74,7 @@ class DetailPainter {
         : DetailPainter.of(pattern, highlight);
   }
 
-  final int width;
+  final int width, height;
   final Map<int, Quarters> partStitches;
   final Map<StitchLine, int> backstitches;
   final Map<StitchPoint, Ornament> ornaments;
@@ -88,25 +97,22 @@ class DetailPainter {
     paintOrnaments(canvas, visible, scale);
   }
 
-  /// Everything, on a canvas that uses pixels of the photo. [grid] tells which
-  /// of those each square covers, and [scale] is the size of one on screen.
-  void paintOnPhoto(
-    Canvas canvas,
-    Rect visible,
-    double scale,
-    SquareGrid grid,
-  ) {
-    final (width, height) = (grid.stitchWidth, grid.stitchHeight);
+  /// Everything, on a canvas that uses pixels of the photo. [covered] are those
+  /// that the pattern covers, and [scale] is the size of one on screen.
+  void paintOnPhoto(Canvas canvas, Rect visible, double scale, Rect covered) {
+    final width = covered.width / this.width;
+    final height = covered.height / this.height;
     canvas
       ..save()
+      ..translate(covered.left, covered.top)
       ..scale(width, height);
     paint(
       canvas,
       Rect.fromLTRB(
-        visible.left / width,
-        visible.top / height,
-        visible.right / width,
-        visible.bottom / height,
+        (visible.left - covered.left) / width,
+        (visible.top - covered.top) / height,
+        (visible.right - covered.left) / width,
+        (visible.bottom - covered.top) / height,
       ),
       scale * width,
     );

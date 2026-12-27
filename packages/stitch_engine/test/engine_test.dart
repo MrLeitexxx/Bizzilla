@@ -176,7 +176,7 @@ void main() {
 
     test('divides the whole photo into any number of stitches', () {
       final grid = SquareGrid.exact(800, 533, 120, 80);
-      expect((grid.left(120), grid.top(80)), (800, 533));
+      expect((grid.width, grid.height), (120, 80));
       var pixels = 0;
       for (var cell = 0; cell < 120 * 80; cell++) {
         final square = grid.pixelsOf(cell);

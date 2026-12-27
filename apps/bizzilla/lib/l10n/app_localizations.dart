@@ -2017,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Symmetry: with Draw and Fill, the button with two triangles makes everything appear mirrored too: left and right, top and bottom, or both. A dashed line shows the middle. With Move the middle, you can put it on a line, or on the squares themselves.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• French knots and beads: with Draw, the last two kinds of stitch. Tap the middle, edge or corner of a square, or drag to the right place and let go. They go on top of the stitches, and stay if you change what is under them. A bead has the colour you chose, so look for a bead that is close to it.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nCanvas size, in the same menu, adds rows and columns on any side, for a border or some text, or takes them away. Trim bare fabric cuts the empty edges off. You see what would be lost before you agree.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
@@ -2793,6 +2793,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fabric colour…'**
   String get fabricColorMenu;
+
+  /// No description provided for @canvasSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas size'**
+  String get canvasSize;
+
+  /// No description provided for @canvasSizeMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas size…'**
+  String get canvasSizeMenu;
+
+  /// No description provided for @canvasSizeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How many stitches to add on each side. A number below 0 takes them away.'**
+  String get canvasSizeHow;
+
+  /// No description provided for @leftSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get leftSide;
+
+  /// No description provided for @rightSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get rightSide;
+
+  /// No description provided for @topSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Top'**
+  String get topSide;
+
+  /// No description provided for @bottomSide.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom'**
+  String get bottomSide;
+
+  /// No description provided for @oneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{side}: one more'**
+  String oneMore(String side);
+
+  /// No description provided for @oneLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{side}: one less'**
+  String oneLess(String side);
+
+  /// No description provided for @trimFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim bare fabric'**
+  String get trimFabric;
+
+  /// No description provided for @cutsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuts off {what}.'**
+  String cutsOff(String what);
+
+  /// No description provided for @cutsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No stitches are cut off.'**
+  String get cutsNothing;
+
+  /// No description provided for @canvasLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Each side can have from 1 to {max} stitches, and part of the pattern must stay.'**
+  String canvasLimits(String max);
+
+  /// No description provided for @changeSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Change size'**
+  String get changeSize;
+
+  /// No description provided for @cutAndChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut off and change'**
+  String get cutAndChange;
 
   /// No description provided for @antiqueWhite.
   ///

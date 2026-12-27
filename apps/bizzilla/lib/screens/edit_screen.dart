@@ -23,6 +23,7 @@ import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
 import '../widgets/stage.dart';
 import '../widgets/stitch_kind_icon.dart';
+import 'canvas_size_dialog.dart';
 import 'color_chooser.dart';
 import 'confetti_screen.dart';
 import 'rare_colors_dialog.dart';
@@ -118,7 +119,9 @@ class _EditScreenState extends State<EditScreen> {
   @override
   void initState() {
     super.initState();
-    _tools.start();
+    _tools
+      ..start()
+      ..resized = _position.fit;
   }
 
   @override
@@ -188,6 +191,11 @@ class _EditScreenState extends State<EditScreen> {
   Future<void> _chooseFabricColor() async {
     final color = await chooseFabricColor(context, _tools.fabricColor);
     if (color != null) _tools.fabricColor = color;
+  }
+
+  Future<void> _chooseSize() async {
+    final change = await chooseCanvasSize(context, _session, _tools.image!);
+    if (change != null) _tools.resize(change);
   }
 
   Future<void> _chooseGridColor() async {
@@ -362,6 +370,10 @@ class _EditScreenState extends State<EditScreen> {
               value: _chooseFabricColor,
               child: Text(texts.fabricColorMenu),
             ),
+            PopupMenuItem(
+              value: _chooseSize,
+              child: Text(texts.canvasSizeMenu),
+            ),
           ],
         ),
       ],
@@ -375,19 +387,23 @@ class _EditScreenState extends State<EditScreen> {
   Widget _photoView(ProjectImage image) {
     final grid = _session.gridOf(image.pattern!);
     final (width, height) = (grid.stitchWidth, grid.stitchHeight);
+    final photo =
+        Offset(grid.left.toDouble(), grid.top.toDouble()) &
+        Size(_session.photo.width / width, _session.photo.height / height);
     return PhotoView(
       picture: _session.photoPicture,
       photoSize: _size,
-      coveredSize: Size(
-        _session.photo.width / width,
-        _session.photo.height / height,
-      ),
+      covered: photo,
       position: _position,
       label: texts.yourPhoto,
       actions: PhotoActions(
-        onPick: (point) => _tools.color = StitchColor(
-          _session.photoColorAt(point.scale(width, height)),
-        ),
+        onPick: (point) {
+          // Rows and columns that were added have no photo.
+          if (!photo.contains(point)) return;
+          _tools.color = StitchColor(
+            _session.photoColorAt((point - photo.topLeft).scale(width, height)),
+          );
+        },
         onChoose: _chooseColor,
       ),
     );
@@ -403,6 +419,10 @@ class _EditScreenState extends State<EditScreen> {
           builder: (_, picture) => PhotoView(
             picture: picture,
             photoSize: _size,
+            // Still the old size while the next one loads.
+            covered:
+                Offset.zero &
+                Size(picture.width.toDouble(), picture.height.toDouble()),
             position: _position,
             label: image.label,
             paintOver: _paintOver,
@@ -539,6 +559,7 @@ class _EditScreenState extends State<EditScreen> {
         _tools.partStroke.isEmpty;
     return DetailPainter(
       width: width,
+      height: pattern.height,
       partStitches: unchanged
           ? pattern.partStitches
           : {

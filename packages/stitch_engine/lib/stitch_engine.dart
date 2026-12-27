@@ -3,6 +3,7 @@ library;
 
 export 'package:bizzilla_format/bizzilla_format.dart'
     show
+        CanvasChange,
         ColorUse,
         Ornament,
         OrnamentKind,

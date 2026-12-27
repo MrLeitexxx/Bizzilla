@@ -1,7 +1,15 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart'
-    show ChartThread, ColorUse, Ornament, Quarters, StitchLine, StitchPoint;
+    show
+        CanvasChange,
+        ChartThread,
+        ColorUse,
+        Ornament,
+        Quarters,
+        StitchLine,
+        StitchPoint;
 
 import 'rgb.dart';
 import 'threads.dart';
@@ -136,6 +144,109 @@ class StitchPattern {
       ornaments.isNotEmpty;
 
   bool get hasStitches => hasDetails || cells.any((cell) => cell != 0);
+
+  /// The area with stitches, backstitches, French knots and beads, or null if
+  /// there are none.
+  Rectangle<int>? get stitchedArea {
+    var (left, top, right, bottom) = (width, height, 0, 0);
+    void add(num x1, num y1, num x2, num y2) {
+      left = min(left, x1.floor());
+      top = min(top, y1.floor());
+      right = max(right, x2.ceil());
+      bottom = max(bottom, y2.ceil());
+    }
+
+    for (var cell = 0; cell < cells.length; cell++) {
+      if (cells[cell] == 0) continue;
+      final (x, y) = (cell % width, cell ~/ width);
+      add(x, y, x + 1, y + 1);
+    }
+    for (final cell in partStitches.keys) {
+      final (x, y) = (cell % width, cell ~/ width);
+      add(x, y, x + 1, y + 1);
+    }
+    for (final StitchLine(:x1, :y1, :x2, :y2) in backstitches.keys) {
+      add(min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2));
+    }
+    for (final StitchPoint(:x, :y) in ornaments.keys) {
+      add(x, y, x, y);
+    }
+    if (!hasStitches) return null;
+    // A line or a knot on an edge has no width.
+    if (left == right) right < width ? right++ : left--;
+    if (top == bottom) bottom < height ? bottom++ : top--;
+    return Rectangle(left, top, right - left, bottom - top);
+  }
+
+  /// The same with [change] at its sides, and without everything that no longer
+  /// fits. Shares the palette with this one.
+  StitchPattern resized(CanvasChange change) {
+    if (!change.fits(width, height)) {
+      throw ArgumentError('A $width x $height pattern cannot change so');
+    }
+    final CanvasChange(:left, :top) = change;
+    final (newWidth, newHeight) = change.after((width, height));
+    int? moved(int cell) {
+      final (x, y) = (cell % width + left, cell ~/ width + top);
+      return x < 0 || y < 0 || x >= newWidth || y >= newHeight
+          ? null
+          : y * newWidth + x;
+    }
+
+    final newCells = Uint16List(newWidth * newHeight);
+    final from = max(0, -left), to = min(width, newWidth - left);
+    for (var y = max(0, -top); y < min(height, newHeight - top); y++) {
+      final row = (y + top) * newWidth;
+      newCells.setRange(
+        row + from + left,
+        row + to + left,
+        cells,
+        y * width + from,
+      );
+    }
+    return StitchPattern(
+      newWidth,
+      newHeight,
+      palette,
+      newCells,
+      partStitches: {
+        for (final MapEntry(key: cell, value: quarters) in partStitches.entries)
+          ?moved(cell): quarters,
+      },
+      backstitches: {
+        for (final MapEntry(key: line, value: color) in backstitches.entries)
+          if (StitchLine(
+                line.x1 + left,
+                line.y1 + top,
+                line.x2 + left,
+                line.y2 + top,
+              )
+              case final to when to.fits(newWidth, newHeight))
+            to: color,
+      },
+      ornaments: {
+        for (final MapEntry(key: point, value: ornament) in ornaments.entries)
+          if (StitchPoint(point.x + left, point.y + top) case final to
+              when to.fits(newWidth, newHeight))
+            to: ornament,
+      },
+    );
+  }
+
+  /// What would be lost with [change].
+  ColorUse cutOffBy(CanvasChange change) {
+    ColorUse all(StitchPattern pattern) =>
+        pattern.uses().values.fold(ColorUse(), (sum, use) => sum..add(use));
+    final (before, after) = (all(this), all(resized(change)));
+    return ColorUse()
+      ..full = before.full - after.full
+      ..parts = before.parts - after.parts
+      ..quarters = before.quarters - after.quarters
+      ..lines = before.lines - after.lines
+      ..length = before.length - after.length
+      ..knots = before.knots - after.knots
+      ..beads = before.beads - after.beads;
+  }
 
   StitchPattern copy() => StitchPattern(
     width,

@@ -227,12 +227,7 @@ class _OutlinesScreenState extends State<OutlinesScreen> {
           child: PhotoView(
             picture: shown?.picture ?? _session.photoPicture,
             photoSize: Size(photo.width.toDouble(), photo.height.toDouble()),
-            coveredSize: shown == null
-                ? null
-                : Size(
-                    _grid.coveredWidth.toDouble(),
-                    _grid.coveredHeight.toDouble(),
-                  ),
+            covered: shown == null ? null : coveredBy(_grid),
             position: _position,
             label: switch (_held) {
               _Held.photo => texts.photo,
@@ -241,8 +236,12 @@ class _OutlinesScreenState extends State<OutlinesScreen> {
             },
             paintOver: details == null
                 ? null
-                : (canvas, visible, scale) =>
-                      details.paintOnPhoto(canvas, visible, scale, _grid),
+                : (canvas, visible, scale) => details.paintOnPhoto(
+                    canvas,
+                    visible,
+                    scale,
+                    coveredBy(_grid),
+                  ),
           ),
         ),
         if (!_ready && !_failed) const LinearProgressIndicator(),

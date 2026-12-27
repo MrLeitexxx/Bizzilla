@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:bizzilla_format/bizzilla_format.dart';
 
 import 'pattern.dart';
@@ -93,6 +95,7 @@ import 'threads.dart';
         partStitches: e.partStitches,
         backstitches: e.backstitches,
         ornaments: e.ornaments,
+        resize: e.resize,
       ),
   ];
   return (
@@ -107,8 +110,13 @@ import 'threads.dart';
   );
 }
 
-/// Opens a saved chart for editing, with its undo steps if there are any.
-PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
+/// Opens a saved chart for editing, with its undo steps if there are any. For
+/// [origin], see [PatternEditor.origin].
+PatternEditor editorFromChart(
+  Chart chart, [
+  ChartHistory? history,
+  Point<int> origin = const Point(0, 0),
+]) {
   if (history == null) {
     return PatternEditor(
       StitchPattern(
@@ -120,6 +128,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
         backstitches: chart.backstitches,
         ornaments: chart.ornaments,
       ),
+      origin: origin,
     );
   }
   int numberOf(int color) => color == 0 ? 0 : history.chartColors[color - 1];
@@ -136,6 +145,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
         partStitches: e.partStitches,
         backstitches: e.backstitches,
         ornaments: e.ornaments,
+        resize: e.resize,
       ),
   ];
   return PatternEditor(
@@ -156,6 +166,7 @@ PatternEditor editorFromChart(Chart chart, [ChartHistory? history]) {
     ),
     done: convert(history.done),
     undone: convert(history.undone),
+    origin: origin,
   );
 }
 

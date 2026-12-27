@@ -108,24 +108,26 @@ class PhotoActions {
 /// the part on screen, and [scale] says how large a pixel is there.
 typedef PaintOver = void Function(Canvas canvas, Rect visible, double scale);
 
-/// Shows a picture that covers [coveredSize] pixels of the photo, and lets the
+/// Shows a picture that covers the pixels [covered] of the photo, and lets the
 /// user move and zoom it.
 class PhotoView extends StatefulWidget {
   const PhotoView({
     super.key,
     required this.picture,
     required this.photoSize,
-    Size? coveredSize,
+    Rect? covered,
     required this.position,
     this.actions = const PhotoActions(),
     this.paintOver,
     this.repaint,
     required this.label,
-  }) : coveredSize = coveredSize ?? photoSize;
+  }) : covered = covered ?? Offset.zero & photoSize;
 
   final ui.Image picture;
   final Size photoSize;
-  final Size coveredSize;
+
+  /// May stick out of the photo.
+  final Rect covered;
   final ViewPosition position;
 
   final PhotoActions actions;
@@ -173,14 +175,13 @@ class _PhotoViewState extends State<PhotoView> {
     _position._fitted = _fit;
     final limited = scale.clamp(_fit / 4, max<double>(60, _fit * 4.0));
     final center = point - (local - _size.center(Offset.zero)) / limited;
-    _position._set(
-      limited,
-      Offset(
-        center.dx.clamp(0.0, widget.photoSize.width),
-        center.dy.clamp(0.0, widget.photoSize.height),
-      ),
-    );
+    _position._set(limited, _inside(center));
   }
+
+  Offset _inside(Offset point) => Offset(
+    point.dx.clamp(0.0, widget.photoSize.width),
+    point.dy.clamp(0.0, widget.photoSize.height),
+  );
 
   void _onSignal(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
@@ -276,6 +277,10 @@ class _PhotoViewState extends State<PhotoView> {
         .._fitted = _fit
         .._viewSize = _size
         .._photoSize = widget.photoSize;
+      // It may have become smaller since.
+      if (_position._center case final center?) {
+        _position._center = _inside(center);
+      }
       return Semantics(
         image: true,
         label: widget.label,
@@ -330,13 +335,13 @@ class _PicturePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final scale = view._scale;
     final origin = size.center(Offset.zero) - view._center * scale;
-    final covered = view.widget.coveredSize;
+    final covered = view.widget.covered;
     // One pixel of a pattern covers many pixels of the photo.
     final pixelSize = scale * covered.width / picture.width;
     canvas.drawImageRect(
       picture,
       Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble()),
-      origin & covered * scale,
+      origin + covered.topLeft * scale & covered.size * scale,
       Paint()
         ..filterQuality = pixelSize < 1
             ? FilterQuality.medium

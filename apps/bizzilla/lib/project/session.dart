@@ -25,52 +25,22 @@ typedef ChartFabric = format.Fabric;
 /// Something that can be shown: the photo, the photo in fewer colours, a
 /// pattern that can be edited, or a finished one with symbols.
 class ProjectImage {
-  const ProjectImage._(
-    this.id,
-    this.label,
-    this.colors,
-    this.pattern, [
-    this.finished,
-  ]);
+  const ProjectImage._(this.id, this.colors, this.pattern, [this.finished]);
 
-  static ProjectImage get photo =>
-      ProjectImage._('photo', texts.photo, null, null);
+  static const photo = ProjectImage._('photo', null, null);
 
-  ProjectImage.colors(PhotoColors version)
-    : this._(
-        version.id,
-        '${version.number}: ${_describe(version)}',
-        version,
-        null,
-      );
+  ProjectImage.colors(PhotoColors version) : this._(version.id, version, null);
 
   ProjectImage.pattern(PhotoColors version, SquaredPattern pattern)
-    : this._(
-        pattern.id,
-        '${version.number}.${pattern.number}: '
-        '${texts.sizeInStitches('${pattern.editor.pattern.width} × '
-        '${pattern.editor.pattern.height}')}'
-        '${_describeDetails(pattern.details)}',
-        version,
-        pattern,
-      );
+    : this._(pattern.id, version, pattern);
 
   ProjectImage.finished(
     PhotoColors version,
     SquaredPattern pattern,
     FinishedPattern finished,
-  ) : this._(
-        finished.chart.id,
-        '${version.number}.${pattern.number}.${finished.number}: '
-        '${finished.chart.width} × ${finished.chart.height}, '
-        '${texts.colorCount(finished.chart.palette.length)}',
-        version,
-        pattern,
-        finished,
-      );
+  ) : this._(finished.chart.id, version, pattern, finished);
 
   final String id;
-  final String label;
 
   /// Null for the photo.
   final PhotoColors? colors;
@@ -80,6 +50,21 @@ class ProjectImage {
 
   /// Null for anything but a finished pattern.
   final FinishedPattern? finished;
+
+  /// Says what it is now, since a pattern can change.
+  String get label {
+    final version = colors, pattern = this.pattern;
+    if (version == null) return texts.photo;
+    if (pattern == null) return '${version.number}: ${_describe(version)}';
+    final number = '${version.number}.${pattern.number}';
+    if (finished case FinishedPattern(:final chart, number: final last)) {
+      return '$number.$last: ${chart.width} × ${chart.height}, '
+          '${texts.colorCount(chart.palette.length)}';
+    }
+    final StitchPattern(:width, :height) = pattern.editor.pattern;
+    return '$number: ${texts.sizeInStitches('$width × $height')}'
+        '${_describeDetails(pattern.details)}';
+  }
 
   static String _describe(PhotoColors v) => switch ((v.count, v.brand)) {
     (null, final brand) => texts.allBrandColors(brand ?? ''),
@@ -125,8 +110,8 @@ class ProjectSession extends ChangeNotifier {
     if (right.pattern case final pattern?) {
       squareSize = pattern.squareSize;
       if (pattern.exact) {
-        final StitchPattern(:width, :height) = pattern.editor.pattern;
-        exactSize = StitchedSize(width, height);
+        final PhotoSquares(:columns, :rows) = pattern.photoSquares;
+        exactSize = StitchedSize(columns, rows);
       }
     }
     if (hasChanges) _scheduleCopy();
@@ -416,9 +401,11 @@ class ProjectSession extends ChangeNotifier {
   /// Which pixels of the photo each stitch of [pattern] was made from.
   SquareGrid gridOf(SquaredPattern pattern) {
     final StitchPattern(:width, :height) = pattern.editor.pattern;
-    return pattern.exact
-        ? SquareGrid.exact(photo.width, photo.height, width, height)
+    final PhotoSquares(:origin, :columns, :rows, :exact) = pattern.photoSquares;
+    final grid = exact
+        ? SquareGrid.exact(photo.width, photo.height, columns, rows)
         : SquareGrid.whole(photo.width, photo.height, pattern.squareSize);
+    return grid.movedTo(origin.x, origin.y, width, height);
   }
 
   Rgb photoColorAt(ui.Offset point) =>

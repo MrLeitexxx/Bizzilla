@@ -281,12 +281,7 @@ class EditTools extends ChangeNotifier {
     if (image == _image) return;
     if (_image != null) area.clear();
     _image = image;
-    marked.clear();
-    _clearStroke();
-    settling.clear();
-    _middle = null;
-    _placingMiddle = false;
-    _pickedCell = null;
+    _forgetPlaces();
     if (image == null) return;
     final brand = image.colors!.threadBrand;
     _restriction = brand;
@@ -647,8 +642,35 @@ class EditTools extends ChangeNotifier {
 
   void redo() => _edit((editor) => editor.redo());
 
-  bool _edit(bool Function(PatternEditor editor) change) =>
-      _image != null && _session.editPattern(_image!, change);
+  bool _edit(bool Function(PatternEditor editor) change) {
+    if (_image == null) return false;
+    final before = pattern;
+    final changed = _session.editPattern(_image!, change);
+    // Undoing and redoing may do that too.
+    if (!identical(pattern, before)) {
+      area.clear();
+      _forgetPlaces();
+      resized?.call();
+      notifyListeners();
+    }
+    return changed;
+  }
+
+  /// Adds rows and columns at the sides of the pattern, or cuts them off.
+  void resize(CanvasChange change) => _edit((editor) => editor.resize(change));
+
+  /// Called when the size of the pattern has changed.
+  VoidCallback? resized;
+
+  /// Forgets every square, when they are about to become others.
+  void _forgetPlaces() {
+    marked.clear();
+    _clearStroke();
+    settling.clear();
+    _middle = null;
+    _placingMiddle = false;
+    _pickedCell = null;
+  }
 
   /// The photo's colours in one square, the most common first.
   List<StitchColor> photoColors(int cell) {

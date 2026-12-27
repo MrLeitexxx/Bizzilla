@@ -1,4 +1,5 @@
 import 'package:bizzilla/screens/canvas_dialog.dart';
+import 'package:bizzilla/screens/canvas_size_dialog.dart';
 import 'package:bizzilla/screens/confetti_screen.dart';
 import 'package:bizzilla/screens/size_calculator.dart';
 import 'package:bizzilla/screens/text_dialog.dart';
@@ -20,6 +21,7 @@ void main() {
         for (final show in <void Function(BuildContext)>[
           (context) => showSizeCalculator(context, session),
           (context) => chooseCanvas(context, session.storage),
+          (context) => chooseCanvasSize(context, session, session.images.last),
           (context) => chooseFabric(
             context,
             Fabric.load(session.storage),

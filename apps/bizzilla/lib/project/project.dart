@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bizzilla_format/bizzilla_format.dart';
@@ -73,29 +74,33 @@ class Project {
             extra: v.extra,
             patterns: [
               for (final s in v.squareVersions)
-                SquaredPattern(
-                  id: s.id,
-                  number: s.number,
-                  hidden: s.hidden,
-                  squareSize: s.squareSize,
-                  exact: s.exact,
-                  rule: s.rule,
-                  editor: editorFromChart(
-                    charts[s.chartId]!,
-                    file.histories[s.chartId],
+                if (PhotoSquares.read(s.extra, photoWidth, photoHeight)
+                    case final photoSquares)
+                  SquaredPattern(
+                    id: s.id,
+                    number: s.number,
+                    hidden: s.hidden,
+                    squareSize: s.squareSize,
+                    exact: photoSquares?.exact ?? s.exact,
+                    photoSquares: photoSquares,
+                    rule: s.rule,
+                    editor: editorFromChart(
+                      charts[s.chartId]!,
+                      file.histories[s.chartId],
+                      photoSquares?.origin ?? const Point(0, 0),
+                    ),
+                    saved: charts[s.chartId],
+                    patterns: [
+                      for (final p in s.patterns)
+                        FinishedPattern(
+                          number: p.number,
+                          chart: charts[p.chartId]!,
+                          saved: charts[p.chartId],
+                          extra: p.extra,
+                        ),
+                    ],
+                    extra: PhotoSquares.without(s.extra),
                   ),
-                  saved: charts[s.chartId],
-                  patterns: [
-                    for (final p in s.patterns)
-                      FinishedPattern(
-                        number: p.number,
-                        chart: charts[p.chartId]!,
-                        saved: charts[p.chartId],
-                        extra: p.extra,
-                      ),
-                  ],
-                  extra: s.extra,
-                ),
             ],
           ),
       ],
@@ -151,7 +156,7 @@ class Project {
                   number: p.number,
                   hidden: p.hidden,
                   squareSize: p.squareSize,
-                  exact: p.exact,
+                  exact: p.isResized ? _seemsExact(p) : p.exact,
                   rule: p.rule,
                   chartId: p.saved?.id ?? p.id,
                   patterns: [
@@ -162,7 +167,10 @@ class Project {
                         extra: f.extra,
                       ),
                   ],
-                  extra: p.extra,
+                  extra: {
+                    ...p.extra,
+                    if (p.isResized) ...p.photoSquares.toExtra(),
+                  },
                 ),
             ],
           ),
@@ -171,6 +179,13 @@ class Project {
       projectExtra: {...?_opened?.projectExtra, if (isBlank) _blank: true},
       otherFiles: _opened?.otherFiles ?? const {},
     );
+  }
+
+  /// What to tell older versions about a pattern whose size has changed. They
+  /// don't know [PhotoSquares], and divide the whole photo into its squares.
+  bool _seemsExact(SquaredPattern p) {
+    final StitchPattern(:width, :height) = p.editor.pattern;
+    return !isBlank && width <= photoWidth && height <= photoHeight;
   }
 
   /// The fabric for the next pattern: that of the last one.
@@ -259,6 +274,9 @@ class PhotoColors {
 }
 
 /// A pattern without symbols, which the user can edit.
+///
+/// [photoSquares] is only needed if the size of the pattern has changed since
+/// it was made.
 class SquaredPattern {
   SquaredPattern({
     String? id,
@@ -268,6 +286,7 @@ class SquaredPattern {
     this.exact = false,
     required this.rule,
     required this.editor,
+    PhotoSquares? photoSquares,
     this.saved,
     Rgb? fabricColor,
     List<FinishedPattern>? patterns,
@@ -276,6 +295,8 @@ class SquaredPattern {
        fabricColor =
            fabricColor ??
            Rgb.fromValue((saved?.fabric ?? const Fabric()).color),
+       _columns = photoSquares?.columns ?? editor.pattern.width,
+       _rows = photoSquares?.rows ?? editor.pattern.height,
        patterns = patterns ?? [];
 
   final String id;
@@ -290,6 +311,19 @@ class SquaredPattern {
   final bool exact;
   final SquareRule rule;
   final PatternEditor editor;
+
+  /// How many stitches the photo was divided into.
+  final int _columns, _rows;
+
+  /// The part of the pattern that was made from the photo.
+  PhotoSquares get photoSquares =>
+      PhotoSquares(editor.origin, _columns, _rows, exact: exact);
+
+  /// Whether that is not simply all of it.
+  bool get isResized =>
+      editor.origin != const Point(0, 0) ||
+      editor.pattern.width != _columns ||
+      editor.pattern.height != _rows;
 
   /// Shows where nothing is stitched.
   Rgb fabricColor;
@@ -315,6 +349,62 @@ class SquaredPattern {
   static Map<String, Object?> describe(PhotoDetails details) => {
     if (!details.isNone)
       _details: {'outlines': details.outlines, 'edges': details.edges},
+  };
+}
+
+/// Where the photo is on a pattern whose size has changed.
+class PhotoSquares {
+  const PhotoSquares(
+    this.origin,
+    this.columns,
+    this.rows, {
+    required this.exact,
+  });
+
+  /// The first square of the photo. May be outside the pattern.
+  final Point<int> origin;
+
+  /// How many stitches the photo was divided into.
+  final int columns, rows;
+
+  /// As in [SquaredPattern.exact].
+  final bool exact;
+
+  /// Older versions don't know this field, and keep it.
+  static const _field = 'photoSquares';
+
+  Map<String, Object?> toExtra() => {
+    _field: {
+      'left': origin.x,
+      'top': origin.y,
+      'columns': columns,
+      'rows': rows,
+      'exact': exact,
+    },
+  };
+
+  static Map<String, Object?> without(Map<String, Object?> extra) =>
+      extra.containsKey(_field) ? ({...extra}..remove(_field)) : extra;
+
+  /// Null if [extra] has none, or none that is possible with such a photo.
+  static PhotoSquares? read(
+    Map<String, Object?> extra,
+    int photoWidth,
+    int photoHeight,
+  ) => switch (extra[_field]) {
+    {
+      'left': final int left,
+      'top': final int top,
+      'columns': final int columns,
+      'rows': final int rows,
+      'exact': final bool exact,
+    }
+        when columns >= 1 &&
+            rows >= 1 &&
+            columns <= photoWidth &&
+            rows <= photoHeight =>
+      PhotoSquares(Point(left, top), columns, rows, exact: exact),
+    _ => null,
   };
 }
 

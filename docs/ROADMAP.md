@@ -19,7 +19,7 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 19 | ☑ Open OXS files | Medium | 1.4 |
 | 20 | ☑ More thread brands | Medium | 1.5 |
 | 21 | ☑ Symmetry while drawing | Small to medium | 1.5 |
-| 22 | ☐ Change the canvas size | Medium | |
+| 22 | ☑ Change the canvas size | Medium | 1.5 |
 | 23 | ☐ Use only my threads | Medium | |
 | 24 | ☐ Saved motifs and borders | Medium | |
 | 25 | ☐ More lettering | Medium | |
@@ -182,10 +182,15 @@ What you draw also appears mirrored left and right, top and bottom, or both. For
 
 ## Phase 22: change the canvas size
 
-Add or take away rows and columns on each side of a pattern, or trim the bare fabric around it.
+☑ Done on 27 December 2026.
 
-- Warns before stitches are cut off.
-- Difficult part: the undo history counts squares along the rows, and the Detail tool needs to know which part of the photo a square came from. Older versions must still open the project correctly.
+Add or take away rows and columns on each side of a pattern, or trim the bare fabric around it. It's in the menu of the Edit step, beside the fabric colour.
+
+- A preview shows the new edges, and what would be cut off is counted before you agree.
+- It is one step to undo, also after saving and opening the project again.
+- The photo stays behind the squares that were made from it, for Detail, picking colours and comparing. Squares that were added have none.
+- Finished patterns keep their size until you update them, as with any other change.
+- Version 1.4 opens such projects with every stitch, but without the steps to undo. Tested with the released version.
 
 ## Phase 23: use only my threads
 

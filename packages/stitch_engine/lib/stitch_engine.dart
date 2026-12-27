@@ -27,6 +27,7 @@ export 'src/piece.dart';
 export 'src/rare_colors.dart';
 export 'src/rgb.dart';
 export 'src/rgb_image.dart';
+export 'src/shapes.dart';
 export 'src/square.dart' show SquareMethod, maxSquareSize, squareImage;
 export 'src/square_grid.dart';
 export 'src/symbols.dart';

@@ -7,6 +7,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 import '../l10n/texts.dart';
 import '../export/threads_in_use.dart';
 import '../project/exports.dart';
+import '../project/highlight.dart';
 import '../project/pattern_tools.dart';
 import '../project/session.dart';
 import '../project/stitch_kind.dart';
@@ -14,8 +15,10 @@ import '../project/stitched_size.dart';
 import '../widgets/color_names.dart';
 import '../widgets/detail_painter.dart';
 import '../widgets/dialogs.dart';
+import '../widgets/fabric_color.dart';
 import '../widgets/fabric_picker.dart';
 import '../widgets/grid.dart';
+import '../widgets/highlight_button.dart';
 import '../widgets/mini_map.dart';
 import '../widgets/pattern_painter.dart';
 import '../widgets/photo_view.dart';
@@ -35,6 +38,8 @@ Map<ShortcutActivator, VoidCallback> patternShortcuts(ProjectSession session) {
         tools.redo,
     const SingleActivator(LogicalKeyboardKey.keyG): () =>
         session.tools.showGrid = !session.tools.showGrid,
+    const SingleActivator(LogicalKeyboardKey.keyH): () =>
+        session.tools.highlighting = !session.tools.highlighting,
     const SingleActivator(LogicalKeyboardKey.escape): () => tools.select(null),
   };
 }
@@ -94,8 +99,14 @@ class _PatternScreenState extends State<PatternScreen> {
   }
 
   Future<void> _chooseFabric() async {
-    final fabric = await chooseFabric(context, Fabric.load(_session.storage));
-    if (fabric != null) _tools.setFabric(fabric);
+    final chosen = await chooseFabric(
+      context,
+      Fabric.load(_session.storage),
+      Rgb.fromValue(_tools.chart!.fabric.color),
+    );
+    if (chosen case (final fabric, final color)) {
+      _tools.setFabric(fabric, color);
+    }
   }
 
   Future<void> _remove() async {
@@ -111,11 +122,15 @@ class _PatternScreenState extends State<PatternScreen> {
   /// The size when finished, on the pattern's own fabric.
   String _finishedSize() {
     final chart = _tools.chart!;
-    return describeOnFabric(
+    final size = describeOnFabric(
       _session.storage,
       StitchedSize(chart.width, chart.height),
       chart.fabric.countPerInch.toDouble(),
     );
+    final color = Rgb.fromValue(chart.fabric.color);
+    return color == const Rgb(255, 255, 255)
+        ? size
+        : '$size. ${texts.fabricColor}: ${describeFabricColor(color)}';
   }
 
   Future<void> _export() async {
@@ -325,11 +340,13 @@ class _PatternScreenState extends State<PatternScreen> {
             tooltip: texts.redo,
             onPressed: _tools.canRedo ? _tools.redo : null,
           ),
+          if (!isLowScreen(context)) HighlightButton(_session.tools),
           PopupMenuButton<VoidCallback>(
             icon: const Icon(Icons.tune),
             tooltip: texts.patternOptions,
             onSelected: (action) => action(),
-            itemBuilder: (_) => [
+            itemBuilder: (context) => [
+              if (isLowScreen(context)) highlightMenuItem(_session.tools),
               CheckedPopupMenuItem(
                 value: () => _session.tools.showGrid = !_session.tools.showGrid,
                 checked: _session.tools.showGrid,
@@ -379,6 +396,7 @@ class _PatternScreenState extends State<PatternScreen> {
   }) => PictureLoader(
     session: _session,
     image: image,
+    highlight: _tools.highlight,
     builder: (shown, picture) {
       final size = Size(picture.width.toDouble(), picture.height.toDouble());
       // While another loads, this is still the old one.
@@ -407,6 +425,24 @@ class _PatternScreenState extends State<PatternScreen> {
                 photoSize: size,
                 position: _position,
                 largest: small ? 110 : 160,
+              ),
+            ),
+          if (chart != null &&
+              _session.tools.highlighting &&
+              _tools.selected == null)
+            Positioned(
+              left: 8,
+              top: 8,
+              // Beside the overview.
+              right: (small ? 110 : 160) + 16,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(texts.highlightHint),
+                  ),
+                ),
               ),
             ),
           if (chart != null && _tools.view != PatternView.colors)
@@ -456,17 +492,25 @@ class _PatternScreenState extends State<PatternScreen> {
     ProjectImage shown,
   ) {
     final chart = shown.finished?.chart;
-    final details = DetailPainter.ofImage(shown);
-    if (chart != null &&
+    var highlight = shown == _tools.image ? _tools.highlight : null;
+    final showsSymbols =
+        chart != null &&
         _tools.view != PatternView.colors &&
-        scale >= PatternPainter.smallestScale) {
+        scale >= PatternPainter.smallestScale;
+    // The symbols are on white, whatever the colour.
+    if (showsSymbols && highlight != null && _tools.view != PatternView.both) {
+      highlight = Highlight(highlight.color);
+    }
+    final details = DetailPainter.ofImage(shown, highlight);
+    if (showsSymbols) {
       _painter.paint(
         canvas,
         visible,
         chart,
         onColors: _tools.view == PatternView.both,
         selected: shown == _tools.image ? _tools.selected?.cell : null,
-        highlight: const Color(0xffffe082),
+        mark: const Color(0xffffe082),
+        highlight: highlight,
       );
     } else {
       details?.paintParts(canvas, visible);

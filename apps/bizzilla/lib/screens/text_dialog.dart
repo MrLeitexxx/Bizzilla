@@ -8,13 +8,17 @@ import '../project/stitched_size.dart';
 import '../widgets/color_names.dart';
 
 /// Asks for text to stitch in [color]. Returns null if the user cancels.
-Future<Piece?> chooseText(BuildContext context, StitchColor color) =>
-    showDialog(context: context, builder: (_) => _TextDialog(color));
+Future<Piece?> chooseText(
+  BuildContext context,
+  StitchColor color, {
+  Rgb fabric = const Rgb(255, 255, 255),
+}) => showDialog(context: context, builder: (_) => _TextDialog(color, fabric));
 
 class _TextDialog extends StatefulWidget {
-  const _TextDialog(this.color);
+  const _TextDialog(this.color, this.fabric);
 
   final StitchColor color;
+  final Rgb fabric;
 
   @override
   State<_TextDialog> createState() => _TextDialogState();
@@ -76,7 +80,9 @@ class _TextDialogState extends State<_TextDialog> {
             if (piece != null) ...[
               SizedBox(
                 height: 100,
-                child: CustomPaint(painter: _PiecePainter(piece)),
+                child: CustomPaint(
+                  painter: _PiecePainter(piece, widget.fabric),
+                ),
               ),
               Text(
                 texts.sizeInStitches(
@@ -103,15 +109,16 @@ class _TextDialogState extends State<_TextDialog> {
   }
 }
 
-/// Shows all of a piece on white fabric.
+/// Shows all of a piece on the fabric.
 class _PiecePainter extends CustomPainter {
-  _PiecePainter(this.piece);
+  _PiecePainter(this.piece, this.fabric);
 
   final Piece piece;
+  final Rgb fabric;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    canvas.drawRect(Offset.zero & size, Paint()..color = colorOnScreen(fabric));
     final scale = min(
       (size.width - 8) / piece.width,
       (size.height - 8) / piece.height,

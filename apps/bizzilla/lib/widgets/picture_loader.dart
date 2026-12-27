@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/texts.dart';
+import '../project/highlight.dart';
 import '../project/session.dart';
 
 /// Loads the picture of [image], and again whenever it changes. Keeps showing
@@ -13,11 +14,13 @@ class PictureLoader extends StatefulWidget {
     super.key,
     required this.session,
     required this.image,
+    this.highlight,
     required this.builder,
   });
 
   final ProjectSession session;
   final ProjectImage image;
+  final Highlight? highlight;
   final Widget Function(ProjectImage shown, ui.Image picture) builder;
 
   @override
@@ -44,7 +47,7 @@ class _PictureLoaderState extends State<PictureLoader> {
 
   Future<void> _load() async {
     final image = widget.image;
-    final loading = widget.session.pictureOf(image);
+    final loading = widget.session.pictureOf(image, widget.highlight);
     // It's the same one for as long as the version doesn't change.
     if (identical(loading, _loading)) return;
     _loading = loading;

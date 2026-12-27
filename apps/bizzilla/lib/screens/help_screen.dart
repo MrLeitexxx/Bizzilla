@@ -64,7 +64,9 @@ List<(String, String)> get _keys => [
   (texts.deleteKey, texts.clearArea),
   (texts.arrows, texts.keyMovePiece),
   ('E', texts.eraser),
+  (texts.shift, texts.keyEven),
   ('G', texts.showGrid),
+  ('H', texts.highlightColor),
   (texts.escape, texts.keyEscape),
 ];
 

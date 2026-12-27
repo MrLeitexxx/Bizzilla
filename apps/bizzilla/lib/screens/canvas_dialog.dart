@@ -2,16 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stitch_engine/stitch_engine.dart' show ThreadBrand;
+import 'package:stitch_engine/stitch_engine.dart' show Rgb, ThreadBrand;
 
 import '../l10n/texts.dart';
 import '../project/session.dart';
 import '../project/stitched_size.dart';
 import '../project/storage.dart';
+import '../widgets/fabric_color.dart';
 import '../widgets/fabric_picker.dart';
 
 /// Where a pattern starts without a photo.
-typedef BlankCanvas = ({String title, StitchedSize size, ThreadBrand? brand});
+typedef BlankCanvas = ({
+  String title,
+  StitchedSize size,
+  ThreadBrand? brand,
+  Rgb fabricColor,
+});
 
 /// Asks for the size and threads of an empty pattern. Returns null if the user
 /// cancels.
@@ -33,6 +39,7 @@ class _CanvasDialogState extends State<_CanvasDialog> {
   final _width = TextEditingController(text: '100');
   final _height = TextEditingController(text: '100');
   ThreadBrand? _brand = ThreadBrand.dmc;
+  Rgb _fabricColor = const Rgb(255, 255, 255);
 
   @override
   void dispose() {
@@ -61,6 +68,7 @@ class _CanvasDialogState extends State<_CanvasDialog> {
       title: title.isEmpty ? texts.myPattern : title,
       size: size,
       brand: _brand,
+      fabricColor: _fabricColor,
     ));
   }
 
@@ -112,6 +120,10 @@ class _CanvasDialogState extends State<_CanvasDialog> {
             FabricPicker(
               fabric ?? Fabric.load(widget.storage),
               onChanged: (fabric) => setState(() => _fabric = fabric),
+            ),
+            FabricColorField(
+              _fabricColor,
+              onChanged: (color) => setState(() => _fabricColor = color),
             ),
             DropdownButtonFormField<ThreadBrand?>(
               initialValue: _brand,

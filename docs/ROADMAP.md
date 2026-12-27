@@ -13,9 +13,9 @@ Phases 9–14 were requested on 24 December 2026 and released in version 1.1.0 a
 | 13 | ☑ Select, copy, mirror and text | Large | 1.1 |
 | 14 | ☑ Backstitch and part stitches | Very large | 1.1 |
 | 15 | ☑ Outlines and edges from the photo | Large | 1.3 |
-| 16 | ☐ Highlight one colour | Small | |
-| 17 | ☐ Fabric colour | Small | |
-| 18 | ☐ Lines, rectangles and circles | Small to medium | |
+| 16 | ☑ Highlight one colour | Small | 1.4 |
+| 17 | ☑ Fabric colour | Small | 1.4 |
+| 18 | ☑ Lines, rectangles and circles | Small to medium | 1.4 |
 | 19 | ☐ Open OXS files | Medium | |
 | 20 | ☐ More thread brands | Small for each brand | |
 | 21 | ☐ Symmetry while drawing | Small to medium | |
@@ -113,22 +113,29 @@ A button in the Compare step shows the next pattern with details that full stitc
 
 ## Phase 16: highlight one colour
 
-Choose a thread, and everything else fades, so that it's easy to see where it is used. For the Edit and Pattern steps.
+☑ Built on 27 December 2026, not released yet.
+
+A light bulb in the Edit and Pattern steps makes everything but one colour fade, so that it's easy to see where it is used.
 
 - Shows full stitches, part stitches and backstitch of that colour.
 - Only changes what is on the screen, not the pattern.
+- The rest fades to white, or to dark grey if the colour itself is light.
 
 ## Phase 17: fabric colour
 
-Choose the colour of the fabric next to its count, and see the design on it.
+☑ Built on 27 December 2026, not released yet.
 
-- The project format and the OXS export already have a place for it. It is always white so far.
+Choose the colour of the fabric, from usual ones or any other, and see the design on it.
+
+- It is the same for all patterns of a project. The project format and the OXS export already had a place for it.
 - Bare squares show the fabric in every view and in saved pictures. The chart in the PDF stays white, so that it is easy to read and doesn't waste ink.
-- To decide: whether a photo's background can become bare fabric in one step.
+- A photo's background becomes bare fabric with Replace and the eraser. The help explains it.
 
 ## Phase 18: lines, rectangles and circles
 
-With Draw, choose a shape and drag from one end to the other. Rectangles and circles can be an outline or filled.
+☑ Built on 27 December 2026, not released yet.
+
+With Draw, choose a shape and drag from one end to the other. Rectangles, circles and ovals can be an outline or filled. Shift makes lines straight, and other shapes as wide as they are tall.
 
 - The shape can be seen while dragging, and is one step to undo.
 - Works with full stitches, and with the eraser. Straight backstitch lines can already be drawn.

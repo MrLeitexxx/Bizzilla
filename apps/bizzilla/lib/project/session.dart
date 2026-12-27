@@ -14,6 +14,7 @@ import '../photo_location.dart';
 import 'background.dart';
 import 'color_choice.dart';
 import 'edit_tools.dart';
+import 'highlight.dart';
 import 'pattern_tools.dart';
 import 'project.dart';
 import 'stitched_size.dart';
@@ -165,6 +166,7 @@ class ProjectSession extends ChangeNotifier {
     required String title,
     required StitchedSize size,
     ThreadBrand? brand,
+    Rgb fabricColor = const Rgb(255, 255, 255),
   }) async {
     final StitchedSize(:width, :height) = size;
     // The format needs a photo, and so does version 1.0. This one is plain.
@@ -191,6 +193,7 @@ class ProjectSession extends ChangeNotifier {
                 squareSize: 1,
                 rule: SquareRule.median,
                 editor: PatternEditor(StitchPattern.empty(width, height)),
+                fabricColor: fabricColor,
               ),
             ],
           ),
@@ -592,6 +595,7 @@ class ProjectSession extends ChangeNotifier {
       exact: exactSize != null,
       rule: squareRule,
       editor: PatternEditor(pattern),
+      fabricColor: project.fabricColor,
       extra: SquaredPattern.describe(details),
     );
     version.patterns.add(squared);
@@ -605,6 +609,7 @@ class ProjectSession extends ChangeNotifier {
     saved: pattern.saved,
     id: pattern.id,
     title: project.title,
+    fabricColor: pattern.fabricColor,
   ).$1;
 
   /// Makes a pattern with symbols from [pattern] as it is now. Colours that
@@ -618,11 +623,11 @@ class ProjectSession extends ChangeNotifier {
     final chart = makePattern(
       draftOf(pattern),
       previous: like?.chart,
-      fabric: _fabric(like?.chart.fabric),
+      fabric: _fabric(like?.chart.fabric, pattern.fabricColor),
     );
     if (like != null && replace) {
       like.chart = chart;
-      _pictures.remove(chart.id);
+      _forget(chart.id);
       _changed();
       return like;
     }
@@ -636,10 +641,10 @@ class ProjectSession extends ChangeNotifier {
   }
 
   /// The fabric that the user chose, with everything else from [old].
-  ChartFabric _fabric(ChartFabric? old) => ChartFabric(
+  ChartFabric _fabric(ChartFabric? old, Rgb color) => ChartFabric(
     name: old?.name ?? const ChartFabric().name,
     countPerInch: Fabric.load(storage).countPerInch,
-    color: old?.color ?? const ChartFabric().color,
+    color: color.value,
     extra: old?.extra ?? const {},
   );
 
@@ -647,8 +652,29 @@ class ProjectSession extends ChangeNotifier {
     unawaited(fabric.save(storage));
     changeChart(
       finished,
-      finished.chart.copyWith(fabric: _fabric(finished.chart.fabric)),
+      finished.chart.copyWith(
+        fabric: _fabric(
+          finished.chart.fabric,
+          Rgb.fromValue(finished.chart.fabric.color),
+        ),
+      ),
     );
+  }
+
+  /// Puts every pattern of the project on fabric of this colour.
+  void setFabricColor(Rgb color) {
+    for (final pattern in project.versions.expand((v) => v.patterns)) {
+      pattern.fabricColor = color;
+      _forget(pattern.id);
+      for (final finished in pattern.patterns) {
+        final chart = finished.chart;
+        finished.chart = chart.copyWith(
+          fabric: chart.fabric.withColor(color.value),
+        );
+        _forget(chart.id);
+      }
+    }
+    _changed();
   }
 
   void changeChart(FinishedPattern finished, Chart chart) {
@@ -658,7 +684,7 @@ class ProjectSession extends ChangeNotifier {
 
   void removeFinished(ProjectImage image) {
     project.removeFinished(image.colors!, image.pattern!, image.finished!);
-    _pictures.remove(image.id);
+    _forget(image.id);
     _changed();
   }
 
@@ -670,7 +696,7 @@ class ProjectSession extends ChangeNotifier {
     } else {
       project.removeColors(version);
     }
-    _pictures.remove(image.id);
+    _forget(image.id);
     final remaining = images;
     if (!remaining.contains(left)) left = ProjectImage.photo;
     if (!remaining.contains(right)) right = remaining.last;
@@ -683,7 +709,7 @@ class ProjectSession extends ChangeNotifier {
     bool Function(PatternEditor editor) change,
   ) {
     if (!change(image.pattern!.editor)) return false;
-    _pictures.remove(image.id);
+    _forget(image.id);
     _changed();
     return true;
   }
@@ -691,6 +717,11 @@ class ProjectSession extends ChangeNotifier {
   // Pictures and matched photos can be made again at any time, so only a few
   // are kept in memory.
   final _pictures = <String, Future<ui.Image>>{};
+
+  /// Call after changing what [pictureOf] shows for the image with this ID.
+  void _forget(String id) =>
+      _pictures.removeWhere((key, _) => key.startsWith(id));
+
   final _matched = <String, MatchedImage>{};
 
   void _remember(String id, MatchedImage matched) {
@@ -700,15 +731,17 @@ class ProjectSession extends ChangeNotifier {
     if (_matched.length > 2) _matched.remove(_matched.keys.first);
   }
 
-  Future<ui.Image> pictureOf(ProjectImage image) {
-    final known = _pictures.remove(image.id);
-    final picture = known ?? _makePicture(image);
+  /// Shows a pattern with one pixel for each stitch.
+  Future<ui.Image> pictureOf(ProjectImage image, [Highlight? highlight]) {
+    final key = highlight == null ? image.id : '${image.id} $highlight';
+    final known = _pictures.remove(key);
+    final picture = known ?? _makePicture(image, highlight);
     if (known == null) {
       // Try again next time if it fails, for lack of memory perhaps.
-      picture.then<void>((_) {}, onError: (_) => _pictures.remove(image.id));
+      picture.then<void>((_) {}, onError: (_) => _pictures.remove(key));
     }
     // Put it last, as the most recently used.
-    _pictures[image.id] = picture;
+    _pictures[key] = picture;
     if (_pictures.length > 4) {
       _pictures.remove(
         _pictures.keys.firstWhere((id) => id != ProjectImage.photo.id),
@@ -717,12 +750,15 @@ class ProjectSession extends ChangeNotifier {
     return picture;
   }
 
-  Future<ui.Image> _makePicture(ProjectImage image) async {
+  Future<ui.Image> _makePicture(
+    ProjectImage image,
+    Highlight? highlight,
+  ) async {
     if (image.finished?.chart case final chart?) {
-      final colors = [
+      final colors = _shown([
         Rgb.fromValue(chart.fabric.color),
         for (final color in chart.palette) Rgb.fromValue(color.color),
-      ];
+      ], highlight);
       return pictureFromRgba(
         chart.width,
         chart.height,
@@ -733,7 +769,11 @@ class ProjectSession extends ChangeNotifier {
       );
     }
     if (image.pattern case final pattern?) {
-      return pictureOfStitches(pattern.editor.pattern);
+      return pictureOfStitches(
+        pattern.editor.pattern,
+        fabric: pattern.fabricColor,
+        highlight: highlight,
+      );
     }
     final version = image.colors;
     if (version == null) return photoPicture;
@@ -762,22 +802,33 @@ int? _behind(Quarters? quarters) {
       .color;
 }
 
+List<Rgb> _shown(List<Rgb> colors, Highlight? highlight) => highlight == null
+    ? colors
+    : [for (final (i, color) in colors.indexed) highlight.show(i, color)];
+
 /// One pixel for each stitch. The ones in [changes] get another colour.
 Future<ui.Image> pictureOfStitches(
-  StitchPattern pattern, [
+  StitchPattern pattern, {
+  Rgb fabric = const Rgb(255, 255, 255),
+  Highlight? highlight,
   Map<int, StitchColor> changes = const {},
-]) => pictureFromRgba(
-  pattern.width,
-  pattern.height,
-  toRgba(
-    pattern.cells.length,
-    (i) => switch (_behind(pattern.partStitches[i])) {
-      final color? => pattern.palette[color - 1].color,
-      null =>
-        (changes[i] ?? pattern.colorOf(i))?.color ?? const Rgb(255, 255, 255),
-    },
-  ),
-);
+}) {
+  final colors = _shown([
+    fabric,
+    for (final color in pattern.palette) color.color,
+  ], highlight);
+  return pictureFromRgba(
+    pattern.width,
+    pattern.height,
+    toRgba(
+      pattern.cells.length,
+      (i) => switch (_behind(pattern.partStitches[i])) {
+        final color? => colors[color],
+        null => changes[i]?.color ?? colors[pattern.cells[i]],
+      },
+    ),
+  );
+}
 
 Future<ui.Image> _pictureOf(RgbImage photo) => pictureFromRgba(
   photo.width,

@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:stitch_engine/stitch_engine.dart' show Rgb;
 
 import '../l10n/texts.dart';
 import '../project/stitched_size.dart';
+import 'fabric_color.dart';
 
 /// Lets the user choose how many stitches fit on their fabric.
 class FabricPicker extends StatefulWidget {
@@ -105,9 +107,14 @@ class _FabricPickerState extends State<FabricPicker> {
 }
 
 /// Asks for the fabric. Returns null if the user cancels.
-Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
+Future<(Fabric, Rgb)?> chooseFabric(
+  BuildContext context,
+  Fabric current,
+  Rgb currentColor,
+) {
   Fabric? fabric = current;
-  return showDialog<Fabric>(
+  var color = currentColor;
+  return showDialog<(Fabric, Rgb)>(
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => AlertDialog(
@@ -115,9 +122,19 @@ Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
         scrollable: true,
         content: SizedBox(
           width: 360,
-          child: FabricPicker(
-            current,
-            onChanged: (value) => setState(() => fabric = value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              FabricPicker(
+                current,
+                onChanged: (value) => setState(() => fabric = value),
+              ),
+              FabricColorField(
+                color,
+                onChanged: (value) => setState(() => color = value),
+              ),
+            ],
           ),
         ),
         actions: [
@@ -126,9 +143,10 @@ Future<Fabric?> chooseFabric(BuildContext context, Fabric current) {
             child: Text(texts.cancel),
           ),
           FilledButton(
-            onPressed: fabric == null
-                ? null
-                : () => Navigator.pop(context, fabric),
+            onPressed: switch (fabric) {
+              null => null,
+              final fabric => () => Navigator.pop(context, (fabric, color)),
+            },
             child: Text(texts.useThisFabric),
           ),
         ],

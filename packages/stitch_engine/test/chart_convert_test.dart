@@ -139,4 +139,20 @@ void main() {
     expect(again.palette.single.threads.single.brand, 'Madeira');
     expect(again.revision, 1);
   });
+
+  test('keeps the fabric colour, and raises the revision with it', () {
+    final (saved, _) = chartFromEditor(editor());
+    expect(saved.fabric.color, 0xffffff);
+    const navy = Rgb(30, 42, 74);
+    final (chart, history) = chartFromEditor(
+      editor(),
+      saved: saved,
+      fabricColor: navy,
+    );
+    expect(chart.fabric.color, navy.value);
+    expect(chart.fabric.countPerInch, saved.fabric.countPerInch);
+    expect(chart.revision, saved.revision + 1);
+    expect(history.chartRevision, chart.revision);
+    expect(sameStitches(saved, chart), isTrue);
+  });
 }

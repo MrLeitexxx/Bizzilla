@@ -334,6 +334,13 @@ class Fabric {
   final int color;
   final Map<String, Object?> extra;
 
+  Fabric withColor(int color) => Fabric(
+    name: name,
+    countPerInch: countPerInch,
+    color: color,
+    extra: extra,
+  );
+
   Map<String, Object?> toJson() => {
     ...extra,
     'name': name,

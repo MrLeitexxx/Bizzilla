@@ -1144,11 +1144,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get helpEditText =>
-      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
+      'Qui puoi migliorare lo schema a mano. Ogni modifica si può annullare, anche dopo aver chiuso e riaperto il progetto.\n\n• Sposta: guardati intorno senza cambiare niente.\n• Disegna: trascina sui quadretti per colorarli.\n• Forme: con Disegna e i punti interi, il pulsante accanto ai tipi di punto offre linee, rettangoli, cerchi e ovali. Trascina da un’estremità o da un angolo all’altro. Sul computer, tieni premuto Maiusc per una linea dritta, un quadrato o un cerchio.\n• Riempi: colora un’area collegata.\n• Sostituisci: cambia un colore in tutto lo schema.\n• Punti parziali e punto scritto: con Disegna, scegli che cosa ricamare. I tre quarti di punto, i mezzi punti e i quarti di punto vanno nell’angolo del quadretto che tocchi. Un punto intero che perde un angolo diventa tre quarti di punto. Per il punto scritto, trascina da un angolo di un quadretto a un altro.\n• Gomma: con Disegna, Riempi o Sostituisci, lascia la tela vuota invece di un colore. I quadretti senza punto hanno un puntino. Per togliere lo sfondo di una foto, scegli Sostituisci e Gomma, e tocca i suoi colori.\n• Dettaglio: segna dei quadretti, per esempio intorno agli occhi, e premi Aggiungi dettaglio. Ricevono nuovi colori direttamente dalla foto.\n• Seleziona, copia e testo: trascina per selezionare un’area. Poi trascina al suo interno per spostare i punti, oppure copiali, specchiali, ruotali o toglili. Puoi incollare anche in un altro progetto. Testo scrive parole con semplici lettere a punti. Ciò che sposti, incolli o scrivi entra nello schema solo quando premi Posiziona.\n\nIl pulsante colorato mostra il colore che stai usando. Toccalo per sceglierne un altro, oppure tieni il dito su un quadretto per prendere il suo colore. Evidenzia un colore, la lampadina, attenua tutto il resto, così vedi dove si trova questo colore.\n\nColore della tela, nel menu in alto, mostra lo schema su una tela colorata. È lo stesso per tutti gli schemi di un progetto.\n\nCon il mouse, il tasto destro prende un colore, oppure toglie i segni quando usi Dettaglio. Il tasto centrale sceglie un colore per un quadretto, oppure sposta l’immagine se trascini.\n\nAlcuni colori possono servire solo per pochi punti. Il pulsante Sostituisci i colori rari li cambia con colori simili, così ti servono meno fili. Togli i punti isolati cerca i punti senza un vicino dello stesso colore e mostra lo schema senza di loro.';
 
   @override
   String get helpPatternText =>
-      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
+      'Ogni colore ora ha un simbolo. Ingrandisci per vederli. La piccola panoramica mostra dove sei, e puoi trascinarla per andare altrove.\n\nPer cambiare un simbolo, tocca un quadretto e poi il pulsante con il suo filo. Puoi anche scegliere il filo nell’elenco. Per vedere dove si trova un colore, tocca un punto e attiva Evidenzia un colore, la lampadina.\n\nNessun simbolo è un altro girato o riflesso. Gli schemi creati prima della versione 1.2 mantengono i loro simboli, nel caso tu stia già ricamando. Per usare i nuovi simboli, elimina lo schema in questo passaggio e crealo di nuovo.\n\nL’elenco mostra anche circa quante matassine servono. Vale per punti a croce con due capi e punti scritti con uno, da matassine di 8 metri, con un po’ di filo in più. Il tuo ricamo può richiederne di più o di meno.\n\nQuando lo schema è pronto, premi Esporta:\n\n• PDF: da stampare, o da usare in un’app che segue i tuoi progressi, come Pattern Keeper. Contiene l’elenco dei fili e le pagine numerate.\n• OXS: per altri programmi di punto croce.\n• Immagine: da guardare o condividere.\n\nSe modifichi i punti più tardi, questo passaggio ti propone di aggiornare lo schema. I colori mantengono i loro simboli.';
 
   @override
   String get helpSaving => 'Salvataggio e backup';
@@ -1581,4 +1581,73 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get highlightColor => 'Evidenzia un colore';
+
+  @override
+  String get highlightHint => 'Tocca un punto per evidenziare il suo colore.';
+
+  @override
+  String get highlightUnused => 'Questo colore non è nello schema';
+
+  @override
+  String get fabricColor => 'Colore della tela';
+
+  @override
+  String get fabricColorMenu => 'Colore della tela…';
+
+  @override
+  String get antiqueWhite => 'Bianco antico';
+
+  @override
+  String get cream => 'Crema';
+
+  @override
+  String get beige => 'Beige';
+
+  @override
+  String get lightPink => 'Rosa chiaro';
+
+  @override
+  String get lightBlue => 'Azzurro';
+
+  @override
+  String get lightGreen => 'Verde chiaro';
+
+  @override
+  String get darkGreen => 'Verde scuro';
+
+  @override
+  String get navy => 'Blu scuro';
+
+  @override
+  String get shapeFree => 'A mano libera';
+
+  @override
+  String get shapeLine => 'Linea';
+
+  @override
+  String get shapeRectangle => 'Rettangolo';
+
+  @override
+  String get shapeFilledRectangle => 'Rettangolo pieno';
+
+  @override
+  String get shapeOval => 'Cerchio o ovale';
+
+  @override
+  String get shapeFilledOval => 'Cerchio o ovale pieno';
+
+  @override
+  String shapeNamed(String shape) {
+    return 'Forma: $shape';
+  }
+
+  @override
+  String get shapeHint => 'Trascina da un’estremità o da un angolo all’altro';
+
+  @override
+  String get keyEven =>
+      'Mentre disegni una forma: linea dritta, quadrato o cerchio';
 }

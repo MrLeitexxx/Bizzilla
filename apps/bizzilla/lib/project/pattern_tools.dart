@@ -4,6 +4,7 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 import '../export/threads_in_use.dart';
+import 'highlight.dart';
 import 'project.dart';
 import 'session.dart';
 import 'stitched_size.dart' as size;
@@ -69,6 +70,15 @@ class PatternTools extends ChangeNotifier {
   /// The colour that the user pointed at, as the squares refer to it.
   ChartThreadInUse? get selected =>
       _threads.where((thread) => thread.cell == _selected).firstOrNull;
+
+  /// Makes everything but the selected colour fade, if the user asked for that.
+  Highlight? get highlight => switch (selected) {
+    final thread? when _session.tools.highlighting => Highlight.of(
+      thread.cell,
+      Rgb.fromValue(thread.color),
+    ),
+    _ => null,
+  };
 
   void select(int? cell) {
     _selected = cell == 0 ? null : cell;
@@ -161,8 +171,9 @@ class PatternTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setFabric(size.Fabric fabric) {
+  void setFabric(size.Fabric fabric, Rgb color) {
     _session.setFabric(finished!, fabric);
+    if (color.value != chart!.fabric.color) _session.setFabricColor(color);
     notifyListeners();
   }
 

@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
         title: canvas.title,
         size: canvas.size,
         brand: canvas.brand,
+        fabricColor: canvas.fabricColor,
       ),
     );
   }

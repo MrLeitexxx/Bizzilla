@@ -90,8 +90,13 @@ class _OutlinesScreenState extends State<OutlinesScreen> {
     super.dispose();
   }
 
-  Future<_Result> _resultOf(StitchPattern pattern) async =>
-      (pattern: pattern, picture: await pictureOfStitches(pattern));
+  Future<_Result> _resultOf(StitchPattern pattern) async => (
+    pattern: pattern,
+    picture: await pictureOfStitches(
+      pattern,
+      fabric: _session.project.fabricColor,
+    ),
+  );
 
   Future<void> _find() async {
     _working?.cancel();

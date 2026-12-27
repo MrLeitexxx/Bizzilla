@@ -112,6 +112,7 @@ class Project {
         saved: pattern.saved,
         id: pattern.id,
         title: title,
+        fabricColor: pattern.fabricColor,
       );
       charts.add(chart);
       histories[chart.id] = history;
@@ -171,6 +172,11 @@ class Project {
       otherFiles: _opened?.otherFiles ?? const {},
     );
   }
+
+  /// The fabric for the next pattern: that of the last one.
+  Rgb get fabricColor =>
+      versions.expand((v) => v.patterns).lastOrNull?.fabricColor ??
+      const Rgb(255, 255, 255);
 
   /// Remembers what was saved, so that charts keep their revision until they
   /// change again.
@@ -263,9 +269,13 @@ class SquaredPattern {
     required this.rule,
     required this.editor,
     this.saved,
+    Rgb? fabricColor,
     List<FinishedPattern>? patterns,
     this.extra = const {},
   }) : id = id ?? newId(),
+       fabricColor =
+           fabricColor ??
+           Rgb.fromValue((saved?.fabric ?? const Fabric()).color),
        patterns = patterns ?? [];
 
   final String id;
@@ -280,6 +290,9 @@ class SquaredPattern {
   final bool exact;
   final SquareRule rule;
   final PatternEditor editor;
+
+  /// Shows where nothing is stitched.
+  Rgb fabricColor;
 
   /// The chart as it was last saved.
   Chart? saved;

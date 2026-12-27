@@ -6,6 +6,8 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 import 'area_tool.dart';
+import 'draw_shape.dart';
+import 'highlight.dart';
 import 'session.dart';
 import 'stitch_kind.dart';
 
@@ -68,11 +70,20 @@ class EditTools extends ChangeNotifier {
   set kind(StitchKind value) => _update(() => _kind = value);
   StitchKind _kind = StitchKind.full;
 
+  /// What dragging draws, when [kind] is a full stitch.
+  DrawShape get shape => _shape;
+  set shape(DrawShape value) => _update(() => _shape = value);
+  DrawShape _shape = DrawShape.free;
+
   /// The squares marked for detail.
   final marked = <int>{};
 
   /// The squares drawn on so far, while the user is still dragging.
   final stroke = <int>{};
+
+  /// The shape that the user is drawing, and how many squares it spans.
+  StitchRows shapeStroke = const {};
+  Point<int>? shapeSize;
 
   /// The same for part stitches, with the corners that they cover.
   final partStroke = <int, int>{};
@@ -92,8 +103,10 @@ class EditTools extends ChangeNotifier {
   final settling = <int, StitchColor?>{};
 
   /// How to use the tool, as it's set now.
-  String get hint => _tool != EditTool.draw || _kind == StitchKind.full
+  String get hint => _tool != EditTool.draw
       ? _tool.hint
+      : _kind == StitchKind.full
+      ? (_shape == DrawShape.free ? _tool.hint : texts.shapeHint)
       : _kind.isPart
       ? texts.partHint
       : _erasing
@@ -121,6 +134,28 @@ class EditTools extends ChangeNotifier {
     _update(() => _gridColor = value);
     _session.storage.set('gridColor', value.value);
   }
+
+  /// Whether everything but one colour fades.
+  bool get highlighting => _highlighting;
+  set highlighting(bool value) => _update(() => _highlighting = value);
+  bool _highlighting = false;
+
+  /// Makes everything but [color] fade, if the user asked for that.
+  Highlight? get highlight {
+    if (!_highlighting || _image == null) return null;
+    // A colour that isn't in the pattern yet becomes the next one.
+    final palette = pattern.palette;
+    final at = palette.indexOf(_color);
+    return Highlight.of(at < 0 ? palette.length + 1 : at + 1, _color.color);
+  }
+
+  /// Whether the user highlights a colour that no stitch has.
+  bool get highlightsNothing =>
+      _highlighting && !pattern.uses().containsKey(_color);
+
+  /// The fabric under the pattern.
+  Rgb get fabricColor => _image!.pattern!.fabricColor;
+  set fabricColor(Rgb value) => _update(() => _session.setFabricColor(value));
 
   /// The colour to draw, fill and replace with.
   StitchColor get color => _color;
@@ -275,9 +310,19 @@ class EditTools extends ChangeNotifier {
   /// How far from a line the eraser still takes it, in squares.
   static const _lineReach = 0.35;
 
-  void _dragDraw(Offset from, Offset to) {
+  void _dragDraw(Offset from, Offset to, {required bool even}) {
     final start = _start ??= from;
-    if (_kind == StitchKind.full) {
+    if (_kind == StitchKind.full && _shape != DrawShape.free) {
+      Point<int> square(Offset point) =>
+          Point(point.dx.floor(), point.dy.floor());
+      final first = square(start);
+      final last = even ? _shape.evenEnd(first, square(to)) : square(to);
+      shapeStroke = _shape.between(first, last);
+      shapeSize = Point(
+        (last.x - first.x).abs() + 1,
+        (last.y - first.y).abs() + 1,
+      );
+    } else if (_kind == StitchKind.full) {
       stroke.addAll(_between(from, to));
     } else if (_kind.isPart) {
       // They all face the same way as the first.
@@ -304,6 +349,8 @@ class EditTools extends ChangeNotifier {
   void _clearStroke() {
     _start = null;
     stroke.clear();
+    shapeStroke = const {};
+    shapeSize = null;
     partStroke.clear();
     lineStroke = const [];
     erasedLines.clear();
@@ -318,14 +365,15 @@ class EditTools extends ChangeNotifier {
   /// The marks before the current drag, in case it's cancelled.
   Set<int>? _markedBefore;
 
-  void drag(Offset from, Offset to) {
+  /// With [even], shapes are as wide as they are tall.
+  void drag(Offset from, Offset to, {bool even = false}) {
     if (_tool == EditTool.select) {
       area.drag(from, to);
     } else if (_tool == EditTool.detail) {
       _markedBefore ??= {...marked};
       _mark(_between(from, to), remove: erasing);
     } else {
-      _dragDraw(from, to);
+      _dragDraw(from, to, even: even);
     }
     dragged.value++;
   }
@@ -334,8 +382,8 @@ class EditTools extends ChangeNotifier {
     area.endDrag();
     _markedBefore = null;
     final color = ink;
-    if (stroke.isNotEmpty) {
-      final cells = [...stroke];
+    if (stroke.isNotEmpty || shapeStroke.isNotEmpty) {
+      final cells = [...stroke, ..._shapeCells()];
       _clearStroke();
       paintEach({for (final cell in cells) cell: color});
     } else if (partStroke.isNotEmpty) {
@@ -349,6 +397,29 @@ class EditTools extends ChangeNotifier {
         _edit((editor) => editor.drawLines(lines, color));
       }
       notifyListeners();
+    }
+  }
+
+  /// Whether the user is drawing over square number [cell].
+  bool isDrawnOn(int cell) =>
+      stroke.contains(cell) ||
+      (shapeStroke[cell ~/ pattern.width]?.any(
+            (part) =>
+                cell % pattern.width >= part.$1 &&
+                cell % pattern.width < part.$2,
+          ) ??
+          false);
+
+  /// The squares of the shape that are on the pattern.
+  Iterable<int> _shapeCells() sync* {
+    final StitchPattern(:width, :height) = pattern;
+    for (final MapEntry(key: y, value: parts) in shapeStroke.entries) {
+      if (y < 0 || y >= height) continue;
+      for (final (left, right) in parts) {
+        for (var x = max(0, left); x < min(width, right); x++) {
+          yield y * width + x;
+        }
+      }
     }
   }
 
@@ -435,7 +506,7 @@ class EditTools extends ChangeNotifier {
         });
       }
       notifyListeners();
-      _session.pictureOf(_image!).whenComplete(() {
+      _session.pictureOf(_image!, highlight).whenComplete(() {
         // Unless the user drew something else in the meantime.
         cells.forEach(settling.remove);
         if (hasListeners) notifyListeners();

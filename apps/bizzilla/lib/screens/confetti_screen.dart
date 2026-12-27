@@ -15,19 +15,26 @@ import '../widgets/photo_view.dart';
 Future<Map<int, StitchColor>?> showConfettiScreen(
   BuildContext context,
   StitchPattern pattern, {
+  required Rgb fabric,
   Set<int>? within,
 }) => Navigator.push(
   context,
   MaterialPageRoute<Map<int, StitchColor>>(
     fullscreenDialog: true,
-    builder: (_) => ConfettiScreen(pattern, within: within),
+    builder: (_) => ConfettiScreen(pattern, fabric: fabric, within: within),
   ),
 );
 
 class ConfettiScreen extends StatefulWidget {
-  const ConfettiScreen(this.pattern, {super.key, this.within});
+  const ConfettiScreen(
+    this.pattern, {
+    super.key,
+    required this.fabric,
+    this.within,
+  });
 
   final StitchPattern pattern;
+  final Rgb fabric;
 
   /// The only squares that may change, or null for all.
   final Set<int>? within;
@@ -63,7 +70,10 @@ class _ConfettiScreenState extends State<ConfettiScreen> {
   }
 
   Future<void> _start() async {
-    final before = await pictureOfStitches(widget.pattern);
+    final before = await pictureOfStitches(
+      widget.pattern,
+      fabric: widget.fabric,
+    );
     if (!mounted) return;
     setState(() => _before = before);
     await _find();
@@ -78,7 +88,11 @@ class _ConfettiScreenState extends State<ConfettiScreen> {
         _finding(widget.pattern, _largest, _keepDetails, widget.within),
         canceller: working,
       );
-      final after = await pictureOfStitches(widget.pattern, changes);
+      final after = await pictureOfStitches(
+        widget.pattern,
+        fabric: widget.fabric,
+        changes: changes,
+      );
       if (!mounted || working != _working) return;
       setState(() {
         _changes = changes;

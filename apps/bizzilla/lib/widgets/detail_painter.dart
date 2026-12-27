@@ -4,6 +4,7 @@ import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../project/highlight.dart';
 import '../project/session.dart';
 import '../project/stitch_kind.dart';
 import 'color_names.dart';
@@ -23,44 +24,55 @@ class DetailPainter {
     required this.width,
     required this.partStitches,
     required this.backstitches,
-    required this.colorOf,
+    required this._colorOf,
+    this.highlight,
   });
 
-  DetailPainter.of(StitchPattern pattern)
+  DetailPainter.of(StitchPattern pattern, [Highlight? highlight])
     : this(
         width: pattern.width,
         partStitches: pattern.partStitches,
         backstitches: pattern.backstitches,
         colorOf: (color) => pattern.palette[color - 1].color,
+        highlight: highlight,
       );
 
-  DetailPainter.ofChart(Chart chart)
+  DetailPainter.ofChart(Chart chart, [Highlight? highlight])
     : this(
         width: chart.width,
         partStitches: chart.partStitches,
         backstitches: chart.backstitches,
         colorOf: (color) => Rgb.fromValue(chart.palette[color - 1].color),
+        highlight: highlight,
       );
 
   /// For the picture of [image]. Null if that shows everything already.
-  static DetailPainter? ofImage(ProjectImage image) {
+  static DetailPainter? ofImage(ProjectImage image, [Highlight? highlight]) {
     if (image.finished?.chart case final chart?) {
       return chart.partStitches.isEmpty && chart.backstitches.isEmpty
           ? null
-          : DetailPainter.ofChart(chart);
+          : DetailPainter.ofChart(chart, highlight);
     }
     final pattern = image.pattern?.editor.pattern;
     return pattern == null || !pattern.hasDetails
         ? null
-        : DetailPainter.of(pattern);
+        : DetailPainter.of(pattern, highlight);
   }
 
   final int width;
   final Map<int, Quarters> partStitches;
   final Map<StitchLine, int> backstitches;
 
-  /// Gets a position in the palette plus 1.
-  final Rgb Function(int color) colorOf;
+  final Rgb Function(int color) _colorOf;
+
+  /// If given, the other colours fade.
+  final Highlight? highlight;
+
+  /// How a colour looks. [color] is its position in the palette plus 1.
+  Rgb colorOf(int color) {
+    final looks = _colorOf(color);
+    return highlight?.show(color, looks) ?? looks;
+  }
 
   /// Everything. [scale] is the size of a square on screen.
   void paint(Canvas canvas, Rect visible, double scale) {
@@ -151,19 +163,35 @@ class DetailPainter {
         ..moveTo(a.dx, a.dy)
         ..lineTo(b.dx, b.dy);
     });
+    // The highlighted ones go over the others.
+    final shown = highlight?.color;
+    final last = shown == null ? null : paths.remove(shown);
     paths.forEach(
-      (color, path) => paintLinePath(canvas, path, colorOf(color), scale),
+      (color, path) => paintLinePath(
+        canvas,
+        path,
+        colorOf(color),
+        scale,
+        withEdge: shown == null,
+      ),
     );
+    if (last != null) paintLinePath(canvas, last, colorOf(shown!), scale);
   }
 }
 
 /// Draws backstitches, never too thin to see.
-void paintLinePath(Canvas canvas, Path path, Rgb color, double scale) {
+void paintLinePath(
+  Canvas canvas,
+  Path path,
+  Rgb color,
+  double scale, {
+  bool withEdge = true,
+}) {
   final width = max(backstitchWidth, 3 / scale);
   final paint = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round;
-  if (needsEdge(color)) {
+  if (withEdge && needsEdge(color)) {
     canvas.drawPath(
       path,
       paint

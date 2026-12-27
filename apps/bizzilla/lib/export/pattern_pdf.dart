@@ -237,7 +237,7 @@ class _PdfWriter {
         chart.height,
         texts.stitchCount(count),
       ),
-      '${_allThreads.length} colours',
+      texts.colorCount(_allThreads.length),
       finishedSize,
     ].expand((line) => _wrap(line, 11)).toList();
     final top = _writeLines(lines, 60, size: 11);

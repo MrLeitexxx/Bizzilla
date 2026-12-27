@@ -56,15 +56,21 @@ Rect _rectOf(Rectangle<int> area) => Rect.fromLTWH(
   area.height.toDouble(),
 );
 
-/// Draws the stitches that are moving. One unit is one square.
-void paintLoosePiece(Canvas canvas, AreaTool tool, PiecePictures pictures) {
+/// Draws the stitches that are moving, and [fabric] where they come from. One
+/// unit is one square.
+void paintLoosePiece(
+  Canvas canvas,
+  AreaTool tool,
+  PiecePictures pictures,
+  Color fabric,
+) {
   final piece = tool.piece;
   if (piece == null) return;
   if (tool.source case final source?) {
     canvas.drawRect(
       _rectOf(source),
       Paint()
-        ..color = Colors.white
+        ..color = fabric
         ..isAntiAlias = false,
     );
   }

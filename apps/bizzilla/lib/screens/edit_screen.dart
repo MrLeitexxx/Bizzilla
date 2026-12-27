@@ -7,12 +7,15 @@ import 'package:stitch_engine/stitch_engine.dart';
 
 import '../l10n/texts.dart';
 import '../project/area_tool.dart';
+import '../project/draw_shape.dart';
 import '../project/edit_tools.dart';
 import '../project/session.dart';
 import '../project/stitch_kind.dart';
 import '../widgets/color_names.dart';
 import '../widgets/detail_painter.dart';
+import '../widgets/fabric_color.dart';
 import '../widgets/grid.dart';
+import '../widgets/highlight_button.dart';
 import '../widgets/loose_piece.dart';
 import '../widgets/photo_view.dart';
 import '../widgets/picture_loader.dart';
@@ -33,6 +36,8 @@ Map<ShortcutActivator, VoidCallback> editShortcuts(ProjectSession session) {
         tools.redo,
     const SingleActivator(LogicalKeyboardKey.keyG): () =>
         tools.showGrid = !tools.showGrid,
+    const SingleActivator(LogicalKeyboardKey.keyH): () =>
+        tools.highlighting = !tools.highlighting,
     const SingleActivator(LogicalKeyboardKey.keyE): () =>
         tools.erasing = !tools.erasing,
     for (final (key, tool) in const [
@@ -152,6 +157,7 @@ class _EditScreenState extends State<EditScreen> {
     final changes = await showConfettiScreen(
       context,
       _tools.pattern,
+      fabric: _tools.fabricColor,
       within: _area.piece == null ? _area.cells : null,
     );
     if (changes != null) _tools.paintEach(changes);
@@ -163,7 +169,11 @@ class _EditScreenState extends State<EditScreen> {
   }
 
   Future<void> _addText() async {
-    final piece = await chooseText(context, _tools.color);
+    final piece = await chooseText(
+      context,
+      _tools.color,
+      fabric: _tools.fabricColor,
+    );
     if (piece != null) _hold(piece);
   }
 
@@ -171,6 +181,11 @@ class _EditScreenState extends State<EditScreen> {
   void _hold(Piece piece) {
     _tools.tool = EditTool.select;
     _area.hold(piece, _position.center);
+  }
+
+  Future<void> _chooseFabricColor() async {
+    final color = await chooseFabricColor(context, _tools.fabricColor);
+    if (color != null) _tools.fabricColor = color;
   }
 
   Future<void> _chooseGridColor() async {
@@ -324,11 +339,14 @@ class _EditScreenState extends State<EditScreen> {
           tooltip: texts.redo,
           onPressed: _tools.editor.canRedo ? _tools.redo : null,
         ),
+        // There, it's only in the menu.
+        if (!isLowScreen(context)) HighlightButton(_tools),
         PopupMenuButton<VoidCallback>(
           icon: const Icon(Icons.tune),
           tooltip: texts.patternOptions,
           onSelected: (action) => action(),
-          itemBuilder: (_) => [
+          itemBuilder: (context) => [
+            if (isLowScreen(context)) highlightMenuItem(_tools),
             CheckedPopupMenuItem(
               value: () => _tools.showGrid = !_tools.showGrid,
               checked: _tools.showGrid,
@@ -337,6 +355,10 @@ class _EditScreenState extends State<EditScreen> {
             PopupMenuItem(
               value: _chooseGridColor,
               child: Text(texts.gridColorMenu),
+            ),
+            PopupMenuItem(
+              value: _chooseFabricColor,
+              child: Text(texts.fabricColorMenu),
             ),
           ],
         ),
@@ -375,6 +397,7 @@ class _EditScreenState extends State<EditScreen> {
         child: PictureLoader(
           session: _session,
           image: image,
+          highlight: _tools.highlight,
           builder: (_, picture) => PhotoView(
             picture: picture,
             photoSize: _size,
@@ -384,7 +407,13 @@ class _EditScreenState extends State<EditScreen> {
             repaint: Listenable.merge([_tools, _tools.dragged, _pieces]),
             actions: PhotoActions(
               onTap: _tools.tap,
-              onDrag: _tools.drags ? _tools.drag : null,
+              onDrag: _tools.drags
+                  ? (from, to) => _tools.drag(
+                      from,
+                      to,
+                      even: HardwareKeyboard.instance.isShiftPressed,
+                    )
+                  : null,
               onDragEnd: _tools.endDrag,
               onDragCancel: _tools.cancelDrag,
               onPick: _tools.tool == EditTool.detail
@@ -437,18 +466,33 @@ class _EditScreenState extends State<EditScreen> {
       1,
       1,
     );
+    final highlight = _tools.highlight;
+    final fabric = _tools.fabricColor;
+    Color looksOf(StitchColor? color) => colorOnScreen(switch (highlight) {
+      final highlight? when color != _tools.color => highlight.fade(
+        color?.color ?? fabric,
+      ),
+      _ => color?.color ?? fabric,
+    });
     final paint = Paint()..isAntiAlias = false;
     for (final MapEntry(key: cell, value: color) in _tools.settling.entries) {
-      canvas.drawRect(squareOf(cell), paint..color = _onFabric(color));
+      canvas.drawRect(squareOf(cell), paint..color = looksOf(color));
     }
-    paint.color = _onFabric(_tools.ink);
+    paint.color = looksOf(_tools.ink);
     for (final cell in _tools.stroke) {
       canvas.drawRect(squareOf(cell), paint);
+    }
+    final whole = Offset.zero & _size;
+    for (final MapEntry(key: y, value: parts) in _tools.shapeStroke.entries) {
+      for (final (left, right) in parts) {
+        final row = Rect.fromLTRB(left + 0.0, y + 0.0, right + 0.0, y + 1.0);
+        if (row.overlaps(whole)) canvas.drawRect(row.intersect(whole), paint);
+      }
     }
 
     final details = _details();
     // A full stitch that is losing a part.
-    paint.color = Colors.white;
+    paint.color = looksOf(null);
     for (final cell in _tools.partStroke.keys) {
       canvas.drawRect(squareOf(cell), paint);
     }
@@ -468,7 +512,7 @@ class _EditScreenState extends State<EditScreen> {
     }
 
     _paintBareFabric(canvas, visible, scale);
-    paintLoosePiece(canvas, _area, _pieces);
+    paintLoosePiece(canvas, _area, _pieces, looksOf(null));
     if (_tools.showGrid) {
       paintGrid(canvas, visible, scale, colorOnScreen(_tools.gridColor));
     }
@@ -486,7 +530,10 @@ class _EditScreenState extends State<EditScreen> {
     // The colour being used may not be in the pattern yet.
     final inkNumber = ink == null ? 0 : palette.length + 1;
     final unchanged =
-        source == null && _tools.stroke.isEmpty && _tools.partStroke.isEmpty;
+        source == null &&
+        _tools.stroke.isEmpty &&
+        _tools.shapeStroke.isEmpty &&
+        _tools.partStroke.isEmpty;
     return DetailPainter(
       width: width,
       partStitches: unchanged
@@ -494,7 +541,7 @@ class _EditScreenState extends State<EditScreen> {
           : {
               for (final MapEntry(key: cell, value: quarters)
                   in pattern.partStitches.entries)
-                if (!_tools.stroke.contains(cell) &&
+                if (!_tools.isDrawnOn(cell) &&
                     !(source != null &&
                         cell % width >= source.left &&
                         cell % width < source.right &&
@@ -508,6 +555,7 @@ class _EditScreenState extends State<EditScreen> {
       backstitches: pattern.backstitches,
       colorOf: (color) =>
           color > palette.length ? ink!.color : palette[color - 1].color,
+      highlight: _tools.highlight,
     );
   }
 
@@ -540,10 +588,8 @@ class _EditScreenState extends State<EditScreen> {
     paintLinePath(canvas, path, _tools.color.color, scale);
   }
 
-  static Color _onFabric(StitchColor? color) =>
-      color == null ? Colors.white : colorOnScreen(color.color);
-
-  /// Dots in the squares without a stitch, to tell them from white ones.
+  /// Dots in the squares without a stitch, to tell them from stitches in the
+  /// colour of the fabric.
   void _paintBareFabric(Canvas canvas, Rect visible, double scale) {
     if (scale < 6) return;
     final StitchPattern(:width, :height, :cells, :partStitches) =
@@ -560,9 +606,20 @@ class _EditScreenState extends State<EditScreen> {
               Offset(x + 0.5, y + 0.5),
       ],
       Paint()
-        ..color = const Color(0xffa0a0a0)
+        ..color = _dotColor
         ..strokeWidth = 0.18,
     );
+  }
+
+  /// Shows on the fabric, also when it has faded.
+  Color get _dotColor {
+    final fabric = _tools.fabricColor;
+    final looks = _tools.highlight?.fade(fabric) ?? fabric;
+    return looks.intensity > 480
+        ? const Color(0xffa0a0a0)
+        : looks.intensity > 280
+        ? const Color(0xff202020)
+        : const Color(0xff808080);
   }
 
   Widget _controls(BuildContext context, {required bool wide}) => Padding(
@@ -611,36 +668,51 @@ class _EditScreenState extends State<EditScreen> {
               onPressed: () => setState(() => _showPhoto = !_showPhoto),
             ),
         ],
-        SizedBox(
-          width: 340,
-          child: ValueListenableBuilder(
-            valueListenable: _hovered,
-            builder: (context, hovered, _) {
-              final style = Theme.of(context).textTheme.bodySmall;
-              return Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Always as high as two lines, or the pattern would change
-                  // its size with the text.
-                  ExcludeSemantics(child: Text('\n', style: style)),
-                  Text(
-                    hovered != null
-                        ? describeColor(hovered)
-                        : _area.piece != null
-                        ? texts.placeHint
-                        : _tools.hint,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: style,
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
+        _hint(),
       ],
     ),
   );
+
+  /// What the tool does, or what is under the mouse.
+  Widget _hint() {
+    // Then everything has faded, so say why.
+    final isUnused = _tools.highlightsNothing;
+    return SizedBox(
+      width: 340,
+      child: ListenableBuilder(
+        listenable: Listenable.merge([_hovered, _tools.dragged]),
+        builder: (context, _) {
+          final hovered = _hovered.value;
+          final size = _tools.shapeSize;
+          final style = Theme.of(context).textTheme.bodySmall;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // Always as high as two lines, or the pattern would change
+              // its size with the text.
+              ExcludeSemantics(child: Text('\n', style: style)),
+              Text(
+                size != null
+                    ? _tools.shape == DrawShape.line
+                          ? texts.stitchCount(max(size.x, size.y))
+                          : texts.sizeInStitches('${size.x} × ${size.y}')
+                    : hovered != null
+                    ? describeColor(hovered)
+                    : _area.piece != null
+                    ? texts.placeHint
+                    : isUnused
+                    ? texts.highlightUnused
+                    : _tools.hint,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                style: style,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
   /// Work on the whole pattern.
   Widget _tidyButtons() => Wrap(
@@ -666,19 +738,24 @@ class _EditScreenState extends State<EditScreen> {
     runSpacing: 8,
     children: [
       if (_tools.tool == EditTool.draw)
-        SegmentedButton<StitchKind>(
-          showSelectedIcon: false,
-          segments: [
-            for (final kind in StitchKind.values)
-              ButtonSegment(
-                value: kind,
-                icon: StitchKindIcon(kind),
-                tooltip: kind.label,
-              ),
-          ],
-          selected: {_tools.kind},
-          onSelectionChanged: (selected) => _tools.kind = selected.single,
+        ConstrainedBox(
+          // On a phone, narrow enough for the shape button to go beside it.
+          constraints: BoxConstraints(maxWidth: wide ? double.infinity : 240),
+          child: SegmentedButton<StitchKind>(
+            showSelectedIcon: false,
+            segments: [
+              for (final kind in StitchKind.values)
+                ButtonSegment(
+                  value: kind,
+                  icon: StitchKindIcon(kind),
+                  tooltip: kind.label,
+                ),
+            ],
+            selected: {_tools.kind},
+            onSelectionChanged: (selected) => _tools.kind = selected.single,
+          ),
         ),
+      if (_tools.tool == EditTool.draw) _shapeButton(),
       // The same for every colour, or a long name would move the other
       // controls, and the pattern would change its size.
       SizedBox(
@@ -725,6 +802,53 @@ class _EditScreenState extends State<EditScreen> {
       ),
     ],
   );
+
+  static IconData _iconOf(DrawShape shape) => switch (shape) {
+    DrawShape.free => Icons.gesture,
+    DrawShape.line => Icons.horizontal_rule,
+    DrawShape.rectangle => Icons.rectangle_outlined,
+    DrawShape.filledRectangle => Icons.rectangle,
+    DrawShape.oval => Icons.circle_outlined,
+    DrawShape.filledOval => Icons.circle,
+  };
+
+  /// A menu, because six more buttons don't fit on a phone. Shapes consist of
+  /// full stitches. For others the button stays, but greyed out, because the
+  /// pattern would change its size if it went.
+  Widget _shapeButton() {
+    final enabled = _tools.kind == StitchKind.full;
+    final color = enabled ? null : Theme.of(context).disabledColor;
+    return PopupMenuButton<DrawShape>(
+      enabled: enabled,
+      tooltip: texts.shapeNamed(_tools.shape.label),
+      initialValue: _tools.shape,
+      onSelected: (shape) => _tools.shape = shape,
+      itemBuilder: (_) => [
+        for (final shape in DrawShape.values)
+          PopupMenuItem(
+            value: shape,
+            child: Row(
+              spacing: 12,
+              children: [
+                Icon(_iconOf(shape)),
+                Flexible(child: Text(shape.label)),
+              ],
+            ),
+          ),
+      ],
+      child: SizedBox(
+        height: 48,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(width: 8),
+            Icon(_iconOf(_tools.shape), color: color),
+            Icon(Icons.arrow_drop_down, color: color),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _areaControls() {
     final hasPiece = _area.piece != null;

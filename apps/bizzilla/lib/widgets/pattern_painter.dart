@@ -5,6 +5,7 @@ import 'package:bizzilla_format/bizzilla_format.dart' show Chart;
 import 'package:material_ui/material_ui.dart';
 import 'package:stitch_engine/stitch_engine.dart';
 
+import '../project/highlight.dart';
 import 'color_names.dart';
 import 'detail_painter.dart';
 import 'symbols.dart';
@@ -16,11 +17,12 @@ import 'symbols.dart';
 class PatternPainter {
   Chart? _chart;
   bool _onColors = false;
+  Highlight? _highlight;
   List<StitchSymbol> _symbols = const [];
   final _blocks = <int, ui.Paragraph>{};
 
-  /// Single symbols, for part stitches: by colour, and whether it's white.
-  final _single = <(int, bool), ui.Paragraph>{};
+  /// Single symbols, for part stitches: by number, and their colour.
+  final _single = <(int, Color), ui.Paragraph>{};
   DetailPainter? _details;
 
   static const _side = 32;
@@ -34,26 +36,31 @@ class PatternPainter {
   /// Backstitches are left out, because they go over the grid.
   ///
   /// With [onColors], the symbols go over the chart's colours. Otherwise they
-  /// are on white, with [selected] marked.
+  /// are on white, with [selected] marked. With [highlight], the symbols of
+  /// other colours fade.
   void paint(
     Canvas canvas,
     Rect visible,
     Chart chart, {
     required bool onColors,
     int? selected,
-    required Color highlight,
+    required Color mark,
+    Highlight? highlight,
   }) {
     if (visible.isEmpty) return;
-    if (!identical(chart, _chart) || onColors != _onColors) {
+    if (!identical(chart, _chart) ||
+        onColors != _onColors ||
+        highlight != _highlight) {
       _chart = chart;
       _onColors = onColors;
+      _highlight = highlight;
       _symbols = symbolsOf(chart);
-      _details = DetailPainter.ofChart(chart);
+      _details = DetailPainter.ofChart(chart, highlight);
       _dispose();
     }
     if (!onColors) {
       canvas.drawRect(visible, Paint()..color = Colors.white);
-      if (selected != null) _mark(canvas, visible, chart, selected, highlight);
+      if (selected != null) _mark(canvas, visible, chart, selected, mark);
     }
     final columns = (chart.width / _side).ceil();
     final lastX = ((visible.right / _side).ceil()).clamp(0, columns);
@@ -77,7 +84,7 @@ class PatternPainter {
     while (_blocks.length > 300) {
       _blocks.remove(_blocks.keys.first)!.dispose();
     }
-    _paintParts(canvas, visible, onColors ? null : (selected, highlight));
+    _paintParts(canvas, visible, onColors ? null : (selected, mark));
   }
 
   /// Without [marking], they are filled with their colours. Otherwise only the
@@ -100,10 +107,10 @@ class PatternPainter {
         canvas
           ..drawPath(path, Paint()..color = fill)
           ..drawPath(path, edge);
-        final isWhite = marking == null && color.intensity <= 380;
-        final symbol = _single[(shape.color, isWhite)] ??= _layOutText(
+        final ink = _inkOf(shape.color);
+        final symbol = _single[(shape.color, ink)] ??= _layOutText(
           _symbols[shape.color - 1].character,
-          isWhite ? Colors.white : Colors.black,
+          ink,
         );
         final (dx, dy) = shape.center;
         final size = shape.symbolSize;
@@ -115,6 +122,20 @@ class PatternPainter {
           ..restore();
       }
     });
+  }
+
+  /// The colour of a symbol.
+  Color _inkOf(int cell) {
+    final highlight = _highlight;
+    if (highlight != null && cell != highlight.color) {
+      return _onColors && highlight.onDark
+          ? const Color(0xff707070)
+          : const Color(0xffc0c0c0);
+    }
+    return _onColors &&
+            Rgb.fromValue(_chart!.palette[cell - 1].color).intensity <= 380
+        ? Colors.white
+        : Colors.black;
   }
 
   ui.Paragraph _layOutText(String text, Color color) {
@@ -144,10 +165,10 @@ class PatternPainter {
     Rect visible,
     Chart chart,
     int selected,
-    Color highlight,
+    Color color,
   ) {
     final paint = Paint()
-      ..color = highlight
+      ..color = color
       ..isAntiAlias = false;
     final right = min(visible.right.ceil(), chart.width);
     final bottom = min(visible.bottom.ceil(), chart.height);
@@ -170,12 +191,8 @@ class PatternPainter {
     final left = blockX * _side;
     final right = min(left + _side, chart.width);
     final bottom = min((blockY + 1) * _side, chart.height);
-    bool isWhite(int cell) =>
-        _onColors &&
-        cell > 0 &&
-        Rgb.fromValue(chart.palette[cell - 1].color).intensity <= 380;
     final text = StringBuffer();
-    var white = false;
+    var ink = Colors.black;
     void write() {
       if (text.isEmpty) return;
       builder
@@ -184,7 +201,7 @@ class PatternPainter {
             fontFamily: symbolFont,
             fontSize: _fontSize,
             height: 1,
-            color: white ? Colors.white : Colors.black,
+            color: ink,
           ),
         )
         ..addText('$text')
@@ -195,9 +212,11 @@ class PatternPainter {
     for (var y = blockY * _side; y < bottom; y++) {
       for (var x = left; x < right; x++) {
         final cell = chart.cells[y * chart.width + x];
-        if (isWhite(cell) != white) {
+        // Any colour will do for a space.
+        final next = cell == 0 ? ink : _inkOf(cell);
+        if (next != ink) {
           write();
-          white = !white;
+          ink = next;
         }
         text.write(cell == 0 ? ' ' : _symbols[cell - 1].character);
       }

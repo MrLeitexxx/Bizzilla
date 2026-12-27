@@ -1999,13 +1999,13 @@ abstract class AppLocalizations {
   /// No description provided for @helpEditText.
   ///
   /// In en, this message translates to:
-  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
+  /// **'Here you can improve the pattern by hand. Every change can be undone, even after you close the project and open it again.\n\n• Move: look around without changing anything.\n• Draw: drag over squares to colour them.\n• Shapes: with Draw and full stitches, the button beside the kinds of stitch offers lines, rectangles, circles and ovals. Drag from one end or corner to the other. On a computer, hold Shift for a straight line, a square or a circle.\n• Fill: colour a connected area.\n• Replace: change a colour in the whole pattern.\n• Part stitches and backstitch: with Draw, choose what to stitch. Three-quarter, half and quarter stitches go to the corner of the square that you tap. A full stitch that loses a corner becomes a three-quarter stitch. For backstitch, drag from one corner of a square to another.\n• Eraser: with Draw, Fill or Replace, leaves bare fabric instead of a colour. Squares without a stitch have a small dot. To leave out the background of a photo, choose Replace and Eraser, and tap its colours.\n• Detail: mark squares, for example around the eyes, and press Add detail. They get new colours straight from the photo.\n• Select, copy and text: drag to select an area. Then drag inside it to move the stitches, or copy, mirror, turn or take them out. You can paste into another project too. Text writes words in simple stitch letters. What you move, paste or write only becomes part of the pattern when you press Place.\n\nThe coloured button shows the colour you’re using. Tap it to choose another, or hold your finger on a square to pick up its colour. Highlight one colour, the light bulb, makes everything else fade, so that you can see where this colour is.\n\nFabric colour, in the menu at the top, shows the pattern on coloured fabric. It’s the same for all patterns of a project.\n\nWith a mouse, the right button picks up a colour, or removes marks when you use Detail. The middle button chooses a colour for a square, or moves the picture when you drag.\n\nSome colours may be used for only a few stitches. The button Replace rare colours swaps them for similar ones so that you need fewer threads. Remove single stitches looks for stitches with no neighbour of the same colour, and shows what the pattern looks like without them.'**
   String get helpEditText;
 
   /// No description provided for @helpPatternText.
   ///
   /// In en, this message translates to:
-  /// **'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.'**
+  /// **'Each colour now has a symbol. Zoom in to see them. The small overview shows where you are, and you can drag in it to go somewhere else.\n\nTo change a symbol, tap a square and then the button with its thread. You can also choose the thread in the list. To see where a colour is, tap a stitch and turn on Highlight one colour, the light bulb.\n\nNo symbol is another one turned or mirrored. Patterns made before version 1.2 keep the symbols they had, in case you’re already stitching. To give one the new symbols, delete the pattern in this step and make it again.\n\nThe list also shows about how many skeins you need. That’s for crosses with two strands and backstitches with one, from skeins of 8 metres, with some thread to spare. Your own stitching may need more or less.\n\nPress Export when the pattern is ready:\n\n• PDF: to print, or to use in an app that follows your progress, such as Pattern Keeper. It holds the thread list and the numbered pages.\n• OXS: for other cross stitch programs.\n• Picture: to look at or share.\n\nIf you edit the stitches later, this step offers to update the pattern. Colours keep their symbols.'**
   String get helpPatternText;
 
   /// No description provided for @helpSaving.
@@ -2685,6 +2685,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 backstitch} other{{count} backstitches}}'**
   String backstitchCount(int count);
+
+  /// No description provided for @highlightColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight one colour'**
+  String get highlightColor;
+
+  /// No description provided for @highlightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a stitch to highlight its colour.'**
+  String get highlightHint;
+
+  /// No description provided for @highlightUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'This colour isn’t in the pattern'**
+  String get highlightUnused;
+
+  /// No description provided for @fabricColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric colour'**
+  String get fabricColor;
+
+  /// No description provided for @fabricColorMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric colour…'**
+  String get fabricColorMenu;
+
+  /// No description provided for @antiqueWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'Antique white'**
+  String get antiqueWhite;
+
+  /// No description provided for @cream.
+  ///
+  /// In en, this message translates to:
+  /// **'Cream'**
+  String get cream;
+
+  /// No description provided for @beige.
+  ///
+  /// In en, this message translates to:
+  /// **'Beige'**
+  String get beige;
+
+  /// No description provided for @lightPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Light pink'**
+  String get lightPink;
+
+  /// No description provided for @lightBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Light blue'**
+  String get lightBlue;
+
+  /// No description provided for @lightGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Light green'**
+  String get lightGreen;
+
+  /// No description provided for @darkGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark green'**
+  String get darkGreen;
+
+  /// No description provided for @navy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get navy;
+
+  /// No description provided for @shapeFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Freehand'**
+  String get shapeFree;
+
+  /// No description provided for @shapeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get shapeLine;
+
+  /// No description provided for @shapeRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get shapeRectangle;
+
+  /// No description provided for @shapeFilledRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled rectangle'**
+  String get shapeFilledRectangle;
+
+  /// No description provided for @shapeOval.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle or oval'**
+  String get shapeOval;
+
+  /// No description provided for @shapeFilledOval.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled circle or oval'**
+  String get shapeFilledOval;
+
+  /// No description provided for @shapeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Shape: {shape}'**
+  String shapeNamed(String shape);
+
+  /// No description provided for @shapeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag from one end or corner to the other'**
+  String get shapeHint;
+
+  /// No description provided for @keyEven.
+  ///
+  /// In en, this message translates to:
+  /// **'While drawing a shape: straight line, square or circle'**
+  String get keyEven;
 }
 
 class _AppLocalizationsDelegate

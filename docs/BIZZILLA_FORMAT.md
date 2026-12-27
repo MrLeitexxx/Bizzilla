@@ -81,6 +81,7 @@ The project's `id` never changes.
 | `revision` | Goes up by 1 each time a changed chart is saved. Use `id` and `revision` together to tell whether a chart has changed |
 | `stage` | `draft` or `pattern` |
 | `width`, `height` | In stitches. At most 33,554,432 stitches in total |
+| `fabric` | What it is stitched on. `color` is the colour to show where there are no stitches. Bizzilla always wrote white before version 1.4 |
 | `palette` | The colours in use. `index` counts 1, 2, 3… without gaps |
 | `threads` | One thread, several for a blend, or none for a colour that isn't a known thread |
 | `code` | Text, not a number: DMC has `B5200` and `Ecru` |

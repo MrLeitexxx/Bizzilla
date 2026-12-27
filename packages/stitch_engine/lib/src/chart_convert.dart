@@ -9,10 +9,11 @@ import 'threads.dart';
 ///
 /// If the chart was saved before, give that as [saved]. The new one keeps
 /// everything the editor doesn't change, such as symbols and the title, and
-/// gets a higher revision if the stitches differ.
+/// gets a higher revision if the stitches or the [fabricColor] differ.
 (Chart, ChartHistory) chartFromEditor(
   PatternEditor editor, {
   Chart? saved,
+  Rgb? fabricColor,
   String? id,
   String title = '',
 }) {
@@ -59,7 +60,12 @@ import 'threads.dart';
     stage: saved?.stage ?? ChartStage.draft,
     width: pattern.width,
     height: pattern.height,
-    fabric: saved?.fabric ?? const Fabric(),
+    fabric: switch (saved?.fabric ?? const Fabric()) {
+      final fabric when fabricColor != null => fabric.withColor(
+        fabricColor.value,
+      ),
+      final fabric => fabric,
+    },
     palette: [for (final i in used) colors[i - 1]],
     cells: cells,
     partStitches: pattern.partStitches.map(
